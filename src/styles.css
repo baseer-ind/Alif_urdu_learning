@@ -137,6 +137,7 @@
 .item-caption{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
 .item-sub{font-size:18px;font-weight:800;background:var(--muted);padding:6px 14px;border-radius:9px;color:var(--muted-foreground)}
 .item-gloss{color:var(--foreground);margin-top:16px;font-size:18px;font-weight:700}
+.lesson-source{color:var(--muted-foreground);font-size:12px;line-height:1.5;text-align:center;margin:12px auto 0;max-width:560px}
 .item-quiz-main{font-size:58px;line-height:2;color:var(--primary);margin-bottom:18px}
 .item-quiz-main.sentence{font-size:34px;line-height:2.4}
 .answers-stack{grid-template-columns:1fr;gap:11px}
