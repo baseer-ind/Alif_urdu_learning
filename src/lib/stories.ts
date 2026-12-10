@@ -76,7 +76,7 @@ export const stories:Story[] = [
   {urdu:'ہم مل کر کھانا کھاتے ہیں۔',roman:'Ham mil kar khānā khāte hain.',meaning:text('We eat together.','हम मिलकर खाना खाते हैं।','نأكل معًا.','আমরা একসঙ্গে খাই।','Comemos juntos.')},
   {urdu:'ہم مل کر کتاب پڑھتے ہیں۔',roman:'Ham mil kar kitāb paṛhte hain.',meaning:text('We read a book together.','हम मिलकर किताब पढ़ते हैं।','نقرأ كتابًا معًا.','আমরা একসঙ্গে বই পড়ি।','Leemos un libro juntos.')},
  ]},
- // Weekly stories: released one per week after the 30-day challenge is complete.
+ // Weekly stories: released one per week after the Urdu course is complete.
  {id:'ant-and-grasshopper',titleUrdu:'چیونٹی اور ٹڈا',title:text('The ant and the grasshopper','चींटी और टिड्डा','النملة والجندب','পিঁপড়া ও ফড়িং','La hormiga y el saltamontes'),level:'beginner',cover:3,releaseWeek:1,description:text('A little work today saves a hungry tomorrow.','आज की मेहनत कल की भूख से बचाती है।','عمل اليوم ينقذ من جوع الغد.','আজকের পরিশ্রম কালকের ক্ষুধা থেকে বাঁচায়।','El trabajo de hoy evita el hambre de mañana.'),sentences:[
   {urdu:'گرمیوں میں ایک چیونٹی کام کرتی تھی۔',roman:'Garmiyon mein ek cheontī kām kartī thī.',meaning:text('In summer, an ant was working.','गर्मियों में एक चींटी काम करती थी।','في الصيف كانت نملة تعمل.','গ্রীষ্মে একটি পিঁপড়া কাজ করত।','En verano, una hormiga trabajaba.')},
   {urdu:'وہ سردیوں کے لیے دانے جمع کرتی تھی۔',roman:'Woh sardiyon ke liye dāne jamaʿ kartī thī.',meaning:text('She gathered grain for the winter.','वह सर्दियों के लिए दाने जमा करती थी।','كانت تجمع الحبوب للشتاء.','সে শীতের জন্য দানা জমাত।','Juntaba grano para el invierno.')},
@@ -109,7 +109,7 @@ export function completeStorySentence(p:Progress,story:Story,index:number,date=l
 // Weekly drip: a story with a releaseWeek unlocks that many weeks after the challenge is finished.
 export const weeklyCopy = {
  weekly:text('Weekly story','साप्ताहिक कहानी','قصة الأسبوع','সাপ্তাহিক গল্প','Historia semanal'),
- unlockHint:text('Finish your 30-day challenge to unlock weekly stories.','साप्ताहिक कहानियों के लिए 30 दिन की चुनौती पूरी करें।','أكمل تحدّي ٣٠ يومًا لفتح قصص الأسبوع.','সাপ্তাহিক গল্প আনলক করতে ৩০ দিনের চ্যালেঞ্জ শেষ করুন।','Completa tu reto de 30 días para desbloquear las historias semanales.'),
+ unlockHint:text('Finish the Urdu course to unlock weekly stories.','साप्ताहिक कहानियों के लिए उर्दू कोर्स पूरा करें।','أكمل دورة الأردية لفتح قصص الأسبوع.','সাপ্তাহিক গল্প আনলক করতে উর্দু কোর্স শেষ করুন।','Completa el curso de urdu para desbloquear las historias semanales.','ہفتہ وار کہانیاں کھولنے کے لیے اردو کورس مکمل کریں۔'),
  nextStory:text('Your next story is on its way','आपकी अगली कहानी जल्द आ रही है','قصتك التالية في الطريق','আপনার পরের গল্প আসছে','Tu próxima historia está en camino'),
  availableNow:text('A new story is ready for you!','आपके लिए एक नई कहानी तैयार है!','قصة جديدة جاهزة لك!','আপনার জন্য নতুন গল্প প্রস্তুত!','¡Una nueva historia está lista!'),
  unlocksIn:(days:number)=>text(`Unlocks in ${days} ${days===1?'day':'days'}`,`${days} दिन में खुलेगी`,`تُفتح خلال ${days} ${days===1?'يوم':'أيام'}`,`${days} দিনে খুলবে`,`Se abre en ${days} ${days===1?'día':'días'}`),
