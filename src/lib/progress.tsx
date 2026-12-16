@@ -2,10 +2,11 @@ import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,
 import {toast} from 'sonner';
 import {award,initialProgress,normalizeProgress,translate,text,type Language,type Progress,type Text} from './learning';
 import {initializeUrduAudio,subscribeUrduAudio,getUrduAudioStatus,getServerAudioStatus,playUrduAudio,stopUrduAudio,primeUrduRecording} from './urdu-audio';
-import {prewarmUrduAudio,requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
+import {requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
 const Context=createContext<{progress:Progress;ready:boolean;setProgress:React.Dispatch<React.SetStateAction<Progress>>;t:(s:Text)=>string;language:Language;reward:(task:string,xp:number,day?:number)=>void}|null>(null);
 export function ProgressProvider({children}:{children:ReactNode}) {
- useEffect(()=>{try{initializeUrduAudio();}catch{/* Narration is optional. */}void Promise.resolve().then(()=>prewarmUrduAudio()).catch(()=>{});},[]);
+ // Narration is fetched per lesson (see lesson.$day.tsx) or on tap, never for the whole course at load.
+ useEffect(()=>{try{initializeUrduAudio();}catch{/* Narration is optional. */}},[]);
  const [progress,setProgress]=useState<Progress>(initialProgress);const [ready,setReady]=useState(false);
  useEffect(()=>{try{const raw=localStorage.getItem('alif-progress-v1');if(raw)setProgress(normalizeProgress(JSON.parse(raw)));}catch{/* Keep the in-memory defaults when storage is unavailable. */}setReady(true);},[]);
  useEffect(()=>{if(ready){try{localStorage.setItem('alif-progress-v1',JSON.stringify(progress));}catch{/* Learning still works with in-memory progress. */}}},[progress,ready]);
