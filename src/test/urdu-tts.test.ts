@@ -190,18 +190,25 @@ describe('Narration URL cache',()=>{
     const audio=await import('@/lib/urdu-tts-client');await audio.requestUrduAudio('ب');const now=Date.now();const clock=vi.spyOn(Date,'now').mockReturnValue(now+6*24*60*60*1000+1);
     expect(audio.getCachedUrduUrl('ب')).toBeUndefined();await audio.requestUrduAudio('ب');expect(fetcher).toHaveBeenCalledTimes(2);clock.mockRestore();
   });
-  it('prewarms only once and stops quietly if narration is unconfigured',async()=>{
+  it('prewarms with one probe and stops quietly if narration is unconfigured',async()=>{
     const fetcher=vi.fn().mockResolvedValue(new Response('{}',{status:503}));vi.stubGlobal('fetch',fetcher);
-    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio()).resolves.toBeUndefined();await audio.prewarmUrduAudio();expect(fetcher).toHaveBeenCalledTimes(1);expect(audio.cloudAudioFailed('ا')).toBe(true);
+    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio(['ا','ب','پ'])).resolves.toBeUndefined();await audio.prewarmUrduAudio(['ا']);expect(fetcher).toHaveBeenCalledTimes(1);expect(audio.cloudAudioFailed('ا')).toBe(true);
   });
   it('clears loading and stops prewarm when fetching throws synchronously',async()=>{
     vi.stubGlobal('fetch',vi.fn(()=>{throw new Error('Network unavailable');}));
-    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio()).resolves.toBeUndefined();
+    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio(['ا','ب'])).resolves.toBeUndefined();
     expect(audio.isCloudAudioLoading('ا')).toBe(false);expect(audio.cloudAudioFailed('ا')).toBe(true);
   });
   it('rejects an empty response quietly and clears the loading state',async()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('null')));
-    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio()).resolves.toBeUndefined();
+    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio(['ا'])).resolves.toBeUndefined();
     expect(audio.isCloudAudioLoading('ا')).toBe(false);
+  });
+  it('prewarms only the given allowlisted, uncached lesson texts',async()=>{
+    const fetcher=vi.fn().mockImplementation(()=>Promise.resolve(new Response(JSON.stringify({url:'https://audio.example/clip.mp3'}))));vi.stubGlobal('fetch',fetcher);
+    const audio=await import('@/lib/urdu-tts-client');
+    await audio.prewarmUrduAudio();expect(fetcher).not.toHaveBeenCalled();
+    await audio.prewarmUrduAudio(['not curriculum','ا','ب','ا']);expect(fetcher).toHaveBeenCalledTimes(2);
+    await audio.prewarmUrduAudio(['ا','ب']);expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

@@ -7,7 +7,6 @@ const pending = new Map<string, Promise<string | undefined>>();
 const failures = new Map<string, number>();
 const listeners = new Set<() => void>();
 let revision = 0;
-let prewarmed = false;
 const cacheLifetime = 6 * 24 * 60 * 60 * 1000;
 const retryDelay = 30000;
 const cacheKey = (text:string, voice:UrduVoice) => `alif-urdu-audio-v1:${voice}:${text}`;
@@ -58,14 +57,17 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
   return request;
 }
 
-export async function prewarmUrduAudio() {
-  if (prewarmed || typeof window === 'undefined') return;
-  prewarmed = true;
+// Fetches narration for the texts of the lesson being opened, so Listen plays at once.
+// Only allowlisted, not-yet-cached texts are requested: never the whole curriculum,
+// which would cost every new visitor hundreds of paid synthesis calls.
+export async function prewarmUrduAudio(texts:readonly string[] = []) {
+  if (typeof window === 'undefined') return;
+  const allowed = new Set(seededAudioTexts);
+  const remaining = [...new Set(texts)].filter(text => allowed.has(text) && !getCachedUrduUrl(text));
   // Probe once; absent credentials stop the batch quietly, not dozens of calls.
-  const first = seededAudioTexts[0];
+  const first = remaining.shift();
   if (!first) return;
   try {if (!await requestUrduAudio(first)) return;} catch {return;}
-  const remaining = seededAudioTexts.slice(1);
   // Two concurrent requests avoid flooding the narration service.
   await Promise.all([0, 1].map(async () => {
     while (remaining.length) {

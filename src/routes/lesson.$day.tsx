@@ -1,16 +1,19 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {ArrowLeft,ArrowRight,Eye,CheckCircle2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
 import {Mascot,PageTitle} from '@/components/alif/shell';
 import {useProgress,celebrate} from '@/lib/progress';
+import {prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {copy,text,getLetter,totalLessons,unlocked,type Text} from '@/lib/learning';
 import {dayDef,sourceLabel,type Day,type Item,type Source} from '@/lib/curriculum';
 export const Route=createFileRoute('/lesson/$day')({head:({params})=>({meta:[{title:`Lesson ${params.day} — Learn Urdu with Alif`},{name:'description',content:`Lesson ${params.day} of the Alif Urdu course: letters, words, grammar and stories with sound.`},{property:'og:title',content:`Lesson ${params.day} — Learn Urdu with Alif`},{property:'og:description',content:'Listen, learn and check what you know, one small step at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Lesson});
 function Lesson(){const{day:dayParam}=Route.useParams();return <LessonSwitch key={dayParam} day={Number(dayParam)}/>;}
 function LessonSwitch({day}:{day:number}){
- const{progress,t}=useProgress();const def=dayDef(day);
+ const{progress,t}=useProgress();const def=dayDef(day);const open=Boolean(progress.language&&def&&unlocked(day,progress));
+ // Fetch this lesson's narration only, once the lesson is actually open.
+ useEffect(()=>{if(open&&def)void Promise.resolve().then(()=>prewarmUrduAudio(lessonAudio(def))).catch(()=>{});},[open,def]);
  if(!progress.language||!def||!unlocked(day,progress))return <div className="onboarding"><Mascot/><PageTitle title={t(day>totalLessons?copy.soon:copy.dayLimit)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  return def.kind==='letters'?<LetterLesson day={day} indices={def.letters}/>:<GenericLesson day={day} def={def}/>;
 }
@@ -29,6 +32,8 @@ function LetterLesson({day,indices}:{day:number;indices:number[]}){
 }
 // Credit for text quoted from the course books.
 function SourceNote({source}:{source:Source}){const{t}=useProgress();return <p className="lesson-source">{t(copy.source)}: {sourceLabel(source)}. {t(copy.permission)}</p>;}
+// The Urdu a lesson plays from its Listen buttons.
+function lessonAudio(def:Day):string[]{return def.kind==='letters'?def.letters.flatMap(index=>{const item=getLetterSafe(index);return item?[item.glyph,item.word]:[];}):def.items.flatMap(item=>[item.main,...(item.parts??[])]);}
 function getLetterSafe(index:number){try{return getLetter(index);}catch{return undefined;}}
 
 // Lessons 14 onward: joining, vowel marks, words, grammar and stories — one reusable flow.

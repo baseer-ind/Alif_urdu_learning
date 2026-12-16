@@ -11,11 +11,11 @@ beforeEach(()=>{localStorage.clear();vi.mocked(playUrduAudio).mockClear();});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 
 describe('Learning remains usable without optional services',()=>{
- it('isolates synchronous prewarm failures',async()=>{
-  vi.mocked(prewarmUrduAudio).mockImplementationOnce(()=>{throw new Error('Synchronous prewarm failure');});
+ it('does not prefetch the whole course when the app loads',async()=>{
+  vi.mocked(prewarmUrduAudio).mockClear();
   const {result}=renderHook(()=>useProgress(),{wrapper:ProgressProvider});
   await waitFor(()=>expect(result.current.ready).toBe(true));
-  expect(result.current.progress.xp).toBe(0);
+  expect(prewarmUrduAudio).not.toHaveBeenCalled();expect(result.current.progress.xp).toBe(0);
  });
  it.each(['unavailable','rejected','synchronous'])('falls back to browser playback on %s narration without disrupting learning',async failure=>{
   if(failure==='unavailable')vi.mocked(requestUrduAudio).mockResolvedValueOnce(undefined);
