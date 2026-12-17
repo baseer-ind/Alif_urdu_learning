@@ -2,6 +2,8 @@
 # Pull requests run the same test + build gate but never deploy.
 # One-time setup in GitHub → Settings → Secrets and variables → Actions:
 #   CLOUDFLARE_API_TOKEN   (Cloudflare → My Profile → API Tokens → "Edit Cloudflare Workers" template)
+#   GOOGLE_TTS_API_KEY     (optional; narration. Synced to the Worker on deploy)
+#   GOOGLE_STT_API_KEY     (optional; pronunciation check. Synced on deploy)
 # The account is auto-detected from the token (it is scoped to one account). If
 # your token ever covers multiple accounts, also add a CLOUDFLARE_ACCOUNT_ID
 # secret and pass it in the Deploy step env.
@@ -39,3 +41,19 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json
+      # Copies the Google speech keys from GitHub secrets onto the Worker.
+      # Each key is skipped if its GitHub secret is not set, so a missing key
+      # never fails the deploy. Values are piped via stdin, never echoed.
+      - name: Sync Google speech keys to Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          GOOGLE_STT_API_KEY: ${{ secrets.GOOGLE_STT_API_KEY }}
+        run: |
+          for name in GOOGLE_TTS_API_KEY GOOGLE_STT_API_KEY; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | bunx wrangler secret put "$name" --config .output/server/wrangler.json
+            else
+              echo "$name not set in GitHub secrets; skipping"
+            fi
+          done
