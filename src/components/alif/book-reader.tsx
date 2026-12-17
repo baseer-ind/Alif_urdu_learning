@@ -8,6 +8,7 @@ import {useProgress,celebrate} from '@/lib/progress';
 import {playUrduAudio} from '@/lib/urdu-audio';
 import {requestUrduAudio} from '@/lib/urdu-tts-client';
 import {award,localDate} from '@/lib/learning';
+import {sourceLabel} from '@/lib/curriculum';
 import {storyCopy,storyTask,bookPageTask,type Story} from '@/lib/stories';
 
 type ReadLang = 'ur' | 'en';
@@ -150,7 +151,7 @@ export function BookReader({story}:{story:Story}) {
         </div>
       </div>
 
-      <div className="book-heading"><h1 className="urdu" lang="ur">{story.titleUrdu}</h1><p>{t(story.title)}</p></div>
+      <div className="book-heading"><h1 className="urdu" lang="ur">{story.titleUrdu}</h1><p>{t(story.title)}</p>{story.source&&<p className="lesson-source">{sourceLabel(story.source)}</p>}</div>
 
       <div className="book-spread">
         <div className="book-art"><span className="book-page-chip">📖 {page+1} / {book.length}</span><StoryArt art={current.art} className="book-art-svg"/></div>

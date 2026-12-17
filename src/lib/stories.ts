@@ -1,10 +1,11 @@
 import {award, challengeComplete, localDate, text, type Progress, type Text} from './learning';
+import {curriculum, type Source} from './curriculum';
 
 export type StorySentence = {urdu:string; roman:string; meaning:Text};
 // A book page: one illustration + a few lines, each line available in Urdu and English.
 export type BookLine = {ur:string; roman:string; en:string};
 export type BookPage = {art:string; lines:BookLine[]};
-export type Story = {id:string; titleUrdu:string; title:Text; level:'beginner'|'intermediate'; readingLevel?:number; description:Text; cover:0|1|2|3; sentences:StorySentence[]; book?:BookPage[]; releaseWeek?:number};
+export type Story = {id:string; titleUrdu:string; title:Text; level:'beginner'|'intermediate'; readingLevel?:number; description:Text; cover:0|1|2|3; coverArt?:string; source?:Source; sentences:StorySentence[]; book?:BookPage[]; releaseWeek?:number};
 // Stories that carry `book` pages open in the full-page bilingual reader; others use the sentence reader.
 export const bookToSentences = (book:BookPage[]):StorySentence[] => book.flatMap(p=>p.lines.map(l=>({urdu:l.ur,roman:l.roman,meaning:text(l.en,l.en,l.en,l.en,l.en)})));
 export const bookPageTask = (id:string,page:number) => `story:${id}:page:${page}`;
@@ -38,8 +39,27 @@ const tortoiseBook:BookPage[] = [
  {art:'trophy',lines:[{ur:'محنت اور صبر سے کامیابی ملتی ہے۔',roman:'Mehnat aur sabr se kamyabi milti hai.',en:'Hard work and patience bring success.'}]},
 ];
 
+// Picture books built from the stories in the course books. The words are the
+// lesson's own lines (quoted from the book with permission); each line gets one
+// illustrated page. Open in the library from day one.
+const bookStory = (id:string,lessonTitle:string,arts:string[],description:Text,level:Story['level']='beginner'):Story => {
+ const day=curriculum.find(d=>d.kind!=='letters'&&d.title.en===lessonTitle);
+ if(!day||day.kind==='letters'||day.items.length!==arts.length)throw new Error(`Book story ${id}: lesson "${lessonTitle}" not found or art count mismatch`);
+ const sentences=day.items.map(it=>({urdu:it.main,roman:it.sub,meaning:it.gloss}));
+ return {id,titleUrdu:day.title.ur??day.title.en,title:day.title,level,cover:0,coverArt:arts[0]!,...(day.source?{source:day.source}:{}),description,
+  book:day.items.map((it,k)=>({art:arts[k]!,lines:[{ur:it.main,roman:it.sub,en:it.gloss.en}]})),sentences};
+};
+const bookStories:Story[] = [
+ bookStory('grapes-are-sour','The grapes are sour',['grapes-see','grapes-jump','grapes-sour','grapes-sour','grapes-moral'],text('A fox, a tall vine and a famous saying.','एक लोमड़ी, एक ऊँची बेल और एक मशहूर कहावत।','ثعلبة وكرمة عالية ومثل مشهور.','একটি শিয়াল, উঁচু লতা আর এক বিখ্যাত প্রবাদ।','Una zorra, una parra alta y un dicho famoso.')),
+ bookStory('clever-fox','The clever fox',['fox-crow-fly','fox-crow-branch','fox-crow-talk','fox-crow-sing','fox-crow-run','fox-crow-moral','fox-crow-moral'],text('A crow has bread and a fox has a plan.','कौए के पास रोटी है और लोमड़ी के पास एक तरकीब।','مع الغراب خبز ومع الثعلبة حيلة.','কাকের কাছে রুটি, শিয়ালের কাছে ফন্দি।','El cuervo tiene pan y la zorra un plan.')),
+ bookStory('price-of-a-lie','The price of a lie',['lie-goats','lie-think','lie-shout','lie-ask','lie-laugh','lie-lion','lie-moral'],text('A shepherd boy plays a joke on his village.','एक चरवाहा लड़का गाँव वालों से मज़ाक़ करता है।','راعٍ صغير يمزح مع أهل قريته.','এক রাখাল ছেলে গ্রামের লোকদের সাথে মজা করে।','Un pastorcillo le gasta una broma a su pueblo.'),'intermediate'),
+ bookStory('crows-plan','The crow’s plan',['crow-hot','crow-search','crow-pebbles','crow-rise','crow-drink'],text('A thirsty crow, a bucket and some pebbles.','प्यासा कौआ, एक बाल्टी और कुछ कंकड़।','غراب عطشان ودلو وبعض الحصى.','তৃষ্ণার্ত কাক, একটি বালতি আর কিছু নুড়ি।','Un cuervo sediento, un cubo y unos guijarros.')),
+ bookStory('my-house','My house',['house-front','house-kitchen','house-bed','house-cupboard','house-yard'],text('A walk through a home, room by room.','एक घर की सैर, कमरा-दर-कमरा।','جولة في بيت، غرفة بعد غرفة.','একটি বাড়ি ঘুরে দেখা, ঘরে ঘরে।','Un paseo por una casa, cuarto a cuarto.')),
+];
+
 export const stories:Story[] = [
- {id:'tortoise-and-hare',titleUrdu:'کچھوا اور خرگوش',title:text('The tortoise and the hare','कछुआ और खरगोश','السلحفاة والأرنب','কচ্ছপ ও খরগোশ','La tortuga y la liebre'),level:'beginner',cover:2,description:text('Slow and steady wins the race.','धीरे और लगातार चलने वाला जीतता है।','البطيء الثابت يفوز بالسباق.','ধীর অথচ অবিচল জয়ী হয়।','Lento pero constante gana la carrera.'),book:tortoiseBook,sentences:bookToSentences(tortoiseBook)},
+ ...bookStories,
+ {id:'tortoise-and-hare',titleUrdu:'کچھوا اور خرگوش',title:text('The tortoise and the hare','कछुआ और खरगोश','السلحفاة والأرنب','কচ্ছপ ও খরগোশ','La tortuga y la liebre'),level:'beginner',cover:2,coverArt:'pair',description:text('Slow and steady wins the race.','धीरे और लगातार चलने वाला जीतता है।','البطيء الثابت يفوز بالسباق.','ধীর অথচ অবিচল জয়ী হয়।','Lento pero constante gana la carrera.'),book:tortoiseBook,sentences:bookToSentences(tortoiseBook)},
  {id:'thirsty-crow',titleUrdu:'پیاسا کوا',title:text('The thirsty crow','प्यासा कौआ','الغراب العطشان','তৃষ্ণার্ত কাক','El cuervo sediento'),level:'beginner',cover:0,description:text('A clever crow finds a way to drink.','एक समझदार कौआ पानी पीने का उपाय ढूँढता है।','غراب ذكي يجد طريقة للشرب.','এক বুদ্ধিমান কাক পানি পান করার উপায় খুঁজে পায়।','Un cuervo ingenioso encuentra cómo beber.'),sentences:[
   {urdu:'ایک کوا پیاسا تھا۔',roman:'Ek kawwā pyāsā thā.',meaning:text('A crow was thirsty.','एक कौआ प्यासा था।','كان غراب عطشانًا.','একটি কাক তৃষ্ণার্ত ছিল।','Un cuervo tenía sed.')},
   {urdu:'اس نے ایک گھڑا دیکھا۔',roman:'Us ne ek ghaṛā dekhā.',meaning:text('It saw a water jug.','उसने एक घड़ा देखा।','رأى جرّة ماء.','সে একটি কলস দেখল।','Vio una jarra de agua.')},
