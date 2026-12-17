@@ -3,11 +3,23 @@ import {initialProgress,localDate,normalizeWords,compareWords,streak,totalLesson
 import {stories,completeStorySentence,storyTask,storySentenceXp,weeklyStories,storyUnlocked,daysUntilStory} from '@/lib/stories';
 import {seededAudioTexts} from '@/lib/urdu-tts-content';
 
+describe('Picture books from the course books',()=>{
+ it('open from day one with one illustrated page per line and a book source',async()=>{
+  const {storyArtKeys}=await import('@/lib/story-art');
+  for(const id of ['grapes-are-sour','clever-fox','price-of-a-lie','crows-plan','my-house']){
+   const s=stories.find(x=>x.id===id);if(!s?.book)throw new Error('missing '+id);
+   expect(storyUnlocked(s,initialProgress)).toBe(true);expect(s.source).toBeDefined();expect(s.book).toHaveLength(s.sentences.length);
+   for(const page of s.book)expect(storyArtKeys).toContain(page.art);
+   for(const sentence of s.sentences)expect(seededAudioTexts).toContain(sentence.urdu);
+  }
+ });
+});
+
 describe('Story learning rules',()=>{
  const story=stories.find(s=>s.id==='thirsty-crow');if(!story)throw new Error('Missing seeded story');
  it('seeds beginner stories with ordered Urdu, Roman, and translated meanings',()=>{
-  expect(stories).toHaveLength(7);expect(new Set(stories.map(s=>s.id)).size).toBe(7);
-  for(const s of stories){expect(s.level).toBe('beginner');expect(s.sentences.length).toBeGreaterThanOrEqual(6);for(const sentence of s.sentences){expect(sentence.urdu).toMatch(/[\u0600-\u06ff]/);expect(sentence.roman.length).toBeGreaterThan(5);for(const lang of ['en','hi','ar','bn','es'] as const)expect(sentence.meaning[lang].length).toBeGreaterThan(0);}}
+  expect(stories).toHaveLength(12);expect(new Set(stories.map(s=>s.id)).size).toBe(12);
+  for(const s of stories){expect(['beginner','intermediate']).toContain(s.level);expect(s.sentences.length).toBeGreaterThanOrEqual(5);for(const sentence of s.sentences){expect(sentence.urdu).toMatch(/[\u0600-\u06ff]/);expect(sentence.roman.length).toBeGreaterThan(5);for(const lang of ['en','hi','ar','bn','es'] as const)expect(sentence.meaning[lang].length).toBeGreaterThan(0);}}
  });
  it('awards 20 XP per sentence only once',()=>{
   const p=completeStorySentence(initialProgress,story,0);expect(storySentenceXp).toBe(20);expect(p.xp).toBe(20);expect(completeStorySentence(p,story,0).xp).toBe(20);

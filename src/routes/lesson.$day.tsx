@@ -14,7 +14,7 @@ function LessonSwitch({day}:{day:number}){
  const{progress,t}=useProgress();const def=dayDef(day);const open=Boolean(progress.language&&def&&unlocked(day,progress));
  // Fetch this lesson's narration only, once the lesson is actually open.
  useEffect(()=>{if(open&&def)void Promise.resolve().then(()=>prewarmUrduAudio(lessonAudio(def))).catch(()=>{});},[open,def]);
- if(!progress.language||!def||!unlocked(day,progress))return <div className="onboarding"><Mascot/><PageTitle title={t(day>totalLessons?copy.soon:copy.dayLimit)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
+ if(!progress.language||!def||!unlocked(day,progress))return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:day>totalLessons?copy.soon:copy.dayLimit)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  return def.kind==='letters'?<LetterLesson day={day} indices={def.letters}/>:<GenericLesson day={day} def={def}/>;
 }
 // Shared finish: 50 XP once, plus the weekly bonus on the fourth completed day.

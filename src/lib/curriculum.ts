@@ -419,6 +419,15 @@ export const stages:Stage[] = stageDefs.reduce<Stage[]>((list,{days,...stage})=>
 if(curriculum.length!==totalLessons) throw new Error(`Curriculum has ${curriculum.length} lessons; totalLessons says ${totalLessons}.`);
 
 export function dayDef(day:number):Day|undefined {return curriculum[day-1];}
+// The 30-day challenge: the 62 lessons grouped into 30 days. The first three days
+// take three short alphabet lessons each, days 4–29 take two lessons, and day 30
+// is the graduation review. Lessons still unlock one after another.
+export const challengeDays = 30;
+export const dayPlan:number[][] = [[1,2,3],[4,5,6],[7,8,9],...Array.from({length:26},(_,k)=>[10+2*k,11+2*k]),[62]];
+if (dayPlan.length!==challengeDays || dayPlan.flat().join()!==Array.from({length:totalLessons},(_,k)=>k+1).join()) throw new Error('dayPlan must cover every lesson once in 30 days');
+export const challengeDayOf = (lesson:number) => dayPlan.findIndex(d=>d.includes(lesson))+1;
+export const daysComplete = (completed:readonly number[]) => dayPlan.filter(d=>d.every(l=>completed.includes(l))).length;
+
 export function stageOf(day:number):Stage|undefined {return stages.find(stage=>day>=stage.first&&day<=stage.last);}
 export function dayInfo(day:number):{kind:DayKind; glyph:string; title:Text} {
  const def=curriculum[day-1];
