@@ -81,15 +81,7 @@ export const sentences = [
  {urdu:'آج موسم اچھا ہے۔',roman:'Āj mausam achchhā hai.',meaning:text('The weather is nice today.','आज मौसम अच्छा है।','الطقس جميل اليوم.','আজ আবহাওয়া সুন্দর।','Hoy hace buen tiempo.')},
  {urdu:'یہ ایک خوبصورت کتاب ہے۔',roman:'Yeh ek khūbsūrat kitāb hai.',meaning:text('This is a beautiful book.','यह एक सुंदर किताब है।','هذا كتاب جميل.','এটি একটি সুন্দর বই।','Este es un libro bonito.')},
 ];
-export const questions = [
- {prompt:text('Which letter is Alif?','अलिफ़ कौन-सा अक्षर है?','أيّ حرف هو ألف؟','আলিফ কোন অক্ষর?','¿Qué letra es Alif?'),options:['ب','ا','ج'],answer:1},
- {prompt:text('Which letter makes the “b” sound?','“b” की आवाज़ कौन-सा अक्षर बनाता है?','أيّ حرف يصدر صوت «b»؟','কোন অক্ষরের ধ্বনি “b”?','¿Qué letra tiene el sonido «b»?'),options:['پ','ت','ب'],answer:2},
- {prompt:text('What is the sound of پ?','پ की आवाज़ क्या है?','ما صوت پ؟','پ এর ধ্বনি কী?','¿Qué sonido tiene پ?'),options:['p','j','t'],answer:0},
- {prompt:text('Which letter is Jeem?','जीम कौन-सा अक्षर है?','أيّ حرف هو جيم؟','জিম কোন অক্ষর?','¿Qué letra es Jeem?'),options:['ث','ج','ٹ'],answer:1},
- {prompt:text('How do you read پانی?','پانی कैसे पढ़ते हैं?','كيف تقرأ پانی؟','پانی কীভাবে পড়বেন?','¿Cómo se lee پانی?'),options:['pānī','kitāb','ghar'],answer:0},
- {prompt:text('How do you read کتاب?','کتاب कैसे पढ़ते हैं?','كيف تقرأ کتاب؟','کتاب কীভাবে পড়বেন?','¿Cómo se lee کتاب?'),options:['pānī','ghar','kitāb'],answer:2},
-];
-export type Progress = {language:Language|null;placement:'beginner'|'intermediate'|'expert'|null;xp:number;completed:number[];tasks:string[];dates:string[];avatar?:AvatarId;name?:string;challengeDate?:string;curriculumVersion?:number;};
+export type Progress = {language:Language|null;placement:'beginner'|'intermediate'|'expert'|null;planStart?:number;xp:number;completed:number[];tasks:string[];dates:string[];avatar?:AvatarId;name?:string;challengeDate?:string;curriculumVersion?:number;};
 export const initialProgress:Progress = {language:null,placement:null,xp:0,completed:[],tasks:[],dates:[],curriculumVersion};
 // Moves 30-day challenge progress onto the staged course: completed days and their
 // lesson-N tasks follow v1LessonMap, and a finished challenge keeps its certificate.
@@ -116,11 +108,11 @@ export function normalizeProgress(value:unknown):Progress {
  const dates=Array.isArray(p.dates)?p.dates.filter((date):date is string=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&localDate(new Date(`${date}T12:00:00`))===date):[];
  const avatar=validAvatar(p.avatar);
  const name=typeof p.name==='string'&&p.name.trim()?p.name.trim().slice(0,60):undefined;
+ const planStart=typeof p.planStart==='number'&&Number.isInteger(p.planStart)&&p.planStart>=1&&p.planStart<=90?p.planStart:undefined;
  const challengeDate=typeof p.challengeDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.challengeDate)&&localDate(new Date(`${p.challengeDate}T12:00:00`))===p.challengeDate?p.challengeDate:undefined;
- return {language,placement,xp,completed:[...new Set(completed)],tasks:[...new Set(tasks)],dates:[...new Set(dates)],...(avatar?{avatar}:{}),...(name?{name}:{}),...(challengeDate?{challengeDate}:{}),curriculumVersion};
+ return {language,placement,xp,completed:[...new Set(completed)],tasks:[...new Set(tasks)],dates:[...new Set(dates)],...(avatar?{avatar}:{}),...(name?{name}:{}),...(challengeDate?{challengeDate}:{}),...(planStart?{planStart}:{}),curriculumVersion};
 }
 export function translate(value:Partial<Text>|null|undefined,language:Language):string {return value?.[language]??(language==='ur'&&value?.en?instructionUrdu(value.en):undefined)??value?.en??'';}
-export function placementLevel(score:number):NonNullable<Progress['placement']> {return score<=2?'beginner':score<=4?'intermediate':'expert';}
 export function localDate(date = new Date()) {return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
 export function streak(dates:string[],today=new Date()) {
  let count=0; const d=new Date(today); if(!dates.includes(localDate(d))) d.setDate(d.getDate()-1);
@@ -142,7 +134,6 @@ export function challengeComplete(p:Progress) {return p.tasks.includes(certifica
 export function nextLesson(p:Progress) {return Array.from({length:totalLessons},(_,i)=>i+1).find(day=>!p.completed.includes(day))??totalLessons;}
 export function normalizeWords(s:string) {return s.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N}\s]/gu,'').trim().split(/\s+/).filter(Boolean);}
 export function getLetter(index:number):Letter {const item=letters[index];if(!item)throw new Error('Unknown letter');return item;}
-export function getQuestion(index:number) {const item=questions[index];if(!item)throw new Error('Unknown question');return item;}
 export function getSentence(index:number) {const item=sentences[index];if(!item)throw new Error('Unknown sentence');return item;}
 export function compareWords(expected:string,spoken:string) {
  const a=normalizeWords(expected),b=normalizeWords(spoken); const dp=Array.from({length:a.length+1},()=>Array<number>(b.length+1).fill(0));
