@@ -6,6 +6,7 @@ import {Mascot,PageTitle,Logo} from '@/components/alif/shell';
 import {useProgress,celebrate} from '@/lib/progress';
 import {copy,challengeComplete,certificateTask,challengeLessons,nextLesson,levelFor,localDate} from '@/lib/learning';
 import {starsFor} from '@/lib/rewards';
+import {testedOut,placementCopy} from '@/lib/placement';
 import {partComplete,partDays,dayComplete,planCopy,partCertificateFor,type Part} from '@/lib/plan';
 export const Route=createFileRoute('/certificate')({head:()=>({meta:[{title:'Your Urdu certificate — Alif'},{name:'description',content:'Earn and print your certificate for completing the Alif Urdu reading course.'},{property:'og:title',content:'Your Urdu certificate — Alif'},{property:'og:description',content:'A printable certificate celebrating your Urdu journey.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),validateSearch:(search:Record<string,unknown>):{part?:Part}=>{const n=Number(search['part']);return n===2||n===3?{part:n}:{};},component:Certificate});
 function Certificate(){
@@ -18,6 +19,8 @@ function Certificate(){
  if(!progress.language)return <div className="onboarding"><Mascot/><PageTitle title={t(copy.certificateSub)}/><Button asChild variant="learn"><Link to="/welcome">{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  const tabs=<div className="certificate-tabs">{([1,2,3] as Part[]).map(n=><Button key={n} asChild variant={n===part?'learn':'outline'} size="sm"><Link to="/certificate" search={n===1?{}:{part:n}}>{t(planCopy.partCertificate(n))}</Link></Button>)}</div>;
  if(part>1&&!partDone){const [a,b]=partDays[part];const total=b-a+1;const doneCount=Array.from({length:total},(_,k)=>a+k).filter(d=>dayComplete(d,progress)).length;return <div className="certificate-locked">{tabs}<Mascot/><PageTitle title={t(planCopy.partCertificate(part))} subtitle={t(planCopy.dayRange(a,b))}/><div className="certificate-lock-badge"><Lock size={34}/></div><div className="certificate-progress"><div className="progress-track"><span style={{width:`${Math.round((doneCount/total)*100)}%`}}/></div><strong>{doneCount} / {total} {t(planCopy.days)}</strong></div></div>;}
+ // A learner placed past day 30 tested out of part 1: no certificate for work the test skipped.
+ if(part===1&&testedOut(30,progress))return <div className="certificate-locked">{tabs}<Mascot/><PageTitle title={t(copy.certificate)} subtitle={t(placementCopy.testedOutPart)}/></div>;
  if(!complete){const total=challengeLessons;const doneCount=progress.completed.filter(d=>d<=challengeLessons).length;return <div className="certificate-locked">{tabs}<Mascot/><PageTitle title={t(copy.certificate)} subtitle={t(copy.certificateLocked)}/><div className="certificate-lock-badge"><Lock size={34}/></div><div className="certificate-progress"><div className="progress-track"><span style={{width:`${Math.round((doneCount/total)*100)}%`}}/></div><strong>{doneCount} / {total} {t(copy.lessons)}</strong></div><Button asChild variant="learn" size="lg"><Link to="/lesson/$day" params={{day:String(nextLesson(progress))}}>{t(copy.continue)}<ArrowLeft/></Link></Button></div>;}
  const awardedOn=part===1?progress.challengeDate??localDate():localDate();
  const prettyDate=new Date(`${awardedOn}T12:00:00`).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});

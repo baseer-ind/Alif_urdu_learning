@@ -1,9 +1,10 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useEffect,useState,type ReactNode} from 'react';
-import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Lock,Mic,NotebookPen,PenLine,RotateCcw,ShieldCheck,Users} from 'lucide-react';
+import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Lock,Mic,NotebookPen,PenLine,RotateCcw,Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
 import {ReadAloudPractice} from '@/components/alif/read-aloud-practice';
+import {ParentGate} from '@/components/alif/parent-gate';
 import {Mascot,PageTitle} from '@/components/alif/shell';
 import {useProgress,celebrate} from '@/lib/progress';
 import {prewarmUrduAudio} from '@/lib/urdu-tts-client';
@@ -61,14 +62,6 @@ function ActivityRow({a,d,onOpen}:{a:Activity;d:PlanDay;onOpen:(v:View)=>void}){
 }
 
 function Top({step,total,onBack}:{step:number;total:number;onBack:()=>void}){const{t}=useProgress();return <div className="lesson-top"><Button variant="ghost" size="icon" aria-label={t(copy.back)} onClick={onBack}><ArrowLeft/></Button><div className="progress-track"><span style={{width:`${Math.round(step/total*100)}%`}}/></div><strong>{Math.min(step+1,total)} / {total}</strong></div>;}
-
-// A small sum a young child is unlikely to answer, so a child can't sign off their own work.
-function ParentGate({label,onPass}:{label:Text;onPass:()=>void}){
- const{t}=useProgress();const[sum,setSum]=useState<[number,number]|null>(null);const[value,setValue]=useState('');const[wrong,setWrong]=useState(false);
- if(!sum)return <div className="parent-gate-wrap"><Button variant="outline" size="sm" className="parent-gate-open" onClick={()=>{setSum([12+Math.floor(Math.random()*40),15+Math.floor(Math.random()*40)]);setValue('');}}><ShieldCheck/>{t(label)}</Button>{wrong&&<p className="parent-gate-wrong">{t(planCopy.tryAgain)}</p>}</div>;
- const submit=()=>{if(Number(value)===sum[0]+sum[1])onPass();else{setWrong(true);setSum(null);}};
- return <form className="parent-gate" onSubmit={e=>{e.preventDefault();submit();}}><label htmlFor="parent-gate-answer">{t(planCopy.grownUpsOnly)} <strong dir="ltr">{sum[0]} + {sum[1]} = ?</strong></label><div className="parent-gate-row"><input id="parent-gate-answer" inputMode="numeric" autoComplete="off" value={value} onChange={e=>setValue(e.target.value.replace(/\D/g,'').slice(0,3))} className="parent-gate-input"/><Button type="submit" variant="learn" size="sm" disabled={!value}>{t(planCopy.confirm)}</Button></div></form>;
-}
 
 // Wrong answers go to the back of the queue, so every item must be answered right once.
 function useQueue<T>(items:T[]){const[queue,setQueue]=useState(items);const[right,setRight]=useState(0);return{current:queue[0],right,total:items.length,answer:(ok:boolean)=>{if(ok)setRight(v=>v+1);setQueue(q=>ok?q.slice(1):[...q.slice(1),q[0]!]);}};}
