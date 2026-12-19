@@ -1,0 +1,82 @@
+import {describe,it,expect} from 'vitest';
+import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partComplete,activityDone,dayTask,planDayOfLesson,romanMode,awardDayTask} from '@/lib/plan';
+import {initialProgress,totalLessons,challengeLessons,certificateTask,type Progress} from '@/lib/learning';
+import {seededAudioTexts} from '@/lib/urdu-tts-content';
+import {storyTask,stories} from '@/lib/stories';
+
+const learner = (patch:Partial<Progress>={}):Progress => ({...initialProgress,language:'en',placement:'beginner',...patch});
+const lessonsOf = (d:typeof plan[number]) => d.activities.flatMap(a=>a.kind==='lesson'?[a.lesson]:[]);
+// Everything a learner does on a day, as progress.
+function finishDay(p:Progress,day:number):Progress {
+ const d=plan[day-1]!;let next=p;
+ for(const a of d.activities){
+  if(a.kind==='lesson')next={...next,completed:[...next.completed,a.lesson]};
+  else if(a.kind==='story')next=awardDayTask(next,dayTask(day,'story'),20);
+  else next=awardDayTask(next,dayTask(day,a.kind),10);
+ }
+ return next;
+}
+
+describe('3-month plan',()=>{
+ it('has 90 days in three parts of 30',()=>{
+  expect(plan).toHaveLength(planDays);
+  plan.forEach((d,k)=>{expect(d.day).toBe(k+1);expect(d.part).toBe(d.day<=30?1:d.day<=60?2:3);});
+  expect(partDays).toEqual({1:[1,30],2:[31,60],3:[61,90]});
+ });
+ it('teaches every lesson exactly once, in order, with the basics in the first 30 days',()=>{
+  expect(plan.flatMap(lessonsOf)).toEqual(Array.from({length:totalLessons},(_,k)=>k+1));
+  expect(Math.max(...plan.slice(0,30).flatMap(lessonsOf))).toBe(challengeLessons);
+  expect(planDayOfLesson(1)).toBe(1);expect(planDayOfLesson(36)).toBe(30);expect(planDayOfLesson(62)).toBeGreaterThan(60);
+ });
+ it('ends each part with a reading check',()=>{
+  for(const day of [30,60,90])expect(plan[day-1]!.activities.some(a=>a.kind==='check')).toBe(true);
+  expect(plan.filter(d=>d.activities.some(a=>a.kind==='check')).map(d=>d.day)).toEqual([30,60,90]);
+ });
+ it('gives parts 2 and 3 regular practice days and real stories',()=>{
+  for(const part of [2,3] as const){const [a,b]=partDays[part];const days=plan.slice(a-1,b);const practice=days.filter(d=>d.activities.some(x=>x.kind==='dictation'));
+   expect(practice.length).toBeGreaterThanOrEqual(8);
+   // No more than two content days in a row without practice.
+   let run=0;for(const d of days){run=d.activities.some(x=>x.kind==='review')?0:run+1;expect(run).toBeLessThanOrEqual(2);}}
+  const ids=plan.flatMap(d=>d.activities.flatMap(a=>a.kind==='story'?[a.id]:[]));
+  expect(ids.length).toBe(10);for(const id of ids)expect(stories.some(s=>s.id===id)).toBe(true);
+ });
+ it('only practises narrated text, with single short words for dictation',()=>{
+  for(const d of plan)for(const a of d.activities){
+   if(a.kind==='lesson'||a.kind==='story')continue;
+   for(const it of a.items)expect(seededAudioTexts).toContain(it.main);
+   if(a.kind==='dictation')for(const it of a.items){expect(it.main).not.toMatch(/[\s،]/);expect(it.main.length).toBeLessThanOrEqual(8);}
+   if(a.kind==='review')for(const it of a.items)expect(it.main.length).toBeLessThanOrEqual(60);
+  }
+ });
+ it('unlocks a day only when the day before is complete',()=>{
+  let p=learner();
+  expect(dayUnlocked(1,p)).toBe(true);expect(dayUnlocked(2,p)).toBe(false);expect(currentDay(p)).toBe(1);
+  p=finishDay(p,1);
+  expect(dayComplete(1,p)).toBe(true);expect(dayUnlocked(2,p)).toBe(true);expect(dayUnlocked(3,p)).toBe(false);expect(currentDay(p)).toBe(2);expect(daysDone(p)).toBe(1);
+  expect(dayUnlocked(0,p)).toBe(false);expect(dayUnlocked(91,p)).toBe(false);
+ });
+ it('does not let the notebook task block the next day',()=>{
+  const p=finishDay(learner(),1);expect(p.tasks).not.toContain(dayTask(1,'paper'));expect(dayComplete(1,p)).toBe(true);
+ });
+ it('counts a story as read from the story reader or the day button',()=>{
+  const d=plan.find(x=>x.activities.some(a=>a.kind==='story'))!;const a=d.activities.find(x=>x.kind==='story')!;if(a.kind!=='story')throw new Error();
+  expect(activityDone(a,d.day,learner())).toBe(false);
+  expect(activityDone(a,d.day,learner({tasks:[storyTask(a.id)]}))).toBe(true);
+  expect(activityDone(a,d.day,learner({tasks:[dayTask(d.day,'story')]}))).toBe(true);
+ });
+ it('completes parts in order and keeps old challenge certificates valid',()=>{
+  let p=learner();for(let day=1;day<=30;day++)p=finishDay(p,day);
+  expect(partComplete(1,p)).toBe(true);expect(partComplete(2,p)).toBe(false);
+  for(let day=31;day<=60;day++)p=finishDay(p,day);expect(partComplete(2,p)).toBe(true);
+  for(let day=61;day<=90;day++)p=finishDay(p,day);expect(partComplete(3,p)).toBe(true);expect(daysDone(p)).toBe(90);expect(currentDay(p)).toBe(90);
+  expect(partComplete(1,learner({tasks:[certificateTask]}))).toBe(true);
+ });
+ it('counts practice days toward the streak',()=>{
+  const p=awardDayTask(learner(),dayTask(33,'review'),30,'2026-12-19');
+  expect(p.dates).toContain('2026-12-19');expect(p.xp).toBe(30);
+  expect(awardDayTask(p,dayTask(33,'review'),30,'2026-12-19').xp).toBe(30);
+ });
+ it('fades Roman letters out over the three parts',()=>{
+  expect(romanMode(20)).toBe('show');expect(romanMode(36)).toBe('show');expect(romanMode(37)).toBe('tap');expect(romanMode(55)).toBe('tap');expect(romanMode(56)).toBe('hide');
+ });
+});

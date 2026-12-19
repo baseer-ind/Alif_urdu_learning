@@ -161,3 +161,21 @@
 .story-cover-art svg{display:block;width:100%;height:100%}
 .path-day-label{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px;padding-inline-start:6px;font-weight:900;color:var(--primary);font-size:14px}.path-day-label small{color:var(--muted-foreground);font-weight:700;font-size:11px}.hero-day{font-weight:900;color:var(--primary);margin:4px 0 8px}
 .path-track-label{display:flex;flex-direction:column;gap:4px;margin:26px 0 6px;padding:14px 16px;border-radius:14px;background:var(--purple-soft);color:var(--purple)}.path-track-label strong{font-size:15px;font-weight:900}.path-track-label small{font-size:12px;color:var(--muted-foreground);font-weight:700}
+/* 3-month plan: day overview, practice views, part banners. */
+.plan-part-banner{width:100%;margin:10px 0 4px}.plan-part-banner>svg{margin-inline-start:auto;color:var(--yellow)}
+.plan-part-tag{display:inline-block;font-size:10px;font-weight:900;text-transform:uppercase;color:var(--primary);background:var(--secondary);border-radius:20px;padding:5px 10px;margin-bottom:10px}
+.plan-activities{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.plan-activity,.plan-paper{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:var(--background)}
+.plan-activity>div,.plan-paper>div{flex:1;min-width:0}.plan-activity strong,.plan-paper strong{font-size:14px;font-weight:900}.plan-activity p,.plan-paper p{font-size:12px;color:var(--muted-foreground);margin-top:3px;line-height:1.6}
+.plan-activity.done,.plan-paper.done{background:var(--success-soft);border-color:color-mix(in oklab,var(--success) 25%,var(--background))}
+.plan-icon{flex-shrink:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--secondary);color:var(--primary)}.done .plan-icon{background:var(--success);color:var(--primary-foreground)}
+.plan-paper{background:var(--yellow-soft);border-color:color-mix(in oklab,var(--yellow) 30%,var(--background))}.plan-paper .plan-icon{background:var(--background);color:var(--coral)}.plan-check{color:var(--success)}
+.plan-actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.plan-note{display:flex;gap:10px;margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--purple-soft);color:var(--foreground)}.plan-note>svg{color:var(--purple);flex-shrink:0;margin-top:2px}.plan-note strong{font-size:13px}.plan-note p{font-size:12px;line-height:1.65;margin-top:3px}
+.plan-complete{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px;padding:18px;border-radius:16px;background:var(--success-soft);color:var(--success);text-align:center}.plan-complete strong{font-size:18px}
+.dictation-stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px;border:1px solid var(--border);border-radius:22px}.dictation-pen{color:var(--coral)}
+.check-header{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;color:var(--muted-foreground);font-size:12px}
+.roman-toggle{font-size:12px;color:var(--muted-foreground)}
+.certificate-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+@media (max-width:640px){.plan-activity,.plan-paper{flex-wrap:wrap}.plan-activity>a,.plan-activity>button,.plan-activity>.plan-actions,.plan-paper>button{margin-inline-start:52px}}
+.plan-mark{font-size:12px;height:auto;padding:4px 6px;color:var(--muted-foreground);white-space:normal;text-align:end}
