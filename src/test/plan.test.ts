@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partComplete,activityDone,dayTask,planDayOfLesson,romanMode,awardDayTask} from '@/lib/plan';
+import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partComplete,activityDone,dayTask,planDayOfLesson,romanMode,awardDayTask,lessonOpen,dictationChoices,storyCheckSentences,creditEarlierDays,planCreditTask} from '@/lib/plan';
 import {initialProgress,totalLessons,challengeLessons,certificateTask,type Progress} from '@/lib/learning';
 import {seededAudioTexts} from '@/lib/urdu-tts-content';
 import {storyTask,stories} from '@/lib/stories';
@@ -38,7 +38,7 @@ describe('3-month plan',()=>{
    // No more than two content days in a row without practice.
    let run=0;for(const d of days){run=d.activities.some(x=>x.kind==='review')?0:run+1;expect(run).toBeLessThanOrEqual(2);}}
   const ids=plan.flatMap(d=>d.activities.flatMap(a=>a.kind==='story'?[a.id]:[]));
-  expect(ids.length).toBe(10);for(const id of ids)expect(stories.some(s=>s.id===id)).toBe(true);
+  expect(ids.length).toBe(12);expect(new Set(ids).size).toBe(12);for(const id of ids)expect(stories.some(s=>s.id===id)).toBe(true);
  });
  it('only practises narrated text, with single short words for dictation',()=>{
   for(const d of plan)for(const a of d.activities){
@@ -63,6 +63,26 @@ describe('3-month plan',()=>{
   expect(activityDone(a,d.day,learner())).toBe(false);
   expect(activityDone(a,d.day,learner({tasks:[storyTask(a.id)]}))).toBe(true);
   expect(activityDone(a,d.day,learner({tasks:[dayTask(d.day,'story')]}))).toBe(true);
+ });
+ it('checks every story day with two narrated sentences',()=>{
+  for(const d of plan)for(const a of d.activities)if(a.kind==='story'){const s=storyCheckSentences(a.id);expect(s.length).toBe(2);for(const x of s)expect(seededAudioTexts).toContain(x.urdu);}
+ });
+ it('offers three different spellings for each dictation word, one of them right',()=>{
+  for(const d of plan)for(const a of d.activities)if(a.kind==='dictation')a.items.forEach((it,k)=>{const c=dictationChoices(it.main,d.day+k);expect(c).toHaveLength(3);expect(new Set(c).size).toBe(3);expect(c).toContain(it.main);});
+ });
+ it('keeps lessons after the basics locked until their plan day opens',()=>{
+  let p=learner();for(let day=1;day<=32;day++)p=finishDay(p,day);
+  expect(lessonOpen(39,p)).toBe(false); // day 34 waits for the day-33 practice
+  p=finishDay(p,33);expect(lessonOpen(39,p)).toBe(true);
+  expect(lessonOpen(20,learner({completed:Array.from({length:19},(_,k)=>k+1)}))).toBe(true);
+ });
+ it('credits earlier practice days to learners who finished lessons before the plan, once',()=>{
+  const old=learner({completed:Array.from({length:44},(_,k)=>k+1),tasks:[certificateTask]});
+  const p=creditEarlierDays(old);
+  expect(p.tasks).toContain(planCreditTask);expect(p.tasks).toContain(dayTask(30,'check'));expect(p.tasks).toContain(dayTask(33,'review'));
+  expect(currentDay(p)).toBe(planDayOfLesson(44)+1);
+  expect(creditEarlierDays({...p,completed:[...p.completed,45,46,47,48,49]})).toEqual({...p,completed:[...p.completed,45,46,47,48,49]});
+  const fresh=creditEarlierDays(learner());expect(fresh.tasks).toEqual([planCreditTask]);
  });
  it('completes parts in order and keeps old challenge certificates valid',()=>{
   let p=learner();for(let day=1;day<=30;day++)p=finishDay(p,day);

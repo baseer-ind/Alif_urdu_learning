@@ -8,14 +8,14 @@ import {useProgress,celebrate} from '@/lib/progress';
 import {prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {copy,text,getLetter,totalLessons,unlocked,type Text} from '@/lib/learning';
 import {dayDef,sourceLabel,type Day,type Item,type Source} from '@/lib/curriculum';
-import {planDayOfLesson,romanMode,planCopy} from '@/lib/plan';
+import {planDayOfLesson,romanMode,planCopy,lessonOpen} from '@/lib/plan';
 export const Route=createFileRoute('/lesson/$day')({head:({params})=>({meta:[{title:`Lesson ${params.day} — Learn Urdu with Alif`},{name:'description',content:`Lesson ${params.day} of the Alif Urdu course: letters, words, grammar and stories with sound.`},{property:'og:title',content:`Lesson ${params.day} — Learn Urdu with Alif`},{property:'og:description',content:'Listen, learn and check what you know, one small step at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Lesson});
 function Lesson(){const{day:dayParam}=Route.useParams();return <LessonSwitch key={dayParam} day={Number(dayParam)}/>;}
 function LessonSwitch({day}:{day:number}){
- const{progress,t}=useProgress();const def=dayDef(day);const open=Boolean(progress.language&&def&&unlocked(day,progress));
+ const{progress,t}=useProgress();const def=dayDef(day);const open=Boolean(progress.language&&def&&lessonOpen(day,progress));
  // Fetch this lesson's narration only, once the lesson is actually open.
  useEffect(()=>{if(open&&def)void Promise.resolve().then(()=>prewarmUrduAudio(lessonAudio(def))).catch(()=>{});},[open,def]);
- if(!progress.language||!def||!unlocked(day,progress))return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:day>totalLessons?copy.soon:copy.dayLimit)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
+ if(!progress.language||!def||!lessonOpen(day,progress))return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:day>totalLessons?copy.soon:unlocked(day,progress)?planCopy.lessonWaits:copy.dayLimit)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  return def.kind==='letters'?<LetterLesson day={day} indices={def.letters}/>:<GenericLesson day={day} def={def}/>;
 }
 // Shared finish: 50 XP once, plus the weekly bonus on the fourth completed day.
