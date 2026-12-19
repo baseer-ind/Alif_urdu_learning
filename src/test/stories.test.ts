@@ -13,12 +13,23 @@ describe('Picture books from the course books',()=>{
    for(const sentence of s.sentences)expect(seededAudioTexts).toContain(sentence.urdu);
   }
  });
+ it('full stories carry every line of their lesson and open only after the 30-day challenge',async()=>{
+  const {curriculum}=await import('@/lib/curriculum');const {challengeLessons}=await import('@/lib/learning');const {storyArtKeys}=await import("@/lib/story-art");
+  const full=stories.filter(s=>s.afterChallenge);expect(full.map(s=>s.id)).toEqual(['my-house-full','clever-fox-full','price-of-a-lie-full','crows-plan-full','tortoise-race-full']);
+  const done={...initialProgress,completed:Array.from({length:challengeLessons},(_,i)=>i+1)};
+  for(const s of full){
+   const day=curriculum.find(d=>d.kind!=='letters'&&d.title.en===s.title.en);if(!day||day.kind==='letters')throw new Error('lesson for '+s.id);
+   expect(s.sentences.map(x=>x.urdu)).toEqual(day.items.map(it=>it.main));expect(s.book?.length).toBe(day.items.length);
+   for(const page of s.book??[])expect(storyArtKeys).toContain(page.art);
+   expect(storyUnlocked(s,initialProgress)).toBe(false);expect(storyUnlocked(s,done)).toBe(true);
+  }
+ });
 });
 
 describe('Story learning rules',()=>{
  const story=stories.find(s=>s.id==='thirsty-crow');if(!story)throw new Error('Missing seeded story');
  it('seeds beginner stories with ordered Urdu, Roman, and translated meanings',()=>{
-  expect(stories).toHaveLength(12);expect(new Set(stories.map(s=>s.id)).size).toBe(12);
+  expect(stories).toHaveLength(17);expect(new Set(stories.map(s=>s.id)).size).toBe(17);
   for(const s of stories){expect(['beginner','intermediate']).toContain(s.level);expect(s.sentences.length).toBeGreaterThanOrEqual(5);for(const sentence of s.sentences){expect(sentence.urdu).toMatch(/[\u0600-\u06ff]/);expect(sentence.roman.length).toBeGreaterThan(5);for(const lang of ['en','hi','ar','bn','es'] as const)expect(sentence.meaning[lang].length).toBeGreaterThan(0);}}
  });
  it('awards 20 XP per sentence only once',()=>{

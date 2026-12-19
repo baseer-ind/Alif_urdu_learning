@@ -48,11 +48,11 @@ describe('Staged book curriculum',()=>{
 });
 
 describe('30-day challenge plan',()=>{
- it('covers all 62 lessons once, in order, across 30 days',async()=>{
+ it('covers lessons 1-36 once, in order, across 30 days',async()=>{
   const {dayPlan,challengeDays,challengeDayOf,daysComplete}=await import('@/lib/curriculum');
   expect(dayPlan).toHaveLength(challengeDays);expect(challengeDays).toBe(30);
-  expect(dayPlan.flat()).toEqual(Array.from({length:62},(_,k)=>k+1));
-  expect(challengeDayOf(1)).toBe(1);expect(challengeDayOf(10)).toBe(4);expect(challengeDayOf(61)).toBe(29);expect(challengeDayOf(62)).toBe(30);
-  expect(daysComplete([1,2])).toBe(0);expect(daysComplete([1,2,3,4])).toBe(1);
+  expect(dayPlan.flat()).toEqual(Array.from({length:36},(_,k)=>k+1));
+  expect(challengeDayOf(1)).toBe(1);expect(challengeDayOf(12)).toBe(6);expect(challengeDayOf(13)).toBe(7);expect(challengeDayOf(36)).toBe(30);expect(challengeDayOf(37)).toBe(0);
+  expect(daysComplete([1])).toBe(0);expect(daysComplete([1,2,3,4])).toBe(2);
  });
 });
