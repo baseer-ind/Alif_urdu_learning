@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {initialProgress,placementLevel,award,streak,levelFor,unlocked,compareWords,lessons,challengeComplete,totalLessons,normalizeProgress,nextLesson,certificateTask,curriculumVersion} from '@/lib/learning';
+import {initialProgress,placementLevel,award,streak,levelFor,unlocked,compareWords,lessons,challengeComplete,totalLessons,normalizeProgress,nextLesson,certificateTask,curriculumVersion,challengeLessons,v2LessonMap} from '@/lib/learning';
 describe('Alif learning rules',()=>{
  it('placement uses six questions and buckets beginners, intermediate and expert',()=>{expect(placementLevel(2)).toBe('beginner');expect(placementLevel(3)).toBe('intermediate');expect(placementLevel(4)).toBe('intermediate');expect(placementLevel(5)).toBe('expert');});
  it('covers the alphabet across thirteen lesson days',()=>expect(lessons).toHaveLength(13));
@@ -11,9 +11,23 @@ describe('Alif learning rules',()=>{
  it('streak increments only for consecutive days',()=>expect(streak(['2026-10-07','2026-10-08','2026-10-09'],new Date('2026-10-09T12:00:00'))).toBe(3));
  it('level increases with accumulated XP',()=>{expect(levelFor(0)).toBe(1);expect(levelFor(100)).toBe(2);});
  it('keeps an already completed lesson open for review',()=>expect(unlocked(20,{...initialProgress,completed:[1,2,20]})).toBe(true));
- it('marks the course complete only when every lesson is finished',()=>{const all=Array.from({length:totalLessons},(_,i)=>i+1);expect(challengeComplete({...initialProgress,completed:all})).toBe(true);expect(challengeComplete({...initialProgress,completed:all.slice(0,-1)})).toBe(false);expect(challengeComplete({...initialProgress,completed:Array.from({length:lessons.length},(_,i)=>i+1)})).toBe(false);});
+ it('marks the 30-day challenge complete only when lessons 1-36 are finished',()=>{const basics=Array.from({length:challengeLessons},(_,i)=>i+1);expect(challengeLessons).toBe(36);expect(challengeComplete({...initialProgress,completed:basics})).toBe(true);expect(challengeComplete({...initialProgress,completed:basics.slice(0,-1)})).toBe(false);expect(challengeComplete({...initialProgress,completed:Array.from({length:totalLessons-1},(_,i)=>i+2)})).toBe(false);});
  it('compares by alignment so extra words do not shift correct words',()=>{const r=compareWords('یہ میرا گھر ہے۔','یہ بڑا میرا گھر ہے');expect(r.score).toBe(4);expect(r.extras).toEqual(['بڑا']);});
  it('marks missed and wrong words incorrect',()=>{const r=compareWords('یہ میرا گھر ہے','یہ تمہارا ہے');expect(r.correct).toEqual([true,false,false,true]);expect(r.extras).toEqual(['تمہارا']);});
+});
+
+describe('Moving staged-course progress onto the story track (v2 to v3)',()=>{
+ it('renumbers lessons 37-55 and their tasks, leaves the rest',()=>{
+  const p=normalizeProgress({language:'en',placement:'beginner',xp:10,completed:[1,36,37,49,55,56,62],tasks:['lesson-37','lesson-49','lesson-62'],dates:[],curriculumVersion:2});
+  expect(p.completed).toEqual([1,36,38,37,55,56,62]);expect(p.tasks).toEqual(['lesson-38','lesson-37','lesson-62']);expect(p.curriculumVersion).toBe(3);
+  expect(normalizeProgress(p).completed).toEqual(p.completed);
+ });
+ it('maps every v2 lesson to a distinct v3 lesson with the same title',async()=>{
+  const {curriculum}=await import('@/lib/curriculum');
+  const targets=Object.values(v2LessonMap);expect(new Set(targets).size).toBe(targets.length);
+  const title=(n:number)=>{const d=curriculum[n-1];return d&&d.kind!=='letters'?d.title.en:'';};
+  expect(title(37)).toBe('A little story');expect(title(39)).toBe('The grapes are sour');expect(title(38)).toBe('Noun, verb, particle');expect(title(55)).toBe('The tortoise and the hare');expect(title(56)).toBe('Idioms');
+ });
 });
 
 describe('Moving 30-day challenge progress onto the staged course',()=>{

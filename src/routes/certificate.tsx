@@ -4,7 +4,7 @@ import {Award,Printer,ArrowLeft,Lock,Star,Zap} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot,PageTitle,Logo} from '@/components/alif/shell';
 import {useProgress,celebrate} from '@/lib/progress';
-import {copy,challengeComplete,certificateTask,totalLessons,nextLesson,levelFor,localDate} from '@/lib/learning';
+import {copy,challengeComplete,certificateTask,challengeLessons,nextLesson,levelFor,localDate} from '@/lib/learning';
 import {starsFor} from '@/lib/rewards';
 export const Route=createFileRoute('/certificate')({head:()=>({meta:[{title:'Your Urdu certificate — Alif'},{name:'description',content:'Earn and print your certificate for completing the Alif Urdu reading course.'},{property:'og:title',content:'Your Urdu certificate — Alif'},{property:'og:description',content:'A printable certificate celebrating your Urdu journey.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Certificate});
 function Certificate(){
@@ -13,7 +13,7 @@ function Certificate(){
  // Stamp the finish date once, the moment the challenge is complete, and celebrate.
  useEffect(()=>{if(complete&&!progress.challengeDate){setProgress(p=>p.challengeDate?p:{...p,challengeDate:localDate(),tasks:p.tasks.includes(certificateTask)?p.tasks:[...p.tasks,certificateTask]});void celebrate();}},[complete,progress.challengeDate,setProgress]);
  if(!progress.language)return <div className="onboarding"><Mascot/><PageTitle title={t(copy.certificateSub)}/><Button asChild variant="learn"><Link to="/welcome">{t(copy.back)}<ArrowLeft/></Link></Button></div>;
- if(!complete){const total=totalLessons;return <div className="certificate-locked"><Mascot/><PageTitle title={t(copy.certificate)} subtitle={t(copy.certificateLocked)}/><div className="certificate-lock-badge"><Lock size={34}/></div><div className="certificate-progress"><div className="progress-track"><span style={{width:`${Math.round((progress.completed.length/total)*100)}%`}}/></div><strong>{progress.completed.length} / {total} {t(copy.lessons)}</strong></div><Button asChild variant="learn" size="lg"><Link to="/lesson/$day" params={{day:String(nextLesson(progress))}}>{t(copy.continue)}<ArrowLeft/></Link></Button></div>;}
+ if(!complete){const total=challengeLessons;const doneCount=progress.completed.filter(d=>d<=challengeLessons).length;return <div className="certificate-locked"><Mascot/><PageTitle title={t(copy.certificate)} subtitle={t(copy.certificateLocked)}/><div className="certificate-lock-badge"><Lock size={34}/></div><div className="certificate-progress"><div className="progress-track"><span style={{width:`${Math.round((doneCount/total)*100)}%`}}/></div><strong>{doneCount} / {total} {t(copy.lessons)}</strong></div><Button asChild variant="learn" size="lg"><Link to="/lesson/$day" params={{day:String(nextLesson(progress))}}>{t(copy.continue)}<ArrowLeft/></Link></Button></div>;}
  const awardedOn=progress.challengeDate??localDate();
  const prettyDate=new Date(`${awardedOn}T12:00:00`).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
  return <>

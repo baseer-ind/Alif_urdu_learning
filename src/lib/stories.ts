@@ -5,11 +5,12 @@ export type StorySentence = {urdu:string; roman:string; meaning:Text};
 // A book page: one illustration + a few lines, each line available in Urdu and English.
 export type BookLine = {ur:string; roman:string; en:string};
 export type BookPage = {art:string; lines:BookLine[]};
-export type Story = {id:string; titleUrdu:string; title:Text; level:'beginner'|'intermediate'; readingLevel?:number; description:Text; cover:0|1|2|3; coverArt?:string; source?:Source; sentences:StorySentence[]; book?:BookPage[]; releaseWeek?:number};
+export type Story = {id:string; titleUrdu:string; title:Text; level:'beginner'|'intermediate'; readingLevel?:number; description:Text; cover:0|1|2|3; coverArt?:string; source?:Source; afterChallenge?:boolean; sentences:StorySentence[]; book?:BookPage[]; releaseWeek?:number};
 // Stories that carry `book` pages open in the full-page bilingual reader; others use the sentence reader.
 export const bookToSentences = (book:BookPage[]):StorySentence[] => book.flatMap(p=>p.lines.map(l=>({urdu:l.ur,roman:l.roman,meaning:text(l.en,l.en,l.en,l.en,l.en)})));
 export const bookPageTask = (id:string,page:number) => `story:${id}:page:${page}`;
 export const storyCopy = {
+ fullStory:text('Full story','पूरी कहानी','القصة كاملة','পুরো গল্প','Cuento completo'),
  stories:text('Stories','कहानियाँ','القصص','গল্প','Historias'),
  subtitle:text('Little stories. A whole new world.','छोटी कहानियाँ। एक नई दुनिया।','قصص صغيرة. عالم جديد.','ছোট গল্প। এক নতুন জগৎ।','Pequeñas historias. Un mundo nuevo.'),
  all:text('All stories','सभी कहानियाँ','كل القصص','সব গল্প','Todas las historias'),
@@ -42,19 +43,30 @@ const tortoiseBook:BookPage[] = [
 // Picture books built from the stories in the course books. The words are the
 // lesson's own lines (quoted from the book with permission); each line gets one
 // illustrated page. Open in the library from day one.
-const bookStory = (id:string,lessonTitle:string,arts:string[],description:Text,level:Story['level']='beginner'):Story => {
+// `pick` keeps a short beginner version (chosen lines); without it the book is the
+// complete story, which opens once the 30-day challenge is finished.
+const bookStory = (id:string,lessonTitle:string,arts:string[],description:Text,{level='beginner',pick}:{level?:Story['level'];pick?:number[]}={}):Story => {
  const day=curriculum.find(d=>d.kind!=='letters'&&d.title.en===lessonTitle);
- if(!day||day.kind==='letters'||day.items.length!==arts.length)throw new Error(`Book story ${id}: lesson "${lessonTitle}" not found or art count mismatch`);
- const sentences=day.items.map(it=>({urdu:it.main,roman:it.sub,meaning:it.gloss}));
- return {id,titleUrdu:day.title.ur??day.title.en,title:day.title,level,cover:0,coverArt:arts[0]!,...(day.source?{source:day.source}:{}),description,
-  book:day.items.map((it,k)=>({art:arts[k]!,lines:[{ur:it.main,roman:it.sub,en:it.gloss.en}]})),sentences};
+ if(!day||day.kind==='letters')throw new Error(`Book story ${id}: lesson "${lessonTitle}" not found`);
+ const items=pick?pick.map(k=>day.items[k]):day.items;
+ if(items.some(it=>!it)||items.length!==arts.length)throw new Error(`Book story ${id}: pick or art count mismatch`);
+ const lines=items as NonNullable<typeof items[number]>[];
+ return {id,titleUrdu:day.title.ur??day.title.en,title:day.title,level,cover:0,coverArt:arts[0]!,...(day.source?{source:day.source}:{}),...(pick?{}:{afterChallenge:true}),description,
+  book:lines.map((it,k)=>({art:arts[k]!,lines:[{ur:it.main,roman:it.sub,en:it.gloss.en}]})),sentences:lines.map(it=>({urdu:it.main,roman:it.sub,meaning:it.gloss}))};
 };
+const fullStory=text('The complete story from the book.','पुस्तक की पूरी कहानी।','القصة كاملة من الكتاب.','বইয়ের পুরো গল্প।','El cuento completo del libro.');
 const bookStories:Story[] = [
- bookStory('grapes-are-sour','The grapes are sour',['grapes-see','grapes-jump','grapes-sour','grapes-sour','grapes-moral'],text('A fox, a tall vine and a famous saying.','एक लोमड़ी, एक ऊँची बेल और एक मशहूर कहावत।','ثعلبة وكرمة عالية ومثل مشهور.','একটি শিয়াল, উঁচু লতা আর এক বিখ্যাত প্রবাদ।','Una zorra, una parra alta y un dicho famoso.')),
- bookStory('clever-fox','The clever fox',['fox-crow-fly','fox-crow-branch','fox-crow-talk','fox-crow-sing','fox-crow-run','fox-crow-moral','fox-crow-moral'],text('A crow has bread and a fox has a plan.','कौए के पास रोटी है और लोमड़ी के पास एक तरकीब।','مع الغراب خبز ومع الثعلبة حيلة.','কাকের কাছে রুটি, শিয়ালের কাছে ফন্দি।','El cuervo tiene pan y la zorra un plan.')),
- bookStory('price-of-a-lie','The price of a lie',['lie-goats','lie-think','lie-shout','lie-ask','lie-laugh','lie-lion','lie-moral'],text('A shepherd boy plays a joke on his village.','एक चरवाहा लड़का गाँव वालों से मज़ाक़ करता है।','راعٍ صغير يمزح مع أهل قريته.','এক রাখাল ছেলে গ্রামের লোকদের সাথে মজা করে।','Un pastorcillo le gasta una broma a su pueblo.'),'intermediate'),
- bookStory('crows-plan','The crow’s plan',['crow-hot','crow-search','crow-pebbles','crow-rise','crow-drink'],text('A thirsty crow, a bucket and some pebbles.','प्यासा कौआ, एक बाल्टी और कुछ कंकड़।','غراب عطشان ودلو وبعض الحصى.','তৃষ্ণার্ত কাক, একটি বালতি আর কিছু নুড়ি।','Un cuervo sediento, un cubo y unos guijarros.')),
- bookStory('my-house','My house',['house-front','house-kitchen','house-bed','house-cupboard','house-yard'],text('A walk through a home, room by room.','एक घर की सैर, कमरा-दर-कमरा।','جولة في بيت، غرفة بعد غرفة.','একটি বাড়ি ঘুরে দেখা, ঘরে ঘরে।','Un paseo por una casa, cuarto a cuarto.')),
+ bookStory('grapes-are-sour','The grapes are sour',['grapes-see','grapes-jump','grapes-sour','grapes-sour','grapes-moral'],text('A fox, a tall vine and a famous saying.','एक लोमड़ी, एक ऊँची बेल और एक मशहूर कहावत।','ثعلبة وكرمة عالية ومثل مشهور.','একটি শিয়াল, উঁচু লতা আর এক বিখ্যাত প্রবাদ।','Una zorra, una parra alta y un dicho famoso.'),{pick:[0,1,2,3,4]}),
+ bookStory('clever-fox','The clever fox',['fox-crow-fly','fox-crow-branch','fox-crow-talk','fox-crow-sing','fox-crow-run','fox-crow-moral','fox-crow-moral'],text('A crow has bread and a fox has a plan.','कौए के पास रोटी है और लोमड़ी के पास एक तरकीब।','مع الغراب خبز ومع الثعلبة حيلة.','কাকের কাছে রুটি, শিয়ালের কাছে ফন্দি।','El cuervo tiene pan y la zorra un plan.'),{pick:[0,1,4,5,6,8,9]}),
+ bookStory('price-of-a-lie','The price of a lie',['lie-goats','lie-think','lie-shout','lie-ask','lie-laugh','lie-lion','lie-moral'],text('A shepherd boy plays a joke on his village.','एक चरवाहा लड़का गाँव वालों से मज़ाक़ करता है।','راعٍ صغير يمزح مع أهل قريته.','এক রাখাল ছেলে গ্রামের লোকদের সাথে মজা করে।','Un pastorcillo le gasta una broma a su pueblo.'),{level:'intermediate',pick:[0,1,2,5,6,8,12]}),
+ bookStory('crows-plan','The crow’s plan',['crow-hot','crow-search','crow-pebbles','crow-rise','crow-drink'],text('A thirsty crow, a bucket and some pebbles.','प्यासा कौआ, एक बाल्टी और कुछ कंकड़।','غراب عطشان ودلو وبعض الحصى.','তৃষ্ণার্ত কাক, একটি বালতি আর কিছু নুড়ি।','Un cuervo sediento, un cubo y unos guijarros.'),{pick:[0,1,8,9,10]}),
+ bookStory('my-house','My house',['house-front','house-kitchen','house-bed','house-cupboard','house-yard'],text('A walk through a home, room by room.','एक घर की सैर, कमरा-दर-कमरा।','جولة في بيت، غرفة بعد غرفة.','একটি বাড়ি ঘুরে দেখা, ঘরে ঘরে।','Un paseo por una casa, cuarto a cuarto.'),{pick:[0,1,5,8,10]}),
+ // Complete stories, open after the 30-day challenge.
+ bookStory('my-house-full','My house',['house-front','house-kitchen','house-front','house-front','house-yard','house-bed','house-bed','house-bed','house-cupboard','house-cupboard','house-yard','house-front','house-yard'],fullStory,{level:'intermediate'}),
+ bookStory('clever-fox-full','The clever fox',['fox-crow-fly','fox-crow-branch','fox-crow-branch','fox-crow-talk','fox-crow-talk','fox-crow-sing','fox-crow-run','fox-crow-run','fox-crow-moral','fox-crow-moral'],fullStory,{level:'intermediate'}),
+ bookStory('price-of-a-lie-full','The price of a lie',['lie-goats','lie-think','lie-shout','lie-ask','lie-laugh','lie-ask','lie-laugh','lie-ask','lie-lion','lie-shout','lie-lion','lie-moral','lie-moral'],fullStory,{level:'intermediate'}),
+ bookStory('crows-plan-full','The crow’s plan',['crow-hot','crow-search','crow-search','crow-pebbles','crow-pebbles','crow-pebbles','crow-pebbles','crow-pebbles','crow-pebbles','crow-rise','crow-drink','crow-drink'],fullStory,{level:'intermediate'}),
+ bookStory('tortoise-race-full','The tortoise and the hare',['pair','startline','startline','sleep','sleep','win','trophy'],fullStory,{level:'intermediate'}),
 ];
 
 export const stories:Story[] = [
@@ -129,7 +141,7 @@ export function completeStorySentence(p:Progress,story:Story,index:number,date=l
 // Weekly drip: a story with a releaseWeek unlocks that many weeks after the challenge is finished.
 export const weeklyCopy = {
  weekly:text('Weekly story','साप्ताहिक कहानी','قصة الأسبوع','সাপ্তাহিক গল্প','Historia semanal'),
- unlockHint:text('Finish the Urdu course to unlock weekly stories.','साप्ताहिक कहानियों के लिए उर्दू कोर्स पूरा करें।','أكمل دورة الأردية لفتح قصص الأسبوع.','সাপ্তাহিক গল্প আনলক করতে উর্দু কোর্স শেষ করুন।','Completa el curso de urdu para desbloquear las historias semanales.','ہفتہ وار کہانیاں کھولنے کے لیے اردو کورس مکمل کریں۔'),
+ unlockHint:text('Finish the 30-day challenge to unlock the full stories and weekly stories.','पूरी कहानियाँ और साप्ताहिक कहानियाँ खोलने के लिए 30 दिन का चैलेंज पूरा करें।','أكمل تحدّي الثلاثين يومًا لفتح القصص الكاملة وقصص الأسبوع.','পূর্ণ গল্প ও সাপ্তাহিক গল্প আনলক করতে ৩০ দিনের চ্যালেঞ্জ শেষ করুন।','Completa el reto de 30 días para desbloquear los cuentos completos y las historias semanales.','مکمل اور ہفتہ وار کہانیاں کھولنے کے لیے 30 دن کا چیلنج مکمل کریں۔'),
  nextStory:text('Your next story is on its way','आपकी अगली कहानी जल्द आ रही है','قصتك التالية في الطريق','আপনার পরের গল্প আসছে','Tu próxima historia está en camino'),
  availableNow:text('A new story is ready for you!','आपके लिए एक नई कहानी तैयार है!','قصة جديدة جاهزة لك!','আপনার জন্য নতুন গল্প প্রস্তুত!','¡Una nueva historia está lista!'),
  unlocksIn:(days:number)=>text(`Unlocks in ${days} ${days===1?'day':'days'}`,`${days} दिन में खुलेगी`,`تُفتح خلال ${days} ${days===1?'يوم':'أيام'}`,`${days} দিনে খুলবে`,`Se abre en ${days} ${days===1?'día':'días'}`),
@@ -139,6 +151,7 @@ const dayDiff=(from:string,toDate:string)=>Math.round((new Date(`${toDate}T12:00
 export const isWeeklyStory=(story:Story)=>typeof story.releaseWeek==='number'&&story.releaseWeek>=1;
 // A weekly story needs the challenge finished, plus (releaseWeek-1) full weeks since the finish date.
 export function storyUnlocked(story:Story,p:Progress,today=new Date()):boolean {
+ if (story.afterChallenge) return challengeComplete(p);
  if (!isWeeklyStory(story)) return true;
  if (!p.challengeDate || !challengeComplete(p)) return false;
  return dayDiff(p.challengeDate,localDate(today)) >= (story.releaseWeek!-1)*7;
