@@ -13,8 +13,8 @@ import {ActionBar,Guide,autoKey,lessonCopy,readAuto,useAutoAdvance} from '@/comp
 import {useProgress} from '@/lib/progress';
 import {letters,localDate,text,type Text} from '@/lib/learning';
 import {explainMistake,familyOf} from '@/lib/letter-marks';
-import {levelOf,recordAttempt} from '@/lib/mastery';
-import {buildWords,checkNext,formOf,joinsForward,nonJoining,piecesOf,positionIn,positionText,type BuildWord,type Position} from '@/lib/joining';
+import {recordAttempt,type Skill} from '@/lib/mastery';
+import {buildWords,checkNext,checkNextRecall,describeStep,formOf,joinsForward,maxBuilds,nonJoining,outcomeOf,piecesOf,planNext,positionIn,positionText,wordLevelOf,type BuildResult,type BuildTask,type BuildWord,type Outcome,type Position} from '@/lib/joining';
 
 const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(\w+)\}/g,(_,k:string)=>v[k]??'');
 const T={
@@ -33,9 +33,20 @@ const T={
  buildChild:text('Build {w}! Tap the letters in order, starting on the right.','{w} बनाओ! दाईं ओर से शुरू करके अक्षर क्रम से टैप करो।','ابنِ {w}! اضغط الحروف بالترتيب من اليمين.','{w} বানাও! ডান দিক থেকে ক্রমে অক্ষরে চাপো।','¡Construye {w}! Toca las letras en orden, desde la derecha.','{w} بنائیں! دائیں سے شروع کر کے حروف ترتیب سے ٹیپ کریں۔'),
  buildAdult:text('Build {w}. Tap or drag the letters in order, right to left.','{w} बनाएँ। अक्षर क्रम से टैप करें या खींचें, दाएँ से बाएँ।','ابنِ {w}. اضغط الحروف أو اسحبها بالترتيب من اليمين إلى اليسار.','{w} বানান। অক্ষরগুলো ক্রমে চাপুন বা টানুন, ডান থেকে বাঁয়ে।','Construye {w}. Toca o arrastra las letras en orden, de derecha a izquierda.','{w} بنائیں۔ حروف ترتیب سے ٹیپ کریں یا گھسیٹیں، دائیں سے بائیں۔'),
  startsHere:text('The word starts here, on the right','शब्द यहाँ दाईं ओर से शुरू होता है','تبدأ الكلمة هنا، على اليمين','শব্দ এখানে, ডান দিক থেকে শুরু','La palabra empieza aquí, a la derecha','لفظ یہاں دائیں طرف سے شروع ہوتا ہے'),
- first:text('{g} starts the word.','{g} से शब्द शुरू होता है।','تبدأ الكلمة بـ{g}.','{g} দিয়ে শব্দ শুরু।','{g} empieza la palabra.','لفظ {g} سے شروع ہوتا ہے۔'),
- joined:text('{p} joined {g} and took its {pos} shape.','{p} {g} से जुड़ा और अपना "{pos}" रूप ले लिया।','اتّصل {p} بـ{g} وأخذ شكل "{pos}".','{p} {g}-এর সাথে জুড়ে "{pos}" রূপ নিল।','{p} se unió a {g} y tomó su forma de "{pos}".','{p} {g} سے جڑا اور اپنی "{pos}" شکل لے لی۔'),
- fresh:text('{p} never joins the next letter, so {g} starts a new piece.','{p} अगले अक्षर से नहीं जुड़ता, इसलिए {g} नया टुकड़ा शुरू करता है।','{p} لا يتّصل بما بعده، فيبدأ {g} قطعة جديدة.','{p} পরের অক্ষরের সাথে জোড়ে না, তাই {g} নতুন অংশ শুরু করে।','{p} no se une a la siguiente, así que {g} empieza una pieza nueva.','{p} اگلے حرف سے نہیں جڑتا، اس لیے {g} نیا ٹکڑا شروع کرتا ہے۔'),
+ first:text('{g} starts the word. With nothing after it yet, it shows its "{pos}" shape.','{g} से शब्द शुरू होता है। अभी इसके बाद कुछ नहीं, इसलिए यह "{pos}" रूप में है।','تبدأ الكلمة بـ{g}. لا شيء بعده بعد، فيظهر بشكل "{pos}".','{g} দিয়ে শব্দ শুরু। এখনো পরে কিছু নেই, তাই এটি "{pos}" রূপে।','{g} empieza la palabra. Aún no hay nada después, así que se ve en su forma "{pos}".','لفظ {g} سے شروع ہوتا ہے۔ ابھی اس کے بعد کچھ نہیں، اس لیے یہ "{pos}" شکل میں ہے۔'),
+ joined:text('{p} joined {g}: {p} changed from its "{from}" shape to its "{to}" shape, and {g} shows its "{gpos}" shape.','{p} {g} से जुड़ा: {p} का रूप "{from}" से "{to}" हो गया, और {g} "{gpos}" रूप में है।','اتّصل {p} بـ{g}: تغيّر {p} من شكل "{from}" إلى شكل "{to}"، ويظهر {g} بشكل "{gpos}".','{p} {g}-এর সাথে জুড়ল: {p}-এর রূপ "{from}" থেকে "{to}" হলো, আর {g} "{gpos}" রূপে।','{p} se unió a {g}: {p} pasó de su forma "{from}" a "{to}", y {g} se ve en su forma "{gpos}".','{p} {g} سے جڑا: {p} کی شکل "{from}" سے "{to}" ہو گئی، اور {g} "{gpos}" شکل میں ہے۔'),
+ fresh:text('{p} never joins the next letter, so it keeps its "{ppos}" shape and {g} starts a new piece in its "{gpos}" shape.','{p} अगले अक्षर से नहीं जुड़ता, इसलिए वह "{ppos}" रूप में रहता है और {g} "{gpos}" रूप में नया टुकड़ा शुरू करता है।','{p} لا يتّصل بما بعده، فيبقى بشكل "{ppos}" ويبدأ {g} قطعة جديدة بشكل "{gpos}".','{p} পরের অক্ষরের সাথে জোড়ে না, তাই এটি "{ppos}" রূপে থাকে আর {g} "{gpos}" রূপে নতুন অংশ শুরু করে।','{p} no se une a la siguiente, así que mantiene su forma "{ppos}" y {g} empieza una pieza nueva en su forma "{gpos}".','{p} اگلے حرف سے نہیں جڑتا، اس لیے وہ "{ppos}" شکل میں رہتا ہے اور {g} "{gpos}" شکل میں نیا ٹکڑا شروع کرتا ہے۔'),
+ recallChild:text('From memory! Build the word that means “{m}”.','याद से! वह शब्द बनाओ जिसका मतलब “{m}” है।','من الذاكرة! ابنِ الكلمة التي تعني «{m}».','মনে করে! যে শব্দের মানে “{m}” সেটি বানাও।','¡De memoria! Construye la palabra que significa «{m}».','یاد سے! وہ لفظ بنائیں جس کا مطلب “{m}” ہے۔'),
+ recallAdult:text('From memory: build the word for “{m}”.','याद से: “{m}” का शब्द बनाएँ।','من الذاكرة: ابنِ كلمة «{m}».','মনে করে: “{m}”-এর শব্দ বানান।','De memoria: construye la palabra de «{m}».','یاد سے: “{m}” کا لفظ بنائیں۔'),
+ cue:text('Written cue','लिखित संकेत','تلميح مكتوب','লিখিত সংকেত','Pista escrita','لکھا ہوا اشارہ'),
+ reveal:text('Show the spelling','वर्तनी दिखाएँ','أظهر الإملاء','বানান দেখাও','Mostrar la escritura','ہجے دکھائیں'),
+ guidedTag:text('Guided','निर्देशित','موجَّه','নির্দেশিত','Guiado','رہنمائی کے ساتھ'),
+ recallTag:text('From memory','याद से','من الذاكرة','মনে করে','De memoria','یاد سے'),
+ outcome_copied:text('copied, with the word shown','शब्द देखकर बनाया','نُسخت والكلمة ظاهرة','শব্দ দেখে বানানো','copiada, con la palabra a la vista','لفظ دیکھ کر بنایا'),
+ outcome_recalled:text('recalled from memory, first time','पहली बार में याद से','من الذاكرة من أول مرة','প্রথমবারেই মনে করে','de memoria, a la primera','پہلی بار میں یاد سے'),
+ outcome_hinted:text('recalled with the spelling shown','वर्तनी देखकर याद किया','بمساعدة إظهار الإملاء','বানান দেখে মনে করা','con la escritura mostrada','ہجے دیکھ کر یاد کیا'),
+ outcome_corrected:text('recalled after a mistake','गलती के बाद याद किया','بعد خطأ','ভুলের পরে মনে করা','tras un error','غلطی کے بعد یاد کیا'),
+ cueNote:text('Recall used a written cue (meaning and romanisation), not listening.','याद करने में लिखित संकेत (अर्थ और रोमन) था, सुनना नहीं।','استُخدم في الاسترجاع تلميح مكتوب (المعنى والحروف اللاتينية) لا الاستماع.','মনে করার সময় লিখিত সংকেত (অর্থ ও রোমান) ছিল, শোনা নয়।','El recuerdo usó una pista escrita (significado y transliteración), no audio.','یاد کرنے میں لکھا ہوا اشارہ (معنی اور رومن) تھا، سننا نہیں۔'),
  built:text('You built {w}: {m}.','आपने {w} बनाया: {m}।','بنيت {w}: {m}.','তুমি {w} বানালে: {m}।','Construiste {w}: {m}.','آپ نے {w} بنایا: {m}۔'),
  pieces:text('pieces','टुकड़े','قطع','অংশ','piezas','ٹکڑے'),
  doneTitle:text('Words built','शब्द बन गए','بُنيت الكلمات','শব্দ বানানো হলো','Palabras construidas','الفاظ بن گئے'),
@@ -54,33 +65,26 @@ function Marked({word,at,className=''}:{word:string;at:number;className?:string}
  if(at<0||at>=c.length)return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{word}</span>;
  return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{c.slice(0,at).join('')}<span className="jl-mark">{c[at]}</span>{c.slice(at+1).join('')}</span>;}
 
-type Step={type:'watch'}|{type:'apart'}|{type:'build';word:number;distractors:number}|{type:'done'};
-type Result={word:number;clean:boolean};
-
 export function JoiningLesson(){
  const{progress,t}=useProgress();const child=progress.learner!=='adult';
- // Start past the words this learner already builds reliably.
- const startAt=useMemo(()=>{const i=buildWords.findIndex(w=>levelOf(progress.skills?.[`word:${w.glyph}`])<2);return i<0?0:Math.min(i,buildWords.length-3);},[]);// eslint-disable-line react-hooks/exhaustive-deps
- const[step,setStep]=useState<Step>({type:'watch'});const[results,setResults]=useState<Result[]>([]);const[auto,setAuto]=useState(readAuto);
+ // Plans use the record as it was when the lesson opened, so this lesson's own builds cannot skip its teaching.
+ const[saved]=useState<Record<string,Skill>|undefined>(()=>progress.skills);
+ const[step,setStep]=useState<'watch'|'apart'|'build'|'done'>('watch');const[results,setResults]=useState<BuildResult[]>([]);const[auto,setAuto]=useState(readAuto);
  const stepRef=useRef<HTMLDivElement>(null);const moved=useRef(false);
- useEffect(()=>{if(moved.current)stepRef.current?.querySelector<HTMLElement>('.il-prompt, h1')?.focus();moved.current=true;},[step]);
+ const task=step==='build'?planNext(saved,results):null;
+ useEffect(()=>{if(moved.current)stepRef.current?.querySelector<HTMLElement>('.il-prompt, h1')?.focus();moved.current=true;},[step,results.length]);
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
- const afterBuild=(r:Result,distractors:number)=>{const all=[...results,r];setResults(all);
-  // Adaptive: three words per lesson; a clean build skips a level and adds look-alike tiles.
-  if(all.length>=3){setStep({type:'done'});return;}
-  const built=new Set(all.map(x=>x.word));const want=Math.min(r.word+(r.clean?2:1),buildWords.length-1);
-  const next=[...buildWords.keys()].filter(i=>!built.has(i)).sort((a,b)=>Math.abs(a-want)-Math.abs(b-want))[0]??want;
-  setStep({type:'build',word:next,distractors:r.clean?Math.min(distractors+1,3):distractors});};
- const total=5,done=step.type==='watch'?0:step.type==='apart'?1:step.type==='build'?2+results.length:total;
- if(step.type==='done')return <JoinSummary results={results}/>;
+ const afterBuild=(r:BuildResult)=>{const all=[...results,r];setResults(all);if(!planNext(saved,all))setStep('done');};
+ const total=2+maxBuilds,done=step==='watch'?0:step==='apart'?1:2+results.length;
+ if(step==='done'||(step==='build'&&!task))return <JoinSummary results={results}/>;
  return <div className={`lesson-container il jl ${child?'il-child':'il-adult'}`}>
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><span className="lesson-progress" style={{width:`${Math.round(done/total*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
-  <div ref={stepRef} key={step.type==='build'?`b${results.length}`:step.type} className="il-step">
-   {step.type==='watch'?<Watch child={child} onNext={()=>setStep({type:'apart'})}/>
-   :step.type==='apart'?<Apart child={child} auto={auto} onNext={()=>setStep({type:'build',word:startAt,distractors:0})}/>
-   :<Build child={child} auto={auto} word={buildWords[step.word]!} index={step.word} distractors={step.distractors} onDone={clean=>afterBuild({word:step.word,clean},step.distractors)}/>}
+  <div ref={stepRef} key={step==='build'?`b${results.length}`:step} className="il-step">
+   {step==='watch'?<Watch child={child} onNext={()=>setStep('apart')}/>
+   :step==='apart'?<Apart child={child} auto={auto} onNext={()=>setStep('build')}/>
+   :<Build child={child} auto={auto} task={task!} onDone={afterBuild}/>}
   </div>
  </div>;
 }
@@ -150,50 +154,59 @@ function bankFor(word:BuildWord,index:number,distractors:number):string[]{
  const all=[...word.letters,...extra];return all.map((g,i)=>({g,k:(i*7+index*3+5)%all.length+i/100})).sort((a,b)=>a.k-b.k).map(x=>x.g);
 }
 
-function Build({child,auto,word,index,distractors,onDone}:{child:boolean;auto:boolean;word:BuildWord;index:number;distractors:number;onDone:(clean:boolean)=>void}){
- const{t,setProgress}=useProgress();
- const bank=useMemo(()=>bankFor(word,index,distractors),[word,index,distractors]);
- const[used,setUsed]=useState<number[]>([]);const[miss,setMiss]=useState<{g:string;msg:Text}|null>(null);const[shake,setShake]=useState<number|null>(null);const wrong=useRef(0);
- const placed=used.map(i=>bank[i]!);const complete=placed.length===word.letters.length;const clean=complete&&wrong.current===0;
- const delay=child?2200:1500;const counting=useAutoAdvance(auto&&clean,()=>onDone(true),delay);
- const place=(i:number)=>{if(complete||used.includes(i))return;const g=bank[i]!;const r=checkNext(word,placed.length,g);
+function Build({child,auto,task,onDone}:{child:boolean;auto:boolean;task:BuildTask;onDone:(r:BuildResult)=>void}){
+ const{t,setProgress}=useProgress();const word=buildWords[task.word]!;const recall=task.mode==='recall';
+ const bank=useMemo(()=>bankFor(word,task.word,task.distractors),[word,task.word,task.distractors]);
+ const[used,setUsed]=useState<number[]>([]);const[miss,setMiss]=useState<{g:string;msg:Text}|null>(null);const[shake,setShake]=useState<number|null>(null);const[shown,setShown]=useState(false);const wrong=useRef(0);
+ const placed=used.map(i=>bank[i]!);const complete=placed.length===word.letters.length;
+ const hints=recall&&shown?1:0;const outcome:Outcome=outcomeOf(task.mode,wrong.current,hints);
+ const result=():BuildResult=>({word:task.word,mode:task.mode,wrong:wrong.current,hints});
+ const clean=complete&&wrong.current===0&&hints===0;
+ const delay=child?2200:1500;const counting=useAutoAdvance(auto&&clean,()=>onDone(result()),delay);
+ const place=(i:number)=>{if(complete||used.includes(i))return;const g=bank[i]!;const r=(recall&&!shown?checkNextRecall:checkNext)(word,placed.length,g);
   if(r.kind==='ok'){const next=[...used,i];setUsed(next);setMiss(null);
-   if(next.length===word.letters.length)setProgress(p=>({...p,skills:recordAttempt(p.skills,`word:${word.glyph}`,{kind:'build',wrong:wrong.current,hints:0},localDate())}));return;}
+   // Guided builds are saved as 'build' (copying), recall builds as 'recall', with the spelling reveal as a hint.
+   if(next.length===word.letters.length)setProgress(p=>({...p,skills:recordAttempt(p.skills,`word:${word.glyph}`,{kind:recall?'recall':'build',wrong:wrong.current,hints},localDate())}));return;}
   wrong.current++;setShake(i);setTimeout(()=>setShake(s=>s===i?null:s),400);
   const expected=word.letters[placed.length]!;
-  // A look-alike gets the dots explanation; anything else gets the reading-order one.
-  const look=r.kind==='notInWord'&&familyOf(expected).includes(g);
+  // A look-alike gets the dots explanation, but only when the word is visible: in recall it would give the answer away.
+  const look=(!recall||shown)&&r.kind==='notInWord'&&familyOf(expected).includes(g);
   const ei=letters.findIndex(l=>l.glyph===expected),gi=letters.findIndex(l=>l.glyph===g);
   setMiss({g,msg:look&&ei>=0&&gi>=0?explainMistake(ei,gi,'look').text:r.text});};
  const{start,wasDrag,ghost}=useDrag((g,target)=>{if(target!=='word')return;const i=bank.findIndex((b,j)=>b===g&&!used.includes(j));if(i>=0)place(i);});
- const last=placed.length-1;
- let status:string|null=null;
- if(placed.length===1)status=fill(t(T.first),{g:placed[0]!});
- else if(placed.length>1){const p=placed[last-1]!,g=placed[last]!;status=joinsForward(p)?fill(t(T.joined),{p,g,pos:t(positionText[positionIn(placed,last-1)])}):fill(t(T.fresh),{p,g});}
- // After a mistake the next tile glows, so the learner is never stuck.
- const hintAt=miss?bank.findIndex((b,j)=>b===word.letters[placed.length]&&!used.includes(j)):-1;
+ const last=placed.length-1;const change=describeStep(placed);const pt=(p:Position)=>t(positionText[p]);
+ const status=!change?null:change.kind==='first'?fill(t(T.first),{g:change.g,pos:pt(change.pos)})
+  :change.kind==='joined'?fill(t(T.joined),{p:change.p,g:change.g,from:pt(change.from),to:pt(change.to),gpos:pt(change.gpos)})
+  :fill(t(T.fresh),{p:change.p,g:change.g,ppos:pt(change.ppos),gpos:pt(change.gpos)});
+ // Guided: after a mistake the next tile glows, so the learner is never stuck. Recall: the learner can show the spelling instead.
+ const hintAt=miss&&(!recall||shown)?bank.findIndex((b,j)=>b===word.letters[placed.length]&&!used.includes(j)):-1;
+ const wordShown=!recall||shown||complete;
  return <>
-  <Guide child={child}>{t(child?T.buildChild:T.buildAdult).split('{w}').map((part,i)=><span key={i}>{i>0&&<span lang="ur" className="urdu jl-target">{word.glyph}</span>}{part}</span>)} <span className="il-sound">{t(word.meaning)}</span></Guide>
+  <Guide child={child}><span className={`jl-mode ${task.mode}`}>{t(recall?T.recallTag:T.guidedTag)}</span> {recall
+   ?<>{fill(t(child?T.recallChild:T.recallAdult),{m:t(word.meaning)})} <span className="il-sound" title={t(T.cue)}>{word.roman}</span></>
+   :<>{t(child?T.buildChild:T.buildAdult).split('{w}').map((part,i)=><span key={i}>{i>0&&<span lang="ur" className="urdu jl-target">{word.glyph}</span>}{part}</span>)} <span className="il-sound">{t(word.meaning)}</span></>}
+   {recall&&shown&&!complete&&<> <span lang="ur" className="urdu jl-target">{word.glyph}</span></>}</Guide>
   <div className={`jl-stage jl-build ${complete?'complete':''}`} data-drop="word">
    {placed.length?<p className="jl-built" key={placed.length}><Marked word={placed.join('')} at={complete?-1:last} className="jl-fuse"/></p>
    :<p className="jl-empty">{t(T.startsHere)}</p>}
    <ol className="jl-strip" dir="rtl" aria-label={t(T.watchTitle)}>{placed.map((g,i)=>{const pos=positionIn(placed,i);
-    return <li key={i} className={i===last?'new':''}><span lang="ur" className="urdu">{formOf(g,pos)}</span><small>{t(positionText[pos])}</small>{i<last&&<i className={joinsForward(g)?'link':'gap'} aria-hidden="true"/>}</li>;})}</ol>
+    return <li key={i} className={i===last?'new':''}><span lang="ur" className="urdu">{formOf(g,pos)}</span><small>{pt(pos)}</small>{i<last&&<i className={joinsForward(g)?'link':'gap'} aria-hidden="true"/>}</li>;})}</ol>
   </div>
-  {complete?<FeedbackPanel good>{fill(t(T.built),{w:word.glyph,m:`${word.roman} · ${t(word.meaning)}`})}</FeedbackPanel>
+  {complete?<FeedbackPanel good>{fill(t(T.built),{w:word.glyph,m:`${word.roman} · ${t(word.meaning)}`})} <span className="jl-outcome">({t(T[`outcome_${outcome}`])})</span></FeedbackPanel>
   :miss?<FeedbackPanel good={false}>{t(miss.msg)}</FeedbackPanel>
   :status?<FeedbackPanel good>{status}</FeedbackPanel>:null}
   <div className="jl-bank" dir="rtl">{bank.map((g,i)=><button key={i} type="button" lang="ur" className={`il-tile urdu small jl-tile ${used.includes(i)?'used':''} ${i===hintAt?'hint':''} ${shake===i?'il-shake':''}`} aria-disabled={used.includes(i)||complete||undefined} onPointerDown={used.includes(i)||complete?undefined:start(g)} onClick={()=>{if(!wasDrag(g))place(i);}}>{g}</button>)}</div>
-  <ActionBar ready={complete} counting={counting} delay={delay} onNext={()=>onDone(clean)}/>
+  <ActionBar ready={complete} counting={counting} delay={delay} onNext={()=>onDone(result())}>{recall&&!wordShown&&<Button variant="outline" className={miss?'jl-nudge':''} onClick={()=>setShown(true)}>{t(T.reveal)}</Button>}</ActionBar>
   {ghost}
  </>;
 }
 
-function JoinSummary({results}:{results:Result[]}){
+function JoinSummary({results}:{results:BuildResult[]}){
  const{progress,t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} subtitle={t(T.prototype)}/>
-  <section className="il-summary"><ul>{results.map((r,i)=>{const w=buildWords[r.word]!;const level=levelOf(progress.skills?.[`word:${w.glyph}`]);
-   return <li key={i}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong><small>{t(r.clean?T.cleanBuild:T.helpedBuild)}</small></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul></section>
+  <section className="il-summary"><ul>{results.map((r,i)=>{const w=buildWords[r.word]!;const level=wordLevelOf(progress.skills?.[`word:${w.glyph}`]);
+   return <li key={i}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong><small>{t(r.mode==='recall'?T.recallTag:T.guidedTag)}: {t(T[`outcome_${outcomeOf(r.mode,r.wrong,r.hints)}`])}</small></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul>
+  {results.some(r=>r.mode==='recall')&&<p className="jl-sub">{t(T.cueNote)}</p>}</section>
   <Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button></div>;
 }

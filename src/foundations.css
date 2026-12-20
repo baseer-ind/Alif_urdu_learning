@@ -449,3 +449,5 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .jl-morph{display:inline-block;animation:jl-pop .4s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both}
 @media (max-width:420px){.jl-form{height:120px}.jl-form .urdu{font-size:70px}.jl-built{font-size:48px;min-height:92px}.jl-empty{min-height:92px}.jl .lesson-guide{margin-bottom:12px}.jl .lesson-guide .mascot{width:64px;height:64px}.jl .speech-bubble{padding:10px 14px;line-height:1.55}.jl .feedback{margin-top:10px;padding:10px 12px}.jl-bank{margin-top:10px}.jl-bank.sort{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.jl-fuse,.jl-piece,.jl-strip li.new,.jl-morph,.jl-tile.hint{animation:none}}
+.jl-mode{display:inline-block;font:800 11px var(--font-display);text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--secondary);color:var(--primary);vertical-align:middle}.jl-mode.recall{background:var(--purple-soft);color:var(--purple)}
+.jl-outcome{font-weight:600}.jl-nudge{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft)}
