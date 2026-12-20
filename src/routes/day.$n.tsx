@@ -13,6 +13,7 @@ import {dayInfo,type Item} from '@/lib/curriculum';
 import {stories,type StorySentence} from '@/lib/stories';
 import {awardDayTask,planDay,planDays,dayUnlocked,dayComplete,activityDone,dayTask,dayTitle,parentNote,partInfo,planCopy,lessonOpen,dictationChoices,storyCheckSentences,type Activity,type PlanDay} from '@/lib/plan';
 
+import {FeedbackPanel} from '@/components/alif/learning-ui';
 export const Route=createFileRoute('/day/$n')({head:({params})=>({meta:[{title:`Day ${params.n} — Learn Urdu with Alif`},{name:'description',content:`Day ${params.n} of the Alif 3-month Urdu course.`},{property:'og:title',content:`Day ${params.n} — Learn Urdu with Alif`},{property:'og:description',content:'A short lesson, review, dictation and notebook work, one day at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:DayPage});
 
 const xp = {review:30,dictation:40,check:60,paper:10,story:20} as const;
@@ -77,7 +78,7 @@ function ReviewView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}
  return <div className="lesson-container"><Top step={q.right} total={q.total} onBack={onDone}/><PageTitle title={t(planCopy.review)} subtitle={t(planCopy.reviewSub)}/>
   <div className="question-card"><div lang="ur" className={`item-quiz-main urdu ${/\s/.test(item.main)?'sentence':''}`}>{item.main}</div><ListenButton text={item.main} variant="ghost" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
    <div className="answers answers-stack">{options.map((o,i)=><Button key={i} variant="outline" disabled={picked!==null} className={`answer-button answer-text ${picked===i?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&o===item?'answer-correct':''}`} onClick={()=>setPicked(i)}>{t(o.gloss)}</Button>)}</div>
-   {picked!==null&&<div className={`feedback ${ok?'good':''}`}>{t(ok?copy.correct:planCopy.comesBack)}</div>}</div>
+   {picked!==null&&<FeedbackPanel good={ok}>{t(ok?copy.correct:planCopy.comesBack)}</FeedbackPanel>}</div>
   <div className="lesson-actions"><span/>{picked!==null&&<Button variant="learn" onClick={()=>{q.answer(ok);setPicked(null);}}>{t(copy.next)}<ArrowRight/></Button>}</div></div>;
 }
 
@@ -92,7 +93,7 @@ function DictationView({day,items,onDone}:{day:number;items:Item[];onDone:()=>vo
   <div className="item-stage dictation-stage"><ListenButton text={item.main} variant="learn" size="lg" className="dictation-play" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
    {!written?<><PenLine className="dictation-pen" size={34}/><p className="dictation-hint">{t(planCopy.writeIt)}</p><Button variant="secondary" onClick={()=>setWritten(true)}><Check/>{t(planCopy.iWroteIt)}</Button></>:<>
     <p className="dictation-hint">{t(planCopy.whichSpelling)}</p><div className="answers">{choices.map(c=><Button key={c} variant="outline" disabled={picked!==null} lang="ur" className={`answer-button urdu ${picked===c?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&c===item.main?'answer-correct':''}`} onClick={()=>setPicked(c)}>{c}</Button>)}</div>
-    {picked!==null&&<div className={`feedback ${ok?'good':''}`}>{ok?t(copy.correct):t(planCopy.comesBack)}</div>}</>}</div>
+    {picked!==null&&<FeedbackPanel good={ok}>{ok?t(copy.correct):t(planCopy.comesBack)}</FeedbackPanel>}</>}</div>
   <div className="lesson-actions"><span/>{picked!==null&&<Button variant="learn" onClick={next}>{t(copy.next)}<ArrowRight/></Button>}</div></div>;
 }
 
