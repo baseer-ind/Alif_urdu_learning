@@ -314,3 +314,11 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 }
 /* Nastaliq needs more size than Latin to stay legible: Urdu interface text never goes below 14px */
 .app-shell[lang=ur] :is(.section-heading p,.week-banner p,.node-info p,.practice-card p,.goal-section p,.badge-item p,.stat-card p,.profile-section .onboarding-note,.speech-connectivity,.story-level,.story-lock-overlay small,.node-info .current-tag,.section-label,.eyebrow,.goal-count span,.plan-part-tag,.history-day small,.story-weekly-tag,.stat-card strong small,.node-info strong small,.hub-text small,.field-hint){font-size:14px!important}
+
+/* Smallest phones (320px): tighten the top bar so it never scrolls sideways. */
+@media (max-width:360px){
+ .topbar{padding:0 10px;padding-top:env(safe-area-inset-top);gap:6px}
+ .top-stats{gap:4px}
+ .top-chip:not(.settings-button){padding:0 8px}
+ .path-row{width:230px}
+}
