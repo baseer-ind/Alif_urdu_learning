@@ -68,7 +68,7 @@ Nothing that was reachable before has been removed. Every page under a section s
 
 ## Brand
 
-The logo, mascot, app icons, favicon and theme colour are restored to the production originals in this PR. A side-by-side comparison (original against my unapproved redraw) is in the PR conversation and on the Claude Design canvas. One finding needs a decision from you: **the original `public/favicon.ico` is Lovable's default heart icon, not Alif.** Browsers that request `/favicon.ico` directly show it. I have left it unchanged until you approve a replacement.
+The logo, mascot, app icons, favicon and theme colour are restored to the production originals in this PR. A side-by-side comparison (original against my unapproved redraw) is in the PR conversation and on the Claude Design canvas. The original `public/favicon.ico` was Lovable's default heart icon, not Alif. As approved, it is now the existing Alif app icon (`icon-192.png`) scaled down to 16, 32 and 48 px, with no redesign.
 
 ## Accessibility: automated vs manual
 

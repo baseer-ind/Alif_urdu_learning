@@ -32,7 +32,7 @@ Radii are `--r-sm` 12, `--r-md` 16, `--r-lg` 22 and `--r-xl` 28. Motion uses `--
 
 ## Brand
 
-The logo, mascot, app icons, favicon and theme colour are the original production assets. The phase 1 tokens do not recolour them: the logo keeps its own teal (`--brand-teal`). Any brand change needs separate approval.
+The logo, mascot, app icons and theme colour are the original production assets. `favicon.ico` is the existing app icon scaled down; it replaces Lovable's default heart. The phase 1 tokens do not recolour them: the logo keeps its own teal (`--brand-teal`). Any brand change needs separate approval.
 
 ## Rules
 
