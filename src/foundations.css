@@ -1,0 +1,324 @@
+/* Alif design foundations (redesign phase 1).
+   Loaded after styles.css: it re-points the shared tokens, so every existing screen picks up the new
+   palette, and it owns the app shell, motion and the shared learning components.
+   Colour pairs used for text are AA or better on their backgrounds (ratios noted). */
+
+:root{
+ /* Surfaces */
+ --page:#fbf8f1;                 /* warm paper behind everything */
+ --background:#ffffff;           /* cards, sheets, bars */
+ --foreground:#193331;           /* 13.9:1 on white, 13.0:1 on page */
+ --muted:#f4f7f6;
+ --muted-foreground:#4c605d;     /* 6.6:1 on white */
+ --border:#e6eeec;
+ --border-strong:#cfdedb;
+ /* Brand */
+ --primary:#00766a;              /* white text on it 5.5:1; as text on #e3f4f1 4.8:1 */
+ --primary-ledge:#005c52;
+ --primary-deep:#00564d;         /* hero card; white text 7.9:1 */
+ --primary-foreground:#ffffff;
+ --secondary:#e3f4f1;
+ --secondary-foreground:#006b5f; /* 6.0:1 on #e3f4f1 */
+ --accent:#e3f4f1;
+ --accent-yellow:#f9bc1e;
+ --yellow:#e5a50a; --yellow-soft:#fff3d1; --yellow-ink:#6b4a00; /* ink 8.0:1 on soft */
+ --coral:#c2412f; --coral-soft:#fdebe7;                          /* 5.0:1 on white */
+ --purple:#6f45c9; --purple-soft:#efe9fb; --purple-ledge:#4f2f97;/* 6.3:1 on white */
+ --success:#00764a; --success-soft:#dbf6e5;                      /* 5.6:1 on soft */
+ --error:#7f2416; --error-soft:#fdebe7;                          /* 9.0:1 on soft */
+ --focus:#f9bc1e;
+ --path:#dde9e6;
+ /* Depth: a solid "ledge" under pressable things, soft lift for cards */
+ --shadow:0 4px 0 var(--primary-ledge);
+ --panel-shadow:0 1px 2px rgb(25 51 49 / .04),0 6px 18px rgb(25 51 49 / .05);
+ --lift-shadow:0 2px 4px rgb(25 51 49 / .05),0 14px 30px rgb(25 51 49 / .09);
+ /* Shape and motion */
+ --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:28px;
+ --ease-out:cubic-bezier(.2,.8,.2,1);
+ --ease-spring:cubic-bezier(.34,1.56,.64,1);
+ --t-fast:.12s; --t-med:.22s; --t-slow:.4s;
+ --nav-h:68px;
+ --brand-teal:oklch(.61 .13 183); /* production logo colour, not used for text */
+}
+
+/* ---------- Base ---------- */
+html{background:var(--page);-webkit-text-size-adjust:100%}
+body{background:var(--page);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#fff3d1;color:#193331}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+main:focus{outline:none}
+.skip-link{position:fixed;top:10px;inset-inline-start:10px;z-index:100;background:var(--foreground);color:#fff;padding:12px 16px;min-height:44px;border-radius:12px;font-weight:800;transform:translateY(-160%);transition:transform var(--t-med) var(--ease-out)}
+.skip-link:focus{transform:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+h1,h2,h3,h4{color:var(--foreground);letter-spacing:-.01em}
+
+/* ---------- Urdu typography ----------
+   Nastaliq needs tall line boxes or its descenders clip; never italic, bold or letter-spaced. */
+.urdu,[lang=ur]{font-family:var(--font-urdu);letter-spacing:0!important;font-style:normal;font-synthesis:none}
+.urdu{line-height:2.3;overflow:visible}
+[dir=rtl] .page-title h1,[dir=rtl] h1,[dir=rtl] h2{letter-spacing:0}
+.app-shell[dir=rtl]{font-size:16px}
+
+/* ---------- Brand ---------- */
+
+/* Brand: original production logo and mascot, unchanged. The logo keeps its original teal
+   even though --primary is darker now, so the brand mark looks exactly as before. */
+.brand-mark{background:var(--brand-teal)}
+.brand-dot{color:var(--brand-teal)}
+
+/* ---------- Shell: sidebar (desktop), rail (tablet), tabs (phone) ---------- */
+.app-shell{min-height:100vh;min-height:100dvh;background:var(--page)}
+.sidebar{inset:0 auto 0 0;inset-inline-start:0;inset-inline-end:auto;width:252px;padding:28px 18px 20px;background:var(--background);border:0;border-inline-end:1px solid var(--border)}
+.main-shell{margin-left:0;margin-inline-start:252px}
+.brand-caption{font-size:10px;letter-spacing:.06em;margin-top:12px;color:var(--muted-foreground)}
+.side-nav{gap:4px;margin-top:30px}
+.nav-item{position:relative;min-height:48px;padding:10px 14px;border-radius:14px;font-size:15px;color:var(--muted-foreground);transition:background-color var(--t-fast),color var(--t-fast)}
+.nav-item svg{transition:transform var(--t-med) var(--ease-spring)}
+.nav-item:hover{background:var(--muted);color:var(--foreground)}
+.nav-item:hover svg{transform:translateY(-1px) scale(1.08)}
+.nav-item.active{background:var(--secondary);color:var(--secondary-foreground)}
+.nav-item::before{content:'';position:absolute;inset-inline-start:-18px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--primary);transform:scaleY(0);transition:transform var(--t-med) var(--ease-out)}
+.nav-item.active::before{transform:scaleY(1)}
+.nav-active-dot{display:none}
+.sidebar-friend{padding-top:24px;margin-bottom:20px}
+.sidebar-friend .mascot{width:104px;height:104px;margin:0 auto}
+.friend-bubble{background:var(--page);border-color:var(--border);border-radius:16px;font-size:13px}
+.friend-bubble:before{background:var(--page)}
+.sidebar-footer{font-size:11px}
+.sidebar-footer svg{color:var(--coral)}
+
+.topbar{position:sticky;top:0;z-index:20;height:68px;padding:0 32px;background:rgb(251 248 241 / .86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.breadcrumbs{font-size:13px}
+.top-stats{gap:8px;font-size:14px}
+.top-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;background:var(--background);border:1px solid var(--border);font-family:var(--font-display);font-weight:800;color:var(--foreground);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast),box-shadow var(--t-fast)}
+a.top-chip:hover,button.top-chip:hover{border-color:var(--border-strong);box-shadow:var(--panel-shadow);transform:translateY(-1px)}
+a.top-chip:active,button.top-chip:active{transform:translateY(1px)}
+.top-streak svg{color:#f15e4e}.top-streak{color:var(--coral)}
+.top-stars svg{color:var(--accent-yellow);fill:var(--accent-yellow)}.top-stars{color:var(--foreground)}
+.top-xp svg{color:var(--purple)}.top-xp{color:var(--purple)}
+.settings-button{cursor:pointer}
+.settings-button .settings-cog{color:var(--muted-foreground)}
+.avatar{width:44px;height:44px;border:2px solid var(--background);outline:1px solid var(--border);transition:transform var(--t-med) var(--ease-spring)}
+.avatar:hover{transform:scale(1.06)}
+.page-content{max-width:1240px;padding:28px 32px 48px}
+.page-footer{border-top:1px solid var(--border);color:var(--muted-foreground)}
+
+.bottom-nav{display:none}
+
+/* Tablet: an icon rail keeps every section one tap away without eating reading width. */
+@media (max-width:1150px) and (min-width:761px){
+ .sidebar{width:96px;padding:18px 10px;align-items:center}
+ .main-shell{margin-inline-start:96px}
+ .sidebar .brand>span:not(.brand-mark),.brand-caption,.sidebar-friend,.sidebar-footer{display:none}
+ .side-nav{margin-top:26px;width:100%}
+ .nav-item{flex-direction:column;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;font-size:11px;text-align:center;line-height:1.25}
+ .nav-item>span{overflow-wrap:anywhere}
+ .nav-item::before{inset-inline-start:-10px}
+ .topbar{padding:0 24px}
+ .page-content{padding:24px 24px 40px}
+}
+
+/* Phone: compact top bar and the four bottom tabs, sized for thumbs. */
+@media (max-width:760px){
+ .sidebar{display:none}
+ .main-shell{margin:0}
+ .topbar{height:60px;min-height:0;flex-wrap:nowrap;gap:8px;padding:0 14px;padding-top:env(safe-area-inset-top)}
+ .mobile-brand{display:block}
+ .breadcrumbs{display:none}
+ .top-stats{flex:0 1 auto;gap:6px;flex-wrap:nowrap}
+ .top-chip{min-height:44px;padding:0 11px;font-size:14px}
+ .top-xp,.settings-lang{display:none}
+ .settings-button{width:44px;padding:0;justify-content:center}
+ .settings-button .settings-cog{display:none}
+ .avatar{width:44px;height:44px}
+ .page-content{padding:18px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+ .page-footer{padding-bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom))}
+ .bottom-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;inset:auto 0 0 0;z-index:40;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);background:rgb(255 255 255 / .97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);box-shadow:0 -6px 20px rgb(25 51 49 / .05)}
+ .bottom-nav>a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:56px;padding:0 2px;font-family:var(--font-display);font-size:11px;font-weight:800;line-height:1.2;text-align:center;color:var(--muted-foreground);overflow-wrap:anywhere;border-radius:14px}
+ .bottom-nav .tab-icon{display:grid;place-items:center;width:52px;height:30px;border-radius:999px;transition:background-color var(--t-med),transform var(--t-med) var(--ease-spring)}
+ .bottom-nav>a.active{color:var(--secondary-foreground)}
+ .bottom-nav>a.active .tab-icon{background:var(--secondary);transform:translateY(-1px)}
+ .bottom-nav>a:active .tab-icon{transform:scale(.92)}
+ .app-shell[dir=rtl] .bottom-nav>a{font-family:var(--font-urdu);font-size:11px;line-height:1.9;font-weight:400}
+}
+.app-shell[lang=ar] .bottom-nav>a{font-family:var(--font-display)}
+
+/* ---------- Page transition ---------- */
+.page-enter{animation:page-in var(--t-slow) var(--ease-out) both}
+@keyframes page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Home hero: the one thing to do next ---------- */
+.hero-welcome{background:radial-gradient(120% 140% at 100% 0%,#0a8f80 0%,var(--primary-deep) 55%,#004a42 100%);border:0;border-radius:var(--r-xl);box-shadow:0 6px 0 #003d36,var(--lift-shadow);color:#fff;min-height:220px;isolation:isolate}
+.hero-welcome h1,.hero-welcome strong{color:#fff}
+.hero-welcome p{color:#d9f3ee}
+.hero-welcome .eyebrow{color:#9fe6da;letter-spacing:.08em}
+.hero-welcome .hero-day{color:#fff;font-weight:800}
+.hero-welcome .hero-profile{color:#9fe6da}
+.hero-welcome .ledge{background:var(--accent-yellow);color:#193331;box-shadow:0 4px 0 #b8860b}
+.hero-welcome .ledge:hover{filter:brightness(1.05)}
+.hero-welcome .hero-spark{color:var(--accent-yellow);opacity:.9}
+.hero-welcome .mascot{width:190px;height:190px;filter:drop-shadow(0 10px 14px rgb(0 0 0 / .18));animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-6deg) translateY(-6px)}}
+/* Right-to-left: the mascot and sparkles move to the left so they never cover the Urdu text or button */
+.app-shell[dir=rtl] .hero-welcome .mascot{right:auto!important;left:8px}
+.app-shell[dir=rtl] .hero-spark{right:auto!important;left:30%}
+.app-shell[dir=rtl] .hero-spark.second{left:18px}
+@media (max-width:760px){.hero-welcome{border-radius:var(--r-lg);padding:22px 18px}.hero-welcome .mascot{width:128px;height:128px}}
+
+/* Cards share one surface, radius and hover lift */
+.stat-card,.practice-card,.goal-section,.badge-preview,.story-card,.plan-activity,.plan-paper,.week-banner,.cert-cta,.certificate-link-card,.weekly-banner,.item-stage,.letter-stage{border-radius:var(--r-lg)}
+.stats-grid .stat-card{background:var(--background);border:1px solid var(--border);box-shadow:var(--panel-shadow)}
+.stat-card .stat-icon{border-radius:14px}
+.stat-card.coral .stat-icon{background:var(--coral-soft);color:#f15e4e}
+.stat-card.yellow .stat-icon{background:var(--yellow-soft);color:#e5a50a}
+.stat-card.purple .stat-icon{background:var(--purple-soft);color:var(--purple)}
+.stat-decoration{display:none}
+.practice-card,.story-card,.cert-cta,.certificate-link-card,.plan-activity{transition:transform var(--t-med) var(--ease-out),box-shadow var(--t-med) var(--ease-out),border-color var(--t-med)}
+.practice-card:hover,.story-card:not(.locked):hover,.cert-cta:hover,.certificate-link-card:hover{transform:translateY(-3px);box-shadow:var(--lift-shadow)}
+.practice-card:active,.story-card:not(.locked):active{transform:translateY(0) scale(.99)}
+
+/* Learning path nodes: current day breathes gently so it is easy to find */
+.day-node{transition:transform var(--t-med) var(--ease-spring),box-shadow var(--t-med)}
+.day-node:not(:disabled):hover{transform:translateY(-2px) scale(1.04)}
+.day-node.current{animation:node-glow 2.4s ease-in-out infinite}
+@keyframes node-glow{0%,100%{box-shadow:0 5px 0 var(--primary-ledge),0 0 0 0 rgb(0 125 112 / .35)}50%{box-shadow:0 5px 0 var(--primary-ledge),0 0 0 10px rgb(0 125 112 / 0)}}
+
+/* ---------- Ledge buttons ---------- */
+.ledge{color:var(--primary-foreground);position:relative;min-height:48px;padding-inline:22px;font-family:var(--font-display);font-size:16px;letter-spacing:.01em;transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast) var(--ease-out),filter var(--t-fast)}
+.ledge:active{transform:translateY(3px);box-shadow:none}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:999px;background:var(--muted);color:var(--foreground);transition:background-color var(--t-fast),transform var(--t-fast)}
+.icon-btn:hover{background:var(--secondary)}
+.icon-btn:active{transform:scale(.94)}
+
+/* Locked badges: dim the art, keep the words readable (was opacity .5, 2.2:1) */
+.badge-item.locked{opacity:1;filter:none}
+.badge-item.locked>:not(h3):not(p){opacity:.45;filter:grayscale(.7)}
+.badge-item.locked h3,.badge-item.locked p{color:var(--muted-foreground)}
+
+/* Answer choices: press down, then show their state */
+.answer-button{transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast),border-color var(--t-fast),background-color var(--t-fast)}
+.answer-button:not(:disabled):active{transform:translateY(2px)}
+
+/* ---------- Feedback panel ---------- */
+.feedback{display:flex;align-items:flex-start;gap:10px;border-radius:var(--r-md);padding:14px 16px;font-size:15px;line-height:1.6;border:1px solid transparent}
+.feedback-icon{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgb(255 255 255 / .7)}
+.feedback.good{background:var(--success-soft);color:var(--success);border-color:#b5ebcb;animation:pop var(--t-slow) var(--ease-spring) both}
+.feedback.retry{background:var(--error-soft);color:var(--error);border-color:#f6cfc6;animation:nudge .42s var(--ease-out) both}
+@keyframes pop{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:none}}
+@keyframes nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+/* ---------- Sheet ---------- */
+.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:88dvh;background:transparent;color:var(--foreground);overflow:visible}
+.sheet::backdrop{background:rgb(25 51 49 / .38);backdrop-filter:blur(2px)}
+.sheet[open]{animation:sheet-up var(--t-slow) var(--ease-out) both}
+.sheet[open]::backdrop{animation:fade-in var(--t-med) ease-out both}
+.sheet-body{background:var(--background);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(25 51 49 / .16);max-height:88dvh;overflow:auto;display:grid;gap:18px}
+.sheet-grip{justify-self:center;width:44px;height:5px;border-radius:999px;background:var(--border-strong)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-head h2{font-size:21px;font-weight:900}
+@media (min-width:761px){.sheet{margin:auto}.sheet-body{border-radius:var(--r-xl);padding:20px 24px 26px}.sheet-grip{display:none}.sheet[open]{animation:sheet-in var(--t-med) var(--ease-out) both}}
+@keyframes sheet-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sheet-in{from{transform:translateY(10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.field{display:grid;gap:8px}
+.field-label{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:800;font-size:15px}
+.field-hint{font-size:13px;color:var(--muted-foreground)}
+.sheet .language-select{display:grid;gap:8px;border:0;padding:0;min-height:0;height:auto;background:none;box-shadow:none;border-radius:0;direction:inherit}
+.sheet .language-select select{appearance:auto;cursor:pointer;max-width:none;height:48px;border:1px solid var(--border-strong)}
+.field select{min-height:48px;width:100%;border:1px solid var(--border-strong);border-radius:var(--r-sm);background:var(--background);color:var(--foreground);padding:0 14px;font-weight:700;font-size:16px}
+
+/* ---------- Learner choice cards ---------- */
+.choice-list{display:grid;gap:10px}
+.choice-card{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 14px;text-align:start;border:2px solid var(--border);border-radius:var(--r-md);background:var(--background);color:var(--foreground);box-shadow:0 3px 0 var(--border);transition:transform var(--t-fast) var(--ease-out),border-color var(--t-fast),box-shadow var(--t-fast),background-color var(--t-fast)}
+.choice-card:hover{border-color:var(--border-strong)}
+.choice-card:active{transform:translateY(2px);box-shadow:none}
+.choice-card.selected{border-color:var(--primary);background:var(--secondary);box-shadow:0 3px 0 var(--primary-ledge)}
+.choice-art{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--yellow-soft);color:var(--purple)}
+.choice-art.adult{background:var(--purple-soft)}
+.choice-art .mascot{width:42px;height:42px;object-fit:contain}
+.choice-text{flex:1;display:grid;gap:2px}
+.choice-text strong{font-size:16px;font-weight:900}
+.choice-text small{font-size:13px;color:var(--muted-foreground);line-height:1.4}
+.choice-tick{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);color:#fff}
+.choice-card.selected .choice-tick{background:var(--primary);border-color:var(--primary);animation:pop var(--t-med) var(--ease-spring)}
+.onboarding-step{width:100%;max-width:520px;display:grid;gap:12px;margin:6px auto 18px;text-align:start}
+.onboarding-step h2{font-size:19px;font-weight:900}
+
+/* ---------- Adult mode: same lessons, quieter surface ---------- */
+[data-learner=adult] .hero-welcome .mascot,[data-learner=adult] .hero-spark,[data-learner=adult] .sidebar-friend .friend-bubble{display:none}
+[data-learner=adult] .hero-welcome .hero-text{max-width:100%}
+[data-learner=adult] .hero-welcome{min-height:0}
+[data-learner=adult] .sidebar-friend .mascot{width:72px;height:72px}
+
+/* ---------- Motion preferences ---------- */
+@media (prefers-reduced-motion:reduce){
+ .page-enter,.feedback,.sheet[open],.sheet[open]::backdrop,.hero-welcome .mascot,.day-node.current,.choice-card.selected .choice-tick{animation:none!important}
+ *,*::before,*::after{transition-duration:0s!important;scroll-behavior:auto!important}
+}
+
+/* Direction icons point the way the reader reads */
+.app-shell[dir=rtl] :is(.lucide-arrow-right,.lucide-arrow-left,.lucide-chevron-right,.lucide-chevron-left){transform:scaleX(-1)}
+
+/* Mascot motion uses the original artwork as-is: a small lift on hover, nothing redrawn */
+.sidebar-friend .mascot{transition:transform var(--t-slow) var(--ease-spring)}
+.sidebar-friend:hover .mascot{transform:translateY(-4px) rotate(-3deg)}
+
+/* Focus mode: inside a lesson the tab bar slides away so nothing competes with the Urdu */
+@media (max-width:760px){
+ .bottom-nav{transition:transform var(--t-slow) var(--ease-out)}
+ .app-shell[data-focus] .bottom-nav{transform:translateY(110%);visibility:hidden;transition:transform var(--t-slow) var(--ease-out),visibility 0s var(--t-slow)}
+ .app-shell[data-focus] .page-content{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+ .app-shell[data-focus] .page-footer{display:none}
+}
+
+/* Breadcrumb */
+.breadcrumbs a{color:var(--muted-foreground);border-radius:6px}
+.breadcrumbs a:hover{color:var(--foreground);text-decoration:underline}
+
+/* Hub lists (Practise tab, Me > More): large, labelled rows with a clear destination */
+.hub-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.hub-list.compact{grid-template-columns:1fr;gap:8px}
+.hub-card{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 16px;border-radius:var(--r-lg);background:var(--background);border:1px solid var(--border);box-shadow:var(--panel-shadow);color:var(--foreground);transition:transform var(--t-med) var(--ease-out),box-shadow var(--t-med),border-color var(--t-med)}
+.hub-list.compact .hub-card{min-height:60px;padding:10px 14px;box-shadow:none}
+a.hub-card:hover{transform:translateY(-2px);box-shadow:var(--lift-shadow);border-color:var(--border-strong)}
+a.hub-card:active{transform:translateY(0) scale(.99)}
+.hub-icon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--muted);color:var(--foreground)}
+.hub-card.teal .hub-icon{background:var(--secondary);color:var(--secondary-foreground)}
+.hub-card.purple .hub-icon{background:var(--purple-soft);color:var(--purple)}
+.hub-card.yellow .hub-icon{background:var(--yellow-soft);color:var(--yellow-ink)}
+.hub-card.coral .hub-icon{background:var(--coral-soft);color:var(--coral)}
+.hub-text{flex:1;min-width:0;display:grid;gap:2px}
+.hub-text strong{font-size:16px;font-weight:900}
+.hub-text small{font-size:13px;color:var(--muted-foreground);line-height:1.45}
+.hub-go{flex:none;color:var(--muted-foreground)}
+.hub-card.locked{background:var(--muted);box-shadow:none}
+.hub-card.locked .hub-icon{opacity:.6}
+.profile-section .field{margin-top:16px}
+
+/* Home path: today's window, with the full plan one tap away */
+.path-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:14px;border:1px dashed var(--border-strong);border-radius:var(--r-md);background:var(--background);color:var(--secondary-foreground);font-family:var(--font-display);font-weight:800;font-size:15px;transition:background-color var(--t-fast),transform var(--t-fast)}
+.path-toggle:hover{background:var(--secondary)}
+.path-toggle:active{transform:translateY(1px)}
+
+/* Readable minimum: nothing on screen below 12px; supporting sentences at 13px */
+.section-heading p,.week-banner p,.node-info p,.practice-card p,.goal-section p,.badge-item p,.stat-card p,.profile-section .onboarding-note,.speech-connectivity{font-size:13px!important;line-height:1.5}
+.story-level,.story-lock-overlay small,.node-info .current-tag,.section-label,.eyebrow,.goal-count span,.plan-part-tag,.history-day small,.story-weekly-tag,.stat-card strong small,.node-info strong small{font-size:12px!important}
+
+/* Topbar controls are full-size touch targets on every screen size */
+.top-chip{min-height:44px}
+.breadcrumbs a,.breadcrumbs strong{display:inline-flex;align-items:center;min-height:44px}
+
+/* Focus mode: the lesson's main action stays in reach at the bottom of the screen */
+@media (max-width:760px){
+ .app-shell[data-focus] .lesson-actions{position:sticky;bottom:0;z-index:5;margin-inline:-16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--page) 75%,rgb(251 248 241 / 0));}
+}
+/* Nastaliq needs more size than Latin to stay legible: Urdu interface text never goes below 14px */
+.app-shell[lang=ur] :is(.section-heading p,.week-banner p,.node-info p,.practice-card p,.goal-section p,.badge-item p,.stat-card p,.profile-section .onboarding-note,.speech-connectivity,.story-level,.story-lock-overlay small,.node-info .current-tag,.section-label,.eyebrow,.goal-count span,.plan-part-tag,.history-day small,.story-weekly-tag,.stat-card strong small,.node-info strong small,.hub-text small,.field-hint){font-size:14px!important}
+
+/* Smallest phones (320px): tighten the top bar so it never scrolls sideways. */
+@media (max-width:360px){
+ .topbar{padding:0 10px;padding-top:env(safe-area-inset-top);gap:6px}
+ .top-stats{gap:4px}
+ .top-chip:not(.settings-button){padding:0 8px}
+ .path-row{width:230px}
+}

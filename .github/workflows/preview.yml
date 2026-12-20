@@ -1,0 +1,42 @@
+# Isolated review preview for a pull request.
+# Deploys the PR build to its OWN Worker (alif-preview-pr-<number>), never to the production
+# Worker, and syncs NO secrets: narration and speech checking fall back to the browser, so the
+# preview cannot make paid Google calls. The preview Worker is deleted when the PR closes.
+# Only PRs from branches in this repository run it (forks never receive the token).
+name: PR preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+      - name: Deploy isolated preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bunx wrangler deploy --config .output/server/wrangler.json --name "alif-preview-pr-${{ github.event.pull_request.number }}"
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Delete preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bunx wrangler delete --name "alif-preview-pr-${{ github.event.pull_request.number }}" --force || echo "No preview Worker to delete"
