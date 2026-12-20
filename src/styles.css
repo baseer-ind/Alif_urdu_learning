@@ -151,6 +151,8 @@
 .legal-section h2{font-size:17px;font-weight:900;margin-bottom:9px}
 .legal-section p{font-size:14px;line-height:1.75;color:var(--muted-foreground)}
 .legal>a{margin-top:22px}
+.legal-section ul{list-style:disc;margin:8px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.75;color:var(--muted-foreground)}
+.mic-notice p{margin-bottom:10px}.mic-notice-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}.mic-notice .footer-link{text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
 .footer-link{font-weight:800;color:var(--primary)}
 .footer-link:hover{text-decoration:underline}
 /* Book read-along pace control */
