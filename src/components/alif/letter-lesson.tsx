@@ -39,6 +39,7 @@ export const lessonCopy={
  praise:[text('Brilliant!','शाबाश!','رائع!','দারুণ!','¡Genial!','شاباش!'),text('You found it!','तुमने ढूँढ लिया!','وجدته!','খুঁজে পেয়েছ!','¡Lo encontraste!','آپ نے ڈھونڈ لیا!'),text('Sharp eyes!','तेज़ नज़र!','عين حادّة!','চোখ তো খুব তীক্ষ্ণ!','¡Buen ojo!','تیز نظر!')],
  correctAdult:text('Correct.','सही।','صحيح.','ঠিক।','Correcto.','درست۔'),
  allMatched:text('All matched!','सब मिल गए!','طابقت الكل!','সব মিলেছে!','¡Todo unido!','سب مل گئے!'),
+ progress:text('Lesson progress','पाठ की प्रगति','تقدّم الدرس','পাঠের অগ্রগতি','Progreso de la lección','سبق کی پیش رفت'),
  auto:text('Auto-continue','अपने आप आगे','متابعة تلقائية','নিজে থেকে এগোও','Avance automático','خود بخود آگے'),
  summary:text('How each letter went','हर अक्षर का हाल','كيف كان كل حرف','প্রতিটি অক্ষর কেমন হলো','Cómo fue cada letra','ہر حرف کیسا رہا'),
  firstTry:text('right first time','पहली बार में सही','صحيح من أول مرة','প্রথমবারেই ঠিক','bien a la primera','پہلی بار میں درست'),
@@ -68,7 +69,7 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  const task=queue[at]!;
  return <div className={`lesson-container il ${child?'il-child':'il-adult'}`}>
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}><ArrowLeft/></Link></Button>
-   <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}><span className="lesson-progress" style={{width:`${Math.round(at/queue.length*100)}%`}}/></div>
+   <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}><span className="lesson-progress" style={{width:`${Math.round(at/queue.length*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
   <div key={at} className="il-step">
    {task.type==='meet'?<Meet letter={task.letter} child={child} onNext={advance}/>

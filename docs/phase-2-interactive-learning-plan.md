@@ -1,6 +1,6 @@
 # Phase 2 plan: interactive learning experience
 
-Status: **plan only, not approved, nothing built.** It follows Phase 1 (PR 14) and needs separate approval before any code is written.
+Status: **direction approved.** Slices 1 and 2 are built for the 13 alphabet lessons (`src/components/alif/letter-lesson.tsx`) as the quality benchmark. Word, joining and sentence lessons still use the older flow until the benchmark is approved.
 
 ## Where we start from
 
@@ -59,14 +59,25 @@ Each slice ships on its own, behind no flag, and leaves the app working. The ord
 - **Done when:** the same exercise can be completed by touch, mouse, keyboard alone, and screen reader.
 
 ### Slice 7: adaptive practice and skill mastery
-- Each letter, form and word gets a skill record, stored in an optional field:
-  ```ts
-  skills?: Record<string,{seen:number;correct:number;streak:number;due:string;level:0|1|2|3}>
-  ```
-- The levels are: new, learning, familiar, mastered. Mastered needs correct answers on several different days, in more than one kind of exercise (listen, read, build).
-- Revision becomes "what is due": a short, mixed session drawn from the items most often missed and the items most overdue. The schedule is a simple Leitner box (doubling intervals), not a complex scheduler.
-- The Practise hub shows "N items to revise", and Me shows mastery for each letter.
-- **Done when:** `normalizeProgress` keeps old saves valid, with a test. Scheduling has unit tests. The size of saved progress stays bounded.
+The record behind it is already written by slices 1 and 2 (`src/lib/mastery.ts`), so later revision has real data to work from. Each letter (key `letter:ت`) stores:
+
+| Field | Meaning |
+|---|---|
+| `n`, `first` | exercises answered; answered right on the first try with no clue |
+| `wrong`, `hints` | wrong taps and clues used, all time |
+| `kinds` | exercise types completed (`find`, `listen`, `match`) |
+| `box`, `due` | spaced-revision box 1–5 and next revision date (1, 2, 4, 8, 16 days; a mistake resets to box 1) |
+| `log` | the last 12 attempts: date, kind, first try, wrong taps, clues |
+
+Levels come from demonstrated ability, never age:
+- **new**: not yet answered;
+- **learning**: answered at least once;
+- **familiar**: at least 2 first-try answers across at least 2 kinds of exercise;
+- **mastered**: first-try answers on at least 3 different days, in at least 2 kinds, the latest one right, and at least 4 of the last 5 right first time.
+
+It is plain date arithmetic: no AI and no server. It is capped at 600 items with 12 log entries each. Damaged records are dropped on load, and saves without the field load unchanged (tests cover both).
+
+Still to build in this slice: the "due today" revision session that reads this record, and mastery on Me.
 
 ## Child and adult experiences
 
@@ -88,6 +99,33 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - A browser script (Playwright) extending `scripts/e2e/phase1-regression.cjs` with each new exercise, done by touch and by keyboard.
 - axe with zero violations, plus the manual keyboard and 320 px reflow checks used in Phase 1.
 - Each slice gets its own PR and is deployed to its own PR preview for hands-on review before merge.
+
+## Delivered in slices 1 and 2 (alphabet lessons 1–13)
+
+- **Four interactive steps for each lesson:**
+  - **Meet** the letter: tap to hear it, see its mark ("2 dots above"), and an example word;
+  - **Find** it among same-shape look-alikes (ت ٹ ث ب);
+  - **Listen** and pick it: the other options never share its sound;
+  - **Match** every letter in the lesson to its name, by tapping.
+- **Instant checking.** A tap is the answer; there is no Check button. A clean first try moves on by itself, once the audio has finished and after a pause long enough to read the praise (1.6 s for children, 1.0 s for adults). After a mistake or a clue it waits for Continue, so the explanation is never cut short.
+- **Learner control.** There is an Auto-continue on/off switch in the lesson bar, remembered on the device. It starts off when the device asks for reduced motion. A progress line on Continue shows the countdown.
+- **Mistakes that teach.** A wrong tap is explained in the learner's language:
+  - **same shape:** "That's ب (Be): 1 dot below. Te (ت) has 2 dots above.";
+  - **different shape:** the mark to look for;
+  - **listening:** what the chosen letter says.
+
+  A Clue button names the mark first. Every letter missed, or found with a clue, comes back once at the end of the lesson.
+- **Results.** The finish screen shows each letter: right first time or practised after a mistake, and its level.
+
+### Needs an Urdu teacher's review before wider rollout
+- The marks table and its six translations (`src/lib/letter-marks.ts`). It is limited to dots and marks on the isolated letter forms. It says nothing about pronunciation beyond the curriculum's own sound labels.
+- The feedback wording in all six languages.
+- **Urdu names for the letters.** The curriculum has only Latin names (Te, Tte), so the Urdu interface shows those. I have not invented Urdu-script names.
+- **The curriculum's romanisation of ط in طوطا as "ṭoṭā".** ط is normally dental "t" in Urdu. Flagged, not changed.
+
+### Known limitations
+- Audio on the PR preview uses the browser's voice, because the preview has no Google keys. The voice reads the isolated glyph as the letter's name, as the existing lessons already do.
+- Joining, word building, tracing and comprehension (slices 3–6) are not built yet.
 
 ## Out of scope
 
