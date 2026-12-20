@@ -75,7 +75,7 @@ function ReviewView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}
  const options=[...new Set([others[k%others.length],others[(k+3)%others.length]].filter((x):x is Item=>Boolean(x)))];options.splice(k%(options.length+1),0,item);
  const ok=picked!==null&&options[picked]===item;
  return <div className="lesson-container"><Top step={q.right} total={q.total} onBack={onDone}/><PageTitle title={t(planCopy.review)} subtitle={t(planCopy.reviewSub)}/>
-  <div className="question-card"><div className={`item-quiz-main urdu ${/\s/.test(item.main)?'sentence':''}`}>{item.main}</div><ListenButton text={item.main} variant="ghost" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
+  <div className="question-card"><div lang="ur" className={`item-quiz-main urdu ${/\s/.test(item.main)?'sentence':''}`}>{item.main}</div><ListenButton text={item.main} variant="ghost" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
    <div className="answers answers-stack">{options.map((o,i)=><Button key={i} variant="outline" disabled={picked!==null} className={`answer-button answer-text ${picked===i?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&o===item?'answer-correct':''}`} onClick={()=>setPicked(i)}>{t(o.gloss)}</Button>)}</div>
    {picked!==null&&<div className={`feedback ${ok?'good':''}`}>{t(ok?copy.correct:planCopy.comesBack)}</div>}</div>
   <div className="lesson-actions"><span/>{picked!==null&&<Button variant="learn" onClick={()=>{q.answer(ok);setPicked(null);}}>{t(copy.next)}<ArrowRight/></Button>}</div></div>;
@@ -85,13 +85,13 @@ function ReviewView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}
 function DictationView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}){
  const{t}=useProgress();const reward=useDayReward();const q=useQueue(items);const[written,setWritten]=useState(false);const[picked,setPicked]=useState<string|null>(null);const[missed,setMissed]=useState<string[]>([]);
  const item=q.current;
- if(!item)return <div className="onboarding"><Mascot/><PageTitle title={`${t(planCopy.dictation)} · ${t(planCopy.score(items.length-missed.length,items.length))}`} subtitle={t(planCopy.notebookCheck)}/><div className="dictation-review urdu" dir="rtl">{items.map(it=><span key={it.main} className={missed.includes(it.main)?'missed':''}>{it.main}</span>)}</div><ParentGate label={planCopy.checkedPage} onPass={()=>{reward(dayTask(day,'dictation'),xp.dictation);void celebrate();onDone();}}/><Button variant="ghost" onClick={onDone}>{t(planCopy.backToDay)}</Button></div>;
+ if(!item)return <div className="onboarding"><Mascot/><PageTitle title={`${t(planCopy.dictation)} · ${t(planCopy.score(items.length-missed.length,items.length))}`} subtitle={t(planCopy.notebookCheck)}/><div lang="ur" className="dictation-review urdu" dir="rtl">{items.map(it=><span key={it.main} className={missed.includes(it.main)?'missed':''}>{it.main}</span>)}</div><ParentGate label={planCopy.checkedPage} onPass={()=>{reward(dayTask(day,'dictation'),xp.dictation);void celebrate();onDone();}}/><Button variant="ghost" onClick={onDone}>{t(planCopy.backToDay)}</Button></div>;
  const choices=dictationChoices(item.main,day+items.indexOf(item));const ok=picked===item.main;
  const next=()=>{if(!ok&&!missed.includes(item.main))setMissed(m=>[...m,item.main]);q.answer(ok);setPicked(null);setWritten(false);};
  return <div className="lesson-container"><Top step={q.right} total={q.total} onBack={onDone}/><PageTitle title={t(planCopy.dictation)} subtitle={t(planCopy.dictationSub)}/>
   <div className="item-stage dictation-stage"><ListenButton text={item.main} variant="learn" size="lg" className="dictation-play" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
    {!written?<><PenLine className="dictation-pen" size={34}/><p className="dictation-hint">{t(planCopy.writeIt)}</p><Button variant="secondary" onClick={()=>setWritten(true)}><Check/>{t(planCopy.iWroteIt)}</Button></>:<>
-    <p className="dictation-hint">{t(planCopy.whichSpelling)}</p><div className="answers">{choices.map(c=><Button key={c} variant="outline" disabled={picked!==null} className={`answer-button urdu ${picked===c?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&c===item.main?'answer-correct':''}`} onClick={()=>setPicked(c)}>{c}</Button>)}</div>
+    <p className="dictation-hint">{t(planCopy.whichSpelling)}</p><div className="answers">{choices.map(c=><Button key={c} variant="outline" disabled={picked!==null} lang="ur" className={`answer-button urdu ${picked===c?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&c===item.main?'answer-correct':''}`} onClick={()=>setPicked(c)}>{c}</Button>)}</div>
     {picked!==null&&<div className={`feedback ${ok?'good':''}`}>{ok?t(copy.correct):t(planCopy.comesBack)}</div>}</>}</div>
   <div className="lesson-actions"><span/>{picked!==null&&<Button variant="learn" onClick={next}>{t(copy.next)}<ArrowRight/></Button>}</div></div>;
 }

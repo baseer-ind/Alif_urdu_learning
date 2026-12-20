@@ -40,8 +40,8 @@ function ReadingStep({phase,onAnswer}:{phase:Extract<Phase,{kind:'reading'}>;onA
  return <div className="onboarding placement"><Mascot/><PageTitle title={t(placementCopy.title)} subtitle={t(placementCopy.sub)}/>
   <div className="question-card"><div className="progress-track"><span style={{width:`${Math.round(done/total*100)}%`}}/></div>
    <div className="eyebrow">{t(placementCopy.step(phase.step+1,steps.length))} · {t(step.title)} · {phase.question+1} / {step.questions.length}</div>
-   <h2>{t(q.prompt)}</h2>{q.show&&<div className={`placement-show urdu ${/\s/.test(q.show)?'sentence':''}`}>{q.show}</div>}
-   <div className={`answers ${q.urduOptions?'':'answers-stack'}`}>{q.options.map((o,i)=><Button variant="outline" key={i} className={`answer-button ${q.urduOptions?'urdu':'answer-text'} ${picked===i?'selected':''}`} onClick={()=>setPicked(i)}>{label(o.label)}</Button>)}</div>
+   <h2>{t(q.prompt)}</h2>{q.show&&<div lang="ur" className={`placement-show urdu ${/\s/.test(q.show)?'sentence':''}`}>{q.show}</div>}
+   <div className={`answers ${q.urduOptions?'':'answers-stack'}`}>{q.options.map((o,i)=><Button variant="outline" key={i} lang={q.urduOptions?'ur':undefined} className={`answer-button ${q.urduOptions?'urdu':'answer-text'} ${picked===i?'selected':''}`} onClick={()=>setPicked(i)}>{label(o.label)}</Button>)}</div>
    <div className="question-bottom"><Button variant="ghost" onClick={()=>answer(null)}>{t(placementCopy.notSure)}</Button><Button variant="learn" disabled={picked===null} onClick={()=>answer(picked)}>{t(copy.next)}<ArrowRight/></Button></div></div></div>;
 }
 
@@ -52,7 +52,7 @@ function WritingStep({onDone}:{onDone:(writing:number|null)=>void}){
   <div className="question-card">{!written?<><div className="placement-dictation">{dictationWords.map((w,i)=><ListenButton key={w} text={w} variant="learn" title={t(copy.listen)}>{t(placementCopy.word(i+1))}</ListenButton>)}</div><PenLine className="dictation-pen" size={30}/>
    <div className="question-bottom"><Button variant="ghost" onClick={()=>onDone(null)}>{t(placementCopy.skipWriting)}</Button><Button variant="learn" onClick={()=>setWritten(true)}><Check/>{t(placementCopy.doneWriting)}</Button></div></>
    :!gate?<ParentGate label={planCopy.checkedPage} onPass={()=>setGate(true)}/>
-   :<><h2>{t(placementCopy.grownUpMarks)}</h2><div className="placement-show urdu" dir="rtl">{dictationWords.join('   ')}</div><div className="answers placement-marks">{[0,1,2,3].map(n=><Button key={n} variant="outline" className="answer-button" onClick={()=>onDone(n)}>{n} / 3</Button>)}</div></>}</div></div>;
+   :<><h2>{t(placementCopy.grownUpMarks)}</h2><div lang="ur" className="placement-show urdu" dir="rtl">{dictationWords.join('   ')}</div><div className="answers placement-marks">{[0,1,2,3].map(n=><Button key={n} variant="outline" className="answer-button" onClick={()=>onDone(n)}>{n} / 3</Button>)}</div></>}</div></div>;
 }
 
 function ResultCard({result}:{result:Result}){
