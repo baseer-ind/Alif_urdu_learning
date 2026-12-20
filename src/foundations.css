@@ -399,3 +399,55 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 @media (prefers-reduced-motion:reduce){
  .il-step,.il-glyph .letter-glyph,.il-tile,.il-name,.il-continue.counting::after{animation:none!important;transition:none!important}
 }
+
+/* Joining and word building (slice 3 prototype). Shapes always come from the font. */
+.jl-stage{position:relative;border:1px solid var(--border);border-radius:22px;background:var(--background);padding:10px 16px 14px;text-align:center}
+.jl-form{height:150px;display:grid;place-items:center}
+.jl-form .urdu{font-size:84px;line-height:2.3;color:var(--primary)}
+.jl-word{min-height:84px;margin:0;font-size:44px;line-height:2.1}
+.jl-note{font-size:15px;color:var(--muted-foreground)}
+.jl-mark{color:var(--coral)}
+.jl-positions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;direction:rtl;margin-top:6px}
+.jl-pos{min-height:76px;border:2px solid var(--border);border-radius:16px;background:var(--background);display:flex;flex-direction:column;align-items:center;padding:0 0 6px;color:var(--foreground);transition:border-color var(--dur-fast,.15s),background var(--dur-fast,.15s)}
+.jl-pos .urdu{font-size:28px;line-height:2}
+.jl-pos small{font-size:12px;font-weight:800;color:var(--muted-foreground)}
+.jl-pos.on{border-color:var(--primary);background:var(--secondary)}
+.jl-pieces{display:flex;justify-content:center;gap:18px;margin:0;min-height:96px}
+.jl-piece{font-size:50px;line-height:2;padding:0 10px;border-radius:14px;background:var(--secondary);animation:jl-pop .45s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both}
+.jl-stoppers{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:0 10px;color:var(--yellow-ink);background:var(--yellow-soft);border-radius:14px}.jl-stoppers .urdu{font-size:26px;line-height:2.1}
+.jl-sub{margin:14px 0 8px;font-weight:700;color:var(--muted-foreground)}
+.jl-bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jl-bin{min-height:112px;border:2px dashed var(--border);border-radius:18px;background:var(--secondary);color:var(--foreground);display:flex;flex-direction:column;gap:2px;padding:10px;text-align:start}
+.jl-bin.stops{background:var(--yellow-soft)}
+.jl-bin.ready{border-color:var(--primary)}
+.jl-bin strong{font-size:14px}
+.jl-bin .urdu{font-size:28px;line-height:2;text-align:center;letter-spacing:.2em}
+.jl-bank{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.jl-bank.sort{grid-template-columns:repeat(6,minmax(0,1fr))}
+.jl-tile{touch-action:none;user-select:none}
+.jl-tile.picked{border-color:var(--primary);background:var(--secondary)}
+.jl-tile.lifted,.jl-tile.used{opacity:.3}
+.jl-tile.hint{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft);animation:jl-glow 1.2s ease-in-out infinite}
+.jl-ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg) scale(1.1);width:64px;height:64px;display:grid;place-items:center;border:2px solid var(--primary);border-radius:18px;background:var(--background);box-shadow:0 10px 24px rgb(0 0 0/.2);font-size:30px;line-height:2.2}
+.jl-target{font-size:30px;line-height:1.6;margin:0 4px;color:var(--primary);vertical-align:middle}
+.jl-build{padding-top:0}
+.jl-build.complete{border-color:var(--success);background:var(--success-soft)}
+.jl-built{margin:0;min-height:104px;font-size:58px;line-height:1.9}
+.jl-empty{margin:0;min-height:104px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted-foreground);font-weight:700}
+.jl-fuse{display:inline-block;animation:jl-fuse .5s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both}
+.jl-strip{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.jl-strip li{position:relative;display:flex;flex-direction:column;align-items:center;width:62px;border-radius:12px;background:var(--muted);padding:0 0 4px}
+.jl-strip li.new{background:var(--secondary);animation:jl-pop .35s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both}
+.jl-strip .urdu{font-size:24px;line-height:2}
+.jl-strip small{font-size:11px;font-weight:800;color:var(--muted-foreground)}
+.jl-strip i{position:absolute;inset-inline-end:-5px;top:28px;width:8px;height:8px;border-radius:50%}
+.jl-strip i.link{background:var(--primary)}
+.jl-strip i.gap{background:transparent;border:2px solid var(--coral);border-radius:2px;width:4px;height:16px;top:24px}
+@keyframes jl-fuse{from{letter-spacing:.35em;opacity:.4;transform:scale(.94)}to{letter-spacing:0;opacity:1;transform:none}}
+@keyframes jl-pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.06)}to{transform:none;opacity:1}}
+@keyframes jl-glow{50%{box-shadow:0 0 0 8px var(--yellow-soft)}}
+.jl-morph{display:inline-block;animation:jl-pop .4s var(--ease-out,cubic-bezier(.2,.8,.2,1)) both}
+@media (max-width:420px){.jl-form{height:120px}.jl-form .urdu{font-size:70px}.jl-built{font-size:48px;min-height:92px}.jl-empty{min-height:92px}.jl .lesson-guide{margin-bottom:12px}.jl .lesson-guide .mascot{width:64px;height:64px}.jl .speech-bubble{padding:10px 14px;line-height:1.55}.jl .feedback{margin-top:10px;padding:10px 12px}.jl-bank{margin-top:10px}.jl-bank.sort{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.jl-fuse,.jl-piece,.jl-strip li.new,.jl-morph,.jl-tile.hint{animation:none}}
+.jl-mode{display:inline-block;font:800 11px var(--font-display);text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--secondary);color:var(--primary);vertical-align:middle}.jl-mode.recall{background:var(--purple-soft);color:var(--purple)}
+.jl-outcome{font-weight:600}.jl-nudge{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft)}

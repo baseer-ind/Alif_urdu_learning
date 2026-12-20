@@ -52,8 +52,8 @@ export const lessonCopy={
 
 type Task = {type:'meet'|'find'|'listen';letter:number;replay?:boolean}|{type:'match'};
 type Outcome = {letter:number;kind:ExerciseKind;wrong:number;hints:number};
-const autoKey='alif-auto-continue';
-function readAuto(){try{const v=localStorage.getItem(autoKey);if(v)return v==='1';}catch{/* storage optional */}
+export const autoKey='alif-auto-continue';
+export function readAuto(){try{const v=localStorage.getItem(autoKey);if(v)return v==='1';}catch{/* storage optional */}
  return !(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
 // Audio already allowed by an earlier tap on this page, so a new step may speak by itself.
 const mayAutoplay=()=>typeof navigator!=='undefined'&&Boolean((navigator as Navigator&{userActivation?:{hasBeenActive:boolean}}).userActivation?.hasBeenActive);
@@ -85,17 +85,17 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  </div>;
 }
 
-function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{children}</p></div>;}
+export function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{children}</p></div>;}
 
 // Moves on only after a clean answer, once audio has finished, after a pause long enough to read the praise.
-function useAutoAdvance(on:boolean,onGo:()=>void,delay:number){
+export function useAutoAdvance(on:boolean,onGo:()=>void,delay:number){
  const[counting,setCounting]=useState(false);const go=useRef(onGo);go.current=onGo;
  useEffect(()=>{if(!on)return;let timer:ReturnType<typeof setTimeout>;let stopped=false;
   const wait=()=>{if(stopped)return;if(isUrduAudioPlaying()){timer=setTimeout(wait,150);return;}setCounting(true);timer=setTimeout(()=>{if(!stopped)go.current();},delay);};
   timer=setTimeout(wait,250);return()=>{stopped=true;clearTimeout(timer);setCounting(false);};},[on,delay]);
  return counting;
 }
-function ActionBar({ready,counting,delay,onNext,children}:{ready:boolean;counting:boolean;delay:number;onNext:()=>void;children?:React.ReactNode}){const{t}=useProgress();
+export function ActionBar({ready,counting,delay,onNext,children}:{ready:boolean;counting:boolean;delay:number;onNext:()=>void;children?:React.ReactNode}){const{t}=useProgress();
  return <div className="lesson-actions il-actions">{children}{ready&&<Button variant="learn" className={`il-continue ${counting?'counting':''}`} style={{'--auto-delay':`${delay}ms`} as React.CSSProperties} onClick={onNext} autoFocus>{t(copy.next)}<ArrowRight/></Button>}</div>;}
 
 // Whether sound really played during this step, or the device reported that it cannot play it.

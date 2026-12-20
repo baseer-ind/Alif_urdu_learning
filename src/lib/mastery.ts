@@ -1,7 +1,7 @@
 // Per-item learning record: lightweight, deterministic and bounded, so it fits in saved progress.
 // Keys look like "letter:ت". No AI, no server: every rule below is plain arithmetic on dates and counts.
-export type ExerciseKind = 'find'|'listen'|'match';
-export const exerciseKinds:ExerciseKind[] = ['find','listen','match'];
+export type ExerciseKind = 'find'|'listen'|'match'|'build'|'recall';
+export const exerciseKinds:ExerciseKind[] = ['find','listen','match','build','recall'];
 export type Skill = {
  n:number;          // exercises answered
  first:number;      // answered right on the first try, without a hint
@@ -51,7 +51,7 @@ export function normalizeSkills(value:unknown):Record<string,Skill>|undefined {
   const r=raw as Partial<Record<keyof Skill,unknown>>;
   if(!isDate(r.due))continue;
   const kinds=Array.isArray(r.kinds)?exerciseKinds.filter(k=>(r.kinds as unknown[]).includes(k)):[];
-  const log=Array.isArray(r.log)?r.log.filter((e):e is string=>typeof e==='string'&&/^\d{4}-\d{2}-\d{2}\|(find|listen|match)\|[01]\|\d{1,4}\|\d{1,4}$/.test(e)).slice(-logLimit):[];
+  const log=Array.isArray(r.log)?r.log.filter((e):e is string=>typeof e==='string'&&/^\d{4}-\d{2}-\d{2}\|(find|listen|match|build|recall)\|[01]\|\d{1,4}\|\d{1,4}$/.test(e)).slice(-logLimit):[];
   const n=count(r.n),first=Math.min(count(r.first),n),box=Math.min(Math.max(count(r.box),1),5);
   out[id]={n,first,wrong:count(r.wrong),hints:count(r.hints),kinds,box,due:r.due,log};
  }
