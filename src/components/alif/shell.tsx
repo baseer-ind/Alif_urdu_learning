@@ -1,11 +1,12 @@
 import {Link,useRouterState} from '@tanstack/react-router';
-import {BookOpen,BookOpenText,Mic,PenLine,UserRound,Flame,Zap,ChevronRight,Heart,WifiOff,Trophy,Star,Globe,TriangleAlert,Settings2,Check} from 'lucide-react';
+import {BookOpen,BookOpenText,UserRound,Flame,Zap,ChevronRight,Heart,WifiOff,Star,Globe,TriangleAlert,Settings2,Check,Dumbbell} from 'lucide-react';
+import {practiceCopy} from '@/routes/practice';
 import {useEffect,useState,type ReactNode} from 'react';
 import {useProgress} from '@/lib/progress';
 import {copy,text,streak,levelFor,languages} from '@/lib/learning';
 import {profileInfo} from '@/lib/placement';
 import {storyCopy} from '@/lib/stories';
-import {LogoMark,MascotArt} from './brand';
+import mascot from '@/assets/alif-mascot.png';
 import {Sheet} from './learning-ui';
 import type {Learner} from '@/lib/learning';
 import {CharacterAvatar} from './character-avatar';
@@ -26,24 +27,28 @@ export const learnerCopy:Record<Learner,{name:ReturnType<typeof text>;sub:Return
 };
 // Choice of learner type, used in onboarding and in Settings.
 export function LearnerChoice({value,onChange}:{value:Learner;onChange:(v:Learner)=>void}){const{t}=useProgress();
- return <div className="choice-list" role="radiogroup" aria-label={t(shellCopy.who)}>{(['child','adult'] as const).map(id=><button key={id} type="button" role="radio" aria-checked={value===id} className={`choice-card ${value===id?'selected':''}`} onClick={()=>onChange(id)}><span className={`choice-art ${id}`} aria-hidden="true">{id==='child'?<MascotArt title=""/>:<BookOpen size={24}/>}</span><span className="choice-text"><strong>{t(learnerCopy[id].name)}</strong><small>{t(learnerCopy[id].sub)}</small></span><span className="choice-tick" aria-hidden="true">{value===id&&<Check size={16}/>}</span></button>)}</div>;}
-export function Mascot({className=''}:{className?:string}){return <MascotArt className={className}/>;}
-export function Logo(){return <Link to="/" className="brand" dir="ltr" aria-label="alif"><LogoMark/><span className="brand-word" aria-hidden="true">alif<span className="brand-dot">.</span></span></Link>;}
+ return <div className="choice-list" role="radiogroup" aria-label={t(shellCopy.who)}>{(['child','adult'] as const).map(id=><button key={id} type="button" role="radio" aria-checked={value===id} className={`choice-card ${value===id?'selected':''}`} onClick={()=>onChange(id)}><span className={`choice-art ${id}`} aria-hidden="true">{id==='child'?<img className="mascot" src={mascot} alt="" width={768} height={768}/>:<BookOpen size={24}/>}</span><span className="choice-text"><strong>{t(learnerCopy[id].name)}</strong><small>{t(learnerCopy[id].sub)}</small></span><span className="choice-tick" aria-hidden="true">{value===id&&<Check size={16}/>}</span></button>)}</div>;}
+export function Mascot({className=''}:{className?:string}){return <img className={`mascot ${className}`} src={mascot} alt="Alif" width={768} height={768}/>;}
+export function Logo(){return <Link to="/" className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>;}
 export function Shell({children}:{children:ReactNode}){
  const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
  useEffect(()=>{const update=()=>setOffline(!navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
- const nav=[{to:'/' as const,label:copy.learn,icon:BookOpen},{to:'/read' as const,label:copy.read,icon:Mic},{to:'/stories' as const,label:storyCopy.stories,icon:BookOpenText},{to:'/writing' as const,label:copy.writing,icon:PenLine},{to:'/rewards' as const,label:rewardsCopy.rewards,icon:Trophy},{to:'/profile' as const,label:copy.profile,icon:UserRound}];
- // Phones get five tabs; Rewards stays one tap away through the stars chip in the top bar.
- const tabs=nav.filter(n=>n.to!=='/rewards');
- const isActive=(to:string)=>path===to||(to==='/stories'&&path.startsWith('/story/'))||(to==='/'&&(path.startsWith('/day/')||path.startsWith('/lesson/')));
+ // The approved four destinations, the same on every screen size. Read aloud, writing and revision live in
+ // Practise; progress, rewards, certificate and settings live in Me. Nothing is more than two taps away.
+ const nav=[{to:'/' as const,label:copy.learn,icon:BookOpen},{to:'/practice' as const,label:practiceCopy.tab,icon:Dumbbell},{to:'/stories' as const,label:storyCopy.stories,icon:BookOpenText},{to:'/profile' as const,label:copy.profile,icon:UserRound}];
+ const tabs=nav;
+ const section=(p:string)=>p==='/practice'||p==='/read'||p==='/writing'?'/practice':p==='/stories'||p.startsWith('/story/')?'/stories':p==='/profile'||p==='/rewards'||p==='/certificate'?'/profile':p==='/privacy'?'':'/';
+ const isActive=(to:string)=>section(path)===to;
  const target=(to:(typeof nav)[number]['to'])=>!progress.language&&to!=='/'?'/welcome' as const:to;
+ // Focus mode: inside a lesson the tab bar steps aside; the lesson has its own exit.
+ const focus=path.startsWith('/lesson/');
  const learner:Learner=progress.learner??'child';const current=languages.find(l=>l.id===language);
- return <div className="app-shell" lang={language} dir={language==='ar'||language==='ur'?'rtl':'ltr'} data-learner={learner}>
+ return <div className="app-shell" lang={language} dir={language==='ar'||language==='ur'?'rtl':'ltr'} data-learner={learner} data-focus={focus?'':undefined}>
   <a href="#main" className="skip-link">{t(shellCopy.skip)}</a>
   <aside className="sidebar"><Logo/><div className="brand-caption">{t(text('LEARN URDU, ONE DAY AT A TIME','हर दिन थोड़ी उर्दू सीखें','تعلّم الأردية يومًا بيوم','প্রতিদিন একটু উর্দু শিখুন','APRENDE URDU, DÍA A DÍA'))}</div>
    <nav className="side-nav" aria-label={t(shellCopy.main)}>{nav.map(({to,label,icon:Icon})=>{const on=isActive(to);return <Link key={to} to={target(to)} className={`nav-item ${on?'active':''}`} aria-current={on?'page':undefined}><Icon size={21} aria-hidden="true"/><span>{t(label)}</span></Link>;})}</nav>
    <div className="sidebar-friend"><Mascot/><span className="friend-name">Alif</span><p>{t(copy.friend)}</p><div className="friend-bubble">{t(copy.alifSays)}</div></div><div className="sidebar-footer"><Heart size={14} aria-hidden="true"/><span>{t(copy.goal)}</span></div></aside>
-  <div className="main-shell"><header className="topbar"><div className="mobile-brand"><Logo/></div><div className="breadcrumbs"><span>{t(copy.learn)}</span><ChevronRight size={14} aria-hidden="true"/><strong>{t(path==='/stories'||path.startsWith('/story/')?storyCopy.stories:path==='/read'?copy.read:path==='/writing'?copy.writing:path==='/profile'?copy.profile:path==='/rewards'?rewardsCopy.rewards:copy.challenge)}</strong></div>
+  <div className="main-shell"><header className="topbar"><div className="mobile-brand"><Logo/></div><nav className="breadcrumbs" aria-label="Breadcrumb">{(()=>{const sec=nav.find(n=>n.to===section(path));const page=path==='/read'?copy.read:path==='/writing'?copy.writing:path==='/rewards'?rewardsCopy.rewards:path==='/certificate'?copy.certificate:path==='/privacy'?copy.privacy:path.startsWith('/day/')?text(`Day ${path.split('/')[2]}`,`दिन ${path.split('/')[2]}`,`اليوم ${path.split('/')[2]}`,`দিন ${path.split('/')[2]}`,`Día ${path.split('/')[2]}`,`دن ${path.split('/')[2]}`):null;return <>{sec&&(page?<Link to={sec.to}>{t(sec.label)}</Link>:<strong aria-current="page">{t(sec.label)}</strong>)}{sec&&page&&<ChevronRight size={14} aria-hidden="true"/>}{page&&<strong aria-current="page">{t(page)}</strong>}</>;})()}</nav>
    <div className="top-stats"><span className="top-chip top-streak" title={t(copy.streak)}><Flame size={17} aria-hidden="true"/><span className="sr-only">{t(copy.streak)}: </span>{streak(progress.dates)}</span><Link to="/rewards" className="top-chip top-stars" aria-label={`${t(rewardsCopy.stars)}: ${starsFor(progress.xp)}`}><Star size={17} aria-hidden="true"/>{starsFor(progress.xp)}</Link><span className="top-chip top-xp"><Zap size={17} aria-hidden="true"/>{progress.xp} XP</span>
     <button type="button" className="top-chip settings-button" aria-haspopup="dialog" aria-label={`${t(shellCopy.settings)} · ${current?.native??''}`} onClick={()=>setSettings(true)}><Globe size={17} aria-hidden="true"/><span className="settings-lang">{current?.native}</span><Settings2 size={16} aria-hidden="true" className="settings-cog"/></button>
     <Link to="/profile" className="avatar" aria-label={t(copy.profile)}><CharacterAvatar id={progress.avatar??'fox'}/></Link></div></header>

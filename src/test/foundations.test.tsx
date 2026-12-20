@@ -5,7 +5,6 @@ import {useState} from 'react';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {initialProgress,normalizeProgress,type Learner} from '@/lib/learning';
 import {FeedbackPanel,Sheet} from '@/components/alif/learning-ui';
-import {LogoMark,MascotArt} from '@/components/alif/brand';
 
 vi.mock('@/lib/urdu-audio',()=>({initializeUrduAudio:vi.fn(),subscribeUrduAudio:vi.fn(()=>()=>{}),getUrduAudioStatus:vi.fn(()=>'ready'),getServerAudioStatus:vi.fn(()=>'ready'),playUrduAudio:vi.fn(()=>'started'),stopUrduAudio:vi.fn(),primeUrduRecording:vi.fn()}));
 afterEach(()=>{cleanup();localStorage.clear();});
@@ -43,19 +42,6 @@ describe('Sheet',()=>{
   fireEvent.click(screen.getByRole('button',{name:'Close',hidden:true}));
   expect(screen.getByTestId('state').textContent).toBe('false');
   expect(dialog.hasAttribute('open')).toBe(false);
- });
-});
-
-describe('brand art',()=>{
- it('hides the logo mark from screen readers and names the mascot',()=>{
-  const {container}=render(<><LogoMark/><MascotArt/></>);
-  expect(container.querySelector('.logo-mark')?.getAttribute('aria-hidden')).toBe('true');
-  expect(screen.getByRole('img',{name:'Alif'})).toBeTruthy();
- });
- it('gives two mascots on one page separate gradient ids',()=>{
-  const {container}=render(<><MascotArt/><MascotArt/></>);
-  const ids=[...container.querySelectorAll('radialGradient')].map(g=>g.id);
-  expect(new Set(ids).size).toBe(ids.length);
  });
 });
 

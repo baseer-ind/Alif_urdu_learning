@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Alif — Learn Urdu" },
       { name: "description", content: "Learn to read and write Urdu with Alif, your friendly learning buddy." },
-      { name: "theme-color", content: "#00766a" },
+      { name: "theme-color", content: "#149F91" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
