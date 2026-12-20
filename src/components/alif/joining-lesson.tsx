@@ -67,9 +67,10 @@ function Marked({word,at,className=''}:{word:string;at:number;className?:string}
 
 export function JoiningLesson(){
  const{progress,t}=useProgress();const child=progress.learner!=='adult';
- // Plans use the record as it was when the lesson opened, so this lesson's own builds cannot skip its teaching.
- const[saved]=useState<Record<string,Skill>|undefined>(()=>progress.skills);
- const[step,setStep]=useState<'watch'|'apart'|'build'|'done'>('watch');const[results,setResults]=useState<BuildResult[]>([]);const[auto,setAuto]=useState(readAuto);
+ // Plans use the record as it was when building began (progress has loaded by then), so this lesson's own builds cannot skip its teaching.
+ const[saved,setSaved]=useState<Record<string,Skill>|undefined>();
+ const[step,setStep]=useState<'watch'|'apart'|'build'|'done'>('watch');const[results,setResults]=useState<BuildResult[]>([]);const[auto,setAuto]=useState(true);
+ useEffect(()=>setAuto(readAuto()),[]);// read after hydration: the server cannot see the saved choice
  const stepRef=useRef<HTMLDivElement>(null);const moved=useRef(false);
  const task=step==='build'?planNext(saved,results):null;
  useEffect(()=>{if(moved.current)stepRef.current?.querySelector<HTMLElement>('.il-prompt, h1')?.focus();moved.current=true;},[step,results.length]);
@@ -83,7 +84,7 @@ export function JoiningLesson(){
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
   <div ref={stepRef} key={step==='build'?`b${results.length}`:step} className="il-step">
    {step==='watch'?<Watch child={child} onNext={()=>setStep('apart')}/>
-   :step==='apart'?<Apart child={child} auto={auto} onNext={()=>setStep('build')}/>
+   :step==='apart'?<Apart child={child} auto={auto} onNext={()=>{setSaved(progress.skills);setStep('build');}}/>
    :<Build child={child} auto={auto} task={task!} onDone={afterBuild}/>}
   </div>
  </div>;
