@@ -54,6 +54,6 @@ describe('privacy policy text',()=>{
   expect(page).not.toMatch(/nothing leaves the device/);
  });
  it('covers every required topic',()=>{
-  for(const topic of ['Google Cloud Speech-to-Text','speech recognition built into your browser','Google Cloud Text-to-Speech','Supabase','backup copy','Cloudflare','technical logs','Children and parents','Google Fonts'])expect(page).toContain(topic);
+  for(const topic of ['offline copy','links to narration audio','Google Cloud Speech-to-Text','speech recognition built into your browser','Google Cloud Text-to-Speech','Supabase','backup copy','Cloudflare','technical logs','Children and parents','Google Fonts'])expect(page).toContain(topic);
  });
 });

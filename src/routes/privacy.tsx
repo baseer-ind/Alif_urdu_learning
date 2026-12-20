@@ -19,6 +19,7 @@ function Privacy(){
    <p>Alif saves your progress in your browser’s storage on this device. That includes:</p>
    <ul><li>lessons and days completed</li><li>points and streak</li><li>your level-test result</li><li>the language you chose</li><li>your character</li><li>any name you type for a certificate</li><li>whether you have seen the microphone notice</li></ul>
    <p>This information is not sent to Alif.</p>
+   <p>Alif also saves a few things that are not about you: links to narration audio it has already played, so it plays faster next time, and an offline copy of the app’s files, so it can open without internet.</p>
    <p>Alif keeps a backup copy of your last good save, but that copy is also in the same browser on the same device. It helps if a save becomes damaged. It does not protect you if you clear this site’s data, use private browsing, or switch to another device or browser. In those cases progress is lost and cannot be recovered, because Alif has no copy. If the browser blocks saving, Alif shows a warning.</p>
   </section>
 
