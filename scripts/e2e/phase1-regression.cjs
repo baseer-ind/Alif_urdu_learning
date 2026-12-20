@@ -11,24 +11,34 @@ const shot=async(p,path)=>{if(path)await p.screenshot({path});};
 (async()=>{const b=await chromium.launch();
 const mk=async(state,size='mobile',init)=>{const ctx=await b.newContext({...sizes[size],deviceScaleFactor:1});
  if(state)await ctx.addInitScript(s=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('alif-progress-v1',s);sessionStorage.setItem('seeded','1');}},JSON.stringify(state));
+ await ctx.addInitScript(()=>localStorage.setItem('alif-auto-continue','0'));
  if(init)await ctx.addInitScript(init);
  const p=await ctx.newPage();await p.route(/api\/public\//,r=>r.fulfill({status:503,body:''}));return p;};
 const go=async(p,u)=>{await p.goto(base+u,{waitUntil:'networkidle'});await p.waitForTimeout(1500);};
 const st=(o={})=>({language:'en',placement:'beginner',planStart:1,xp:0,completed:Array.from({length:13},(_,i)=>i+1).filter(n=>n<(o.upto??14)),tasks:[],dates:[],curriculumVersion:3,...o.extra});
-// 1. first-option-always-correct across letter lessons 1-13 (first quiz of each)
+// Interactive letter lesson: answer every step by trying tiles in order (auto-continue off).
+const solveLetterLesson=async p=>{
+ for(let guard=0;guard<80&&!(await p.locator('.result-xp').count());guard++){
+  const cont=p.locator('.il-actions button.ledge');
+  if(await cont.count()){await cont.last().click();await p.waitForTimeout(250);continue;}
+  if(await p.locator('.il-match').count()){
+   for(const g of await p.locator('.il-match .il-tile').all()){
+    for(const n of await p.locator('.il-name').all()){if(await g.getAttribute('aria-disabled'))break;if(await n.getAttribute('aria-disabled'))continue;await g.click();await n.click();await p.waitForTimeout(120);}}
+   continue;}
+  const tiles=await p.locator('.il-tiles .il-tile').all();
+  for(const t of tiles){if(await p.locator('.il-tile.right').count())break;if(!(await t.getAttribute('aria-disabled')))await t.click();await p.waitForTimeout(120);}
+ }};
+// 1. first-option-always-correct across letter lessons 1-13 (first find question of each)
 let firstCorrect=0,tried=0;
 for(let L=1;L<=13;L++){const p=await mk({...st({upto:L})});await go(p,`/lesson/${L}`);
- await p.locator('.lesson-actions button').last().click();await p.waitForTimeout(200);
- await p.locator('.answer-button').first().click();await p.locator('.lesson-actions button').last().click();await p.waitForTimeout(150);
- tried++;if(await p.locator('.feedback.good').count())firstCorrect++;await p.context().close();}
+ await p.locator('.il-actions button.ledge').last().click();await p.waitForTimeout(300);
+ await p.locator('.il-tiles .il-tile').first().click();await p.waitForTimeout(150);
+ tried++;if(await p.locator('.il-tile.right').count())firstCorrect++;await p.context().close();}
 R.firstOptionCorrect=`${firstCorrect}/${tried}`;
-// 2. full lesson 5 for XP message + screenshots of quiz
+// 2. full lesson 5 for XP message + screenshots of a find question
 {const p=await mk(st({upto:5}));await go(p,'/lesson/5');
- for(let step=0;step<3;step++){await p.locator('.lesson-actions button').last().click();await p.waitForTimeout(200);
-  if(step===0)await shot(p,OUT&&OUT+'mobile-letter-quiz.png');
-  const n=await p.locator('.answer-button').count();
-  for(let i=0;i<n;i++){await p.locator('.answer-button').nth(i).click();await p.locator('.lesson-actions button').last().click();await p.waitForTimeout(150);if(await p.locator('.feedback.good').count())break;}
-  await p.locator('.lesson-actions button').last().click();await p.waitForTimeout(300);}
+ await p.locator('.il-actions button.ledge').last().click();await p.waitForTimeout(300);await shot(p,OUT&&OUT+'mobile-letter-quiz.png');
+ await solveLetterLesson(p);
  await p.waitForTimeout(500);R.doneXp=(await p.locator('.result-xp').innerText()).trim();await shot(p,OUT&&OUT+'mobile-lesson-done.png');await p.context().close();}
 // 3. language selector with Hindi, mobile + desktop
 for(const size of ['mobile','desktop']){const p=await mk(st({extra:{language:'hi'}}),size);await go(p,'/');await shot(p,OUT&&OUT+size+'-home-hindi.png');
@@ -56,11 +66,11 @@ for(const size of ['mobile','desktop']){const p=await mk(st(),size);await go(p,'
   R['urduNoLang '+u]=await p.evaluate(()=>[...document.querySelectorAll('.urdu')].filter(e=>e.closest('[lang]')?.getAttribute('lang')!=='ur').length);
   R['small<44 '+u]=await p.evaluate(()=>[...document.querySelectorAll('.page-content button,.page-content a,.topbar a,.topbar select')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.height<44;}).map(e=>(e.innerText||e.getAttribute('aria-label')||e.tagName).trim().slice(0,18).replace(/\s+/g,' ')+' '+Math.round(e.getBoundingClientRect().height)).slice(0,8).join(' | '));}
  await go(p,'/day/3');await shot(p,OUT&&OUT+'mobile-day3.png');await p.context().close();}
-for(const size of ['desktop']){const p=await mk(st({upto:5}),size);await go(p,'/lesson/5');await p.locator('.lesson-actions button').last().click();await p.waitForTimeout(300);await shot(p,OUT&&OUT+size+'-letter-quiz.png');await p.context().close();}
+for(const size of ['desktop']){const p=await mk(st({upto:5}),size);await go(p,'/lesson/5');await p.locator('.il-actions button.ledge').last().click();await p.waitForTimeout(300);await shot(p,OUT&&OUT+size+'-letter-quiz.png');await p.context().close();}
 console.log(JSON.stringify(R,null,1));await b.close();
 const fails=[];const check=(ok,msg)=>{if(!ok)fails.push(msg);};
 const [right,total]=R.firstOptionCorrect.split('/').map(Number);
-check(right<total,'letter quiz: tapping the first option should not pass every lesson');
+check(right<total,'letter find: tapping the first tile should not pass every lesson');
 check(R.doneXp.includes('+50'),'first lesson completion should say +50 XP, got: '+R.doneXp);
 for(const size of ['mobile','desktop']){check(R['lang-'+size]==='select=hi','language selector should show Hindi ('+size+')');check(R['htmlLangShell-'+size]==='hi','app shell lang should follow the guide language');}
 check(R['topbarH-mobile']<=72,'mobile top bar should be one row');
