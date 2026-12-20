@@ -4,7 +4,8 @@
 // has finished; after a mistake or a clue the learner reads the explanation and continues when ready.
 // Letters missed once come back at the end of the same lesson.
 import {Link} from '@tanstack/react-router';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {toast} from 'sonner';
+import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {ArrowLeft,ArrowRight,Lightbulb,Pause,Play,Volume2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
@@ -16,7 +17,7 @@ import {planDayOfLesson,planCopy} from '@/lib/plan';
 import {acceptsLetter,letterQuestion,seedOf} from '@/lib/quiz';
 import {explainMistake,findOptions,markOf,markText} from '@/lib/letter-marks';
 import {levelOf,recordAttempt,type ExerciseKind} from '@/lib/mastery';
-import {isUrduAudioPlaying} from '@/lib/urdu-audio';
+import {getAudioFailures,getAudioStarts,isUrduAudioPlaying,subscribeUrduAudio} from '@/lib/urdu-audio';
 import {useFinish} from '@/lib/lesson-finish';
 
 const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(\w+)\}/g,(_,k:string)=>v[k]??'');
@@ -40,6 +41,8 @@ export const lessonCopy={
  correctAdult:text('Correct.','सही।','صحيح.','ঠিক।','Correcto.','درست۔'),
  allMatched:text('All matched!','सब मिल गए!','طابقت الكل!','সব মিলেছে!','¡Todo unido!','سب مل گئے!'),
  progress:text('Lesson progress','पाठ की प्रगति','تقدّم الدرس','পাঠের অগ্রগতি','Progreso de la lección','سبق کی پیش رفت'),
+ noAudio:text('Sound isn’t playing on this device. The sound is written “{sound}”.','इस डिवाइस पर आवाज़ नहीं चल रही। आवाज़ ऐसे लिखी जाती है: “{sound}”।','الصوت لا يعمل على هذا الجهاز. يُكتب الصوت هكذا: “{sound}”.','এই ডিভাইসে শব্দ বাজছে না। ধ্বনিটি লেখা হয় “{sound}”।','El sonido no se reproduce en este dispositivo. El sonido se escribe “{sound}”.','اس ڈیوائس پر آواز نہیں چل رہی۔ آواز یوں لکھی جاتی ہے: “{sound}”۔'),
+ noCount:text('You can still practise, but this answer won’t count as a listening check.','आप अभ्यास कर सकते हैं, पर यह जवाब सुनने की जाँच में नहीं गिना जाएगा।','يمكنك التدرّب، لكن هذه الإجابة لن تُحسب اختبارَ استماع.','অনুশীলন করতে পারো, তবে এই উত্তর শোনার পরীক্ষায় গোনা হবে না।','Puedes practicar, pero esta respuesta no contará como prueba de escucha.','آپ مشق کر سکتے ہیں، لیکن یہ جواب سننے کی جانچ میں شمار نہیں ہوگا۔'),
  auto:text('Auto-continue','अपने आप आगे','متابعة تلقائية','নিজে থেকে এগোও','Avance automático','خود بخود آگے'),
  summary:text('How each letter went','हर अक्षर का हाल','كيف كان كل حرف','প্রতিটি অক্ষর কেমন হলো','Cómo fue cada letra','ہر حرف کیسا رہا'),
  firstTry:text('right first time','पहली बार में सही','صحيح من أول مرة','প্রথমবারেই ঠিক','bien a la primera','پہلی بار میں درست'),
@@ -60,10 +63,12 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  const child=progress.learner!=='adult';
  const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},{type:'listen',letter:l}] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
  const[at,setAt]=useState(0);const[done,setDone]=useState<number|null>(null);const[auto,setAuto]=useState(readAuto);
- const missed=useRef(new Set<number>());
+ const missed=useRef(new Set<number>());const finished=useRef(false);const stepRef=useRef<HTMLDivElement>(null);
+ // After any move to a new step (automatic or not) put focus on its prompt, so keyboard and screen-reader users start there.
+ useEffect(()=>{if(at>0)stepRef.current?.querySelector<HTMLElement>('.il-prompt')?.focus();},[at]);
  const record=(o:Outcome)=>{const g=getLetter(o.letter).glyph;setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${g}`,{kind:o.kind,wrong:o.wrong,hints:o.hints},localDate())}));
   if(o.wrong+o.hints>0&&!missed.current.has(o.letter)){missed.current.add(o.letter);setQueue(q=>[...q,{type:'find',letter:o.letter,replay:true}]);}};
- const advance=()=>{if(at+1>=queue.length)setDone(finish());else setAt(at+1);};
+ const advance=()=>{if(at+1<queue.length){setAt(at+1);return;}if(!finished.current){finished.current=true;setDone(finish());}};
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  if(done!==null)return <LessonSummary day={day} indices={indices} earned={done} missed={missed.current}/>;
  const task=queue[at]!;
@@ -71,7 +76,7 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}><ArrowLeft/></Link></Button>
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}><span className="lesson-progress" style={{width:`${Math.round(at/queue.length*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
-  <div key={at} className="il-step">
+  <div key={at} ref={stepRef} className="il-step">
    {task.type==='meet'?<Meet letter={task.letter} child={child} onNext={advance}/>
    :task.type==='find'?<Find day={day} letter={task.letter} lesson={indices} replay={Boolean(task.replay)} child={child} auto={auto} onSolved={record} onNext={advance}/>
    :task.type==='listen'?<Listen day={day} letter={task.letter} child={child} auto={auto} onSolved={record} onNext={advance}/>
@@ -80,7 +85,7 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  </div>;
 }
 
-function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt">{children}</p></div>;}
+function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{children}</p></div>;}
 
 // Moves on only after a clean answer, once audio has finished, after a pause long enough to read the praise.
 function useAutoAdvance(on:boolean,onGo:()=>void,delay:number){
@@ -93,8 +98,20 @@ function useAutoAdvance(on:boolean,onGo:()=>void,delay:number){
 function ActionBar({ready,counting,delay,onNext,children}:{ready:boolean;counting:boolean;delay:number;onNext:()=>void;children?:React.ReactNode}){const{t}=useProgress();
  return <div className="lesson-actions il-actions">{children}{ready&&<Button variant="learn" className={`il-continue ${counting?'counting':''}`} style={{'--auto-delay':`${delay}ms`} as React.CSSProperties} onClick={onNext} autoFocus>{t(copy.next)}<ArrowRight/></Button>}</div>;}
 
+// Whether sound really played during this step, or the device reported that it cannot play it.
+function useAudioCheck(glyph:string){
+ const{audioUnavailable}=useSpeech();
+ const starts=useSyncExternalStore(subscribeUrduAudio,getAudioStarts,()=>0),failures=useSyncExternalStore(subscribeUrduAudio,getAudioFailures,()=>0);
+ const[base]=useState(()=>({starts:getAudioStarts(),failures:getAudioFailures()}));
+ const heard=starts>base.starts;return{heard,failed:!heard&&(failures>base.failures||audioUnavailable(glyph))};
+}
+function NoAudio({sound,listen}:{sound:string;listen?:boolean}){const{t}=useProgress();
+ // The page notice replaces the general pop-up, which on phones can cover the Continue button.
+ useEffect(()=>{toast.dismiss('urdu-audio');});
+ return <p className="il-noaudio" role="status">{fill(t(lessonCopy.noAudio),{sound})}{listen&&<> {t(lessonCopy.noCount)}</>}</p>;}
+
 function Meet({letter,child,onNext}:{letter:number;child:boolean;onNext:()=>void}){
- const{t}=useProgress();const{speak}=useSpeech();const l=getLetter(letter);const[revealed,setRevealed]=useState(false);const[heard,setHeard]=useState(false);
+ const{t}=useProgress();const{speak}=useSpeech();const l=getLetter(letter);const[revealed,setRevealed]=useState(false);const[heard,setHeard]=useState(false);const{failed}=useAudioCheck(l.glyph);
  useEffect(()=>{if(mayAutoplay()){speak(l.glyph);setHeard(true);}},[]);// eslint-disable-line react-hooks/exhaustive-deps
  const hear=()=>{speak(l.glyph);setHeard(true);};
  return <>
@@ -104,6 +121,7 @@ function Meet({letter,child,onNext}:{letter:number;child:boolean;onNext:()=>void
    <div className="letter-caption">{l.name}<span>{l.sound}</span><span className="il-mark">{t(markText[markOf[l.glyph]??'none'])}</span></div>
    <div className="word-example"><span lang="ur" className="urdu">{l.word}</span><ListenButton text={l.word} variant="ghost" title={t(copy.listen)}>{l.roman}</ListenButton>{revealed?<p>{t(l.meaning)}</p>:<Button variant="secondary" className="reveal-button" onClick={()=>setRevealed(true)}>{t(copy.reveal)}</Button>}</div>
   </div>
+  {failed&&<NoAudio sound={l.sound}/>}
   <div className="lesson-actions il-actions"><ListenButton text={l.glyph} variant="outline" title={t(copy.listen)}>{t(copy.listen)}</ListenButton><Button variant="learn" onClick={onNext}>{fill(t(lessonCopy.findIt),{name:l.name})}<ArrowRight/></Button></div>
  </>;
 }
@@ -136,13 +154,16 @@ function Listen({day,letter,child,auto,onSolved,onNext}:TaskProps){
  // Options never share the target's sound (letterQuestion), so the sound alone decides the answer.
  const q=useMemo(()=>letterQuestion(letter,seedOf(day,letter,3)),[day,letter]);
  const[wrong,setWrong]=useState<number[]>([]);const[solved,setSolved]=useState(false);const[last,setLast]=useState<number|null>(null);
+ const{heard,failed}=useAudioCheck(l.glyph);
  useEffect(()=>{if(mayAutoplay())speak(l.glyph);},[]);// eslint-disable-line react-hooks/exhaustive-deps
- const clean=solved&&!wrong.length;const delay=delayFor(child);const counting=useAutoAdvance(auto&&clean,onNext,delay);
+ // Without sound this is practice only: nothing is recorded and the learner moves on when ready.
+ const clean=solved&&!wrong.length&&heard;const delay=delayFor(child);const counting=useAutoAdvance(auto&&clean,onNext,delay);
  const pick=(slot:number)=>{const o=q.options[slot]!;if(solved||wrong.includes(o))return;setLast(o);
-  if(acceptsLetter(q,slot)){setSolved(true);speak(getLetter(o).glyph);onSolved({letter,kind:'listen',wrong:wrong.length,hints:0});}else setWrong(w=>[...w,o]);};
+  if(acceptsLetter(q,slot)){setSolved(true);speak(getLetter(o).glyph);if(heard)onSolved({letter,kind:'listen',wrong:wrong.length,hints:0});}else setWrong(w=>[...w,o]);};
  return <>
   <Guide child={child}>{t(child?lessonCopy.listenChild:lessonCopy.listenAdult)}</Guide>
   <div className="il-listen"><button type="button" className="il-play" onClick={()=>speak(l.glyph)} aria-label={t(lessonCopy.play)}><Volume2 size={34} aria-hidden="true"/></button><span>{t(lessonCopy.play)}</span></div>
+  {failed&&<NoAudio sound={l.sound} listen/>}
   <div className="il-tiles three" dir="rtl">{q.options.map((o,slot)=>{const state=solved&&acceptsLetter(q,slot)?'right':wrong.includes(o)?'wrong':'';
    return <button key={o} type="button" lang="ur" className={`il-tile urdu ${state}`} aria-disabled={state==='wrong'||solved||undefined} onClick={()=>pick(slot)}>{getLetter(o).glyph}</button>;})}</div>
   {solved?<FeedbackPanel good><Praise child={child} seed={letter+1}/>{fill(t(lessonCopy.isLine),{g:l.glyph,name:l.name,mark:l.sound})}</FeedbackPanel>
@@ -177,7 +198,8 @@ function Match({day,letters,child,auto,onSolved,onNext}:Omit<TaskProps,'letter'>
 
 function LessonSummary({day,indices,earned,missed}:{day:number;indices:number[];earned:number;missed:Set<number>}){
  const{progress,t}=useProgress();
- return <div className="onboarding il-done"><Mascot/><PageTitle title={t(copy.lessonDone)} subtitle={t(copy.goal)}/><div className="result-xp">{t(copy.earned)} +{earned} XP</div>
+ useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
+ return <div className="onboarding il-done"><Mascot/><PageTitle title={t(copy.lessonDone)} subtitle={t(copy.goal)}/><div className="result-xp">{t(copy.earned)} <bdi dir="ltr">+{earned} XP</bdi></div>
   <section className="il-summary" aria-labelledby="il-summary-title"><h2 id="il-summary-title">{t(lessonCopy.summary)}</h2><ul>{indices.map(i=>{const l=getLetter(i);const level=levelOf(progress.skills?.[`letter:${l.glyph}`]);
    return <li key={i}><span lang="ur" className="urdu">{l.glyph}</span><span><strong>{l.name}</strong><small>{t(missed.has(i)?lessonCopy.practised:lessonCopy.firstTry)}</small></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul></section>
   <Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button></div>;

@@ -375,6 +375,8 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 @keyframes il-count{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .il-actions{flex-wrap:wrap}
 .il-clue{background:var(--yellow-soft);color:var(--yellow-ink);border-color:#f3dd9a}
+.il-noaudio{margin:12px 0 0;padding:10px 14px;border-radius:var(--radius-md,14px);background:var(--yellow-soft);color:var(--yellow-ink);font-size:14px;font-weight:600}
+.il-prompt:focus{outline:none}.il-prompt:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .il-summary{width:100%;max-width:460px;text-align:start;margin:8px 0 22px}
 .il-summary h2{font:900 18px var(--font-display);margin-bottom:10px}
 .il-summary ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}

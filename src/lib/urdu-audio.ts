@@ -9,11 +9,13 @@ let currentUtterance: SpeechSynthesisUtterance | undefined;
 let recording: HTMLAudioElement | undefined;
 let primedRecording: HTMLAudioElement | undefined;
 let playbackId = 0;
+let starts = 0, failures = 0; // playback that really began, and failures the learner was told about
 const subscribers = new Set<() => void>();
+const emit = () => subscribers.forEach(listener => {try {listener();}catch{/* Optional audio observer. */}});
 
 function setStatus(value: AudioStatus) {
   status = value;
-  subscribers.forEach(listener => {try {listener();}catch{/* Optional audio observer. */}});
+  emit();
 }
 
 export function selectUrduVoice(available: SpeechSynthesisVoice[]) {
@@ -60,6 +62,11 @@ export function subscribeUrduAudio(listener: () => void) {
 }
 export function getUrduAudioStatus() { return status; }
 export function getServerAudioStatus(): AudioStatus { return 'loading'; }
+// Lessons compare these before and after a step, so a listening check counts only when sound really played.
+export function getAudioStarts() { return starts; }
+export function getAudioFailures() { return failures; }
+export function reportAudioUnavailable() { failures++; emit(); }
+const started = () => { starts++; emit(); };
 
 // True while a recording or the browser voice is still speaking (lessons wait for it before moving on).
 export function isUrduAudioPlaying() { return Boolean((recording && !recording.paused && !recording.ended) || synthesis?.speaking); }
@@ -110,6 +117,7 @@ export function playUrduAudio(text: string, audioUrl?: string, onUnavailable?: (
       audio.src = audioUrl;
       recording = audio;
       audio.onerror = fail;
+      audio.onplaying = started;
       void audio.play().catch(fail);
       return 'started';
     } catch { fail(); return 'unavailable'; }
@@ -124,7 +132,7 @@ export function playUrduAudio(text: string, audioUrl?: string, onUnavailable?: (
     utterance.lang = voice?.lang || 'ur-PK';
     utterance.rate = .75;
     currentUtterance = utterance; // Keep alive for browsers that GC queued speech.
-    utterance.onstart = () => { clearTimeout(playbackTimer); };
+    utterance.onstart = () => { clearTimeout(playbackTimer); started(); };
     utterance.onend = () => { clearTimeout(playbackTimer); if (id === playbackId) currentUtterance = undefined; };
     utterance.onerror = event => {
       if (event.error !== 'canceled' && event.error !== 'interrupted') fail();

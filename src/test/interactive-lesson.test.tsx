@@ -10,12 +10,16 @@ import {levelOf,normalizeSkills,recordAttempt,logLimit} from '@/lib/mastery';
 import {ProgressProvider,progressKey} from '@/lib/progress';
 import {LetterLesson} from '@/components/alif/letter-lesson';
 
-vi.mock('@/lib/urdu-audio',()=>({initializeUrduAudio:vi.fn(),subscribeUrduAudio:vi.fn(()=>()=>{}),getUrduAudioStatus:vi.fn(()=>'ready'),getServerAudioStatus:vi.fn(()=>'ready'),playUrduAudio:vi.fn(()=>'started'),stopUrduAudio:vi.fn(),primeUrduRecording:vi.fn(),isUrduAudioPlaying:vi.fn(()=>false)}));
+// Sound playback is driven by hand: a test says when audio really started or failed.
+const audio=vi.hoisted(()=>({starts:0,failures:0,listeners:new Set<()=>void>()}));
+const emit=()=>audio.listeners.forEach(l=>l());
+vi.mock('@/lib/urdu-audio',()=>({initializeUrduAudio:vi.fn(),subscribeUrduAudio:(l:()=>void)=>{audio.listeners.add(l);return()=>{audio.listeners.delete(l);};},getUrduAudioStatus:vi.fn(()=>'ready'),getServerAudioStatus:vi.fn(()=>'ready'),playUrduAudio:vi.fn(()=>'started'),stopUrduAudio:vi.fn(),primeUrduRecording:vi.fn(),isUrduAudioPlaying:vi.fn(()=>false),
+ getAudioStarts:()=>audio.starts,getAudioFailures:()=>audio.failures,reportAudioUnavailable:()=>{audio.failures++;emit();}}));
 vi.mock('canvas-confetti',()=>({default:vi.fn()}));
 vi.mock('@tanstack/react-router',async orig=>({...(await orig<object>()),Link:({children,to:_to,params:_p,...rest}:{children:ReactNode;to:string;params?:unknown})=>{void _to;void _p;return <a {...rest}>{children}</a>;}}));
 
 const idx=(g:string)=>letters.findIndex(l=>l.glyph===g);
-afterEach(()=>{cleanup();localStorage.clear();vi.useRealTimers();});
+afterEach(()=>{cleanup();localStorage.clear();vi.useRealTimers();audio.starts=0;audio.failures=0;});
 
 describe('letter marks',()=>{
  it('describes every letter in the alphabet',()=>{
@@ -89,6 +93,23 @@ describe('mastery record',()=>{
   expect(levelOf(s['x'])).toBe(2); // a fresh mistake drops it back
   expect(levelOf(undefined)).toBe(0);
  });
+ it('does not count merely attempting a second exercise type towards mastery',()=>{
+  // Right first time in "find" on four days; "listen" attempted once, but only after a mistake.
+  let s=recordAttempt(undefined,'x',{kind:'find',wrong:0,hints:0},'2026-12-01');
+  s=recordAttempt(s,'x',{kind:'listen',wrong:1,hints:0},'2026-12-01');
+  for(const d of ['02','03','04'])s=recordAttempt(s,'x',{kind:'find',wrong:0,hints:0},`2026-12-${d}`);
+  expect(s['x']!.kinds).toEqual(['find','listen']);
+  expect(levelOf(s['x'])).toBe(2);
+  // One right-first-time listening answer on another day makes the evidence complete.
+  s=recordAttempt(s,'x',{kind:'listen',wrong:0,hints:0},'2026-12-05');
+  expect(levelOf(s['x'])).toBe(3);
+ });
+ it('classifies a record saved before this rule from its history alone',()=>{
+  const saved={n:5,first:4,wrong:1,hints:0,kinds:['find','listen'],box:3,due:'2026-12-09',log:['2026-12-01|find|1|0|0','2026-12-01|listen|0|1|0','2026-12-02|find|1|0|0','2026-12-03|find|1|0|0','2026-12-04|find|1|0|0']};
+  const n=normalizeProgress({...initialProgress,skills:{'letter:ت':saved}});
+  expect(n.skills?.['letter:ت']).toEqual(saved);
+  expect(levelOf(n.skills?.['letter:ت'])).toBe(2);
+ });
  it('keeps valid records in saved progress, drops damaged ones, and leaves old saves unchanged',()=>{
   const good=recordAttempt(undefined,'letter:ب',{kind:'match',wrong:1,hints:0},'2026-12-20');
   const n=normalizeProgress({...initialProgress,skills:{...good,bad:{n:'x'},'letter:پ':{due:'nope'}}});
@@ -148,5 +169,46 @@ describe('interactive letter lesson',()=>{
   expect(screen.getByText(/Match each letter to its name/)).toBeTruthy();
   fireEvent.click(tile('ت'));fireEvent.click(screen.getByRole('button',{name:/Tte/}));
   expect(within(screen.getByRole('status')).getByText(/ت is Te, not Tte/)).toBeTruthy();
+  // A matched pair is finished: tapping it again selects nothing.
+  fireEvent.click(tile('ت'));fireEvent.click(screen.getByRole('button',{name:/^Te/}));
+  expect(tile('ت').getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(tile('ت'));expect(tile('ت').getAttribute('aria-pressed')).toBe('false');
+ });
+ const toListen=async()=>{localStorage.setItem('alif-auto-continue','0');seed();await start();fireEvent.click(tile('ت'));fireEvent.click(screen.getByRole('button',{name:/Continue/}));expect(screen.getByText(/Which letter makes this sound/)).toBeTruthy();};
+ const saved=()=>(JSON.parse(localStorage.getItem(progressKey)!) as Progress).skills?.['letter:ت'];
+
+ it('records a listening check only when sound really played',async()=>{
+  await toListen();
+  act(()=>{audio.starts++;emit();});
+  fireEvent.click(tile('ت'));await act(async()=>{});
+  expect(saved()?.kinds).toEqual(['find','listen']);
+ });
+
+ it('explains when sound cannot play, keeps practice open, and records nothing',async()=>{
+  vi.useFakeTimers({shouldAdvanceTime:true});
+  localStorage.setItem('alif-auto-continue','1');await toListen();
+  act(()=>{audio.failures++;emit();});
+  expect(screen.getByText(/Sound isn’t playing on this device. The sound is written “t”.*won’t count as a listening check/)).toBeTruthy();
+  fireEvent.click(tile('ت'));
+  await act(async()=>{vi.advanceTimersByTime(5000);});
+  expect(saved()?.kinds).toEqual(['find']); // the find answer only
+  expect(screen.getByText(/Which letter makes this sound/)).toBeTruthy(); // no automatic move without sound
+  expect(screen.getByRole('button',{name:/Continue/})).toBeTruthy();
+ });
+
+ it('ignores taps on finished tiles and records each answer once',async()=>{
+  localStorage.setItem('alif-auto-continue','0');seed();await start();
+  fireEvent.click(tile('ث'));fireEvent.click(tile('ث'));fireEvent.click(tile('ت'));fireEvent.click(tile('ت'));fireEvent.click(tile('ٹ'));
+  await act(async()=>{});
+  expect(saved()).toMatchObject({n:1,wrong:1});
+  expect(tile('ث').getAttribute('aria-disabled')).toBe('true');expect(tile('ت').getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('status').textContent).toContain('ت is Te');
+ });
+
+ it('puts focus on the new prompt after an automatic move',async()=>{
+  seed();vi.useFakeTimers({shouldAdvanceTime:true});await start();
+  fireEvent.click(tile('ت'));
+  await act(async()=>{vi.advanceTimersByTime(2500);});
+  expect(document.activeElement?.textContent).toMatch(/Which letter makes this sound/);
  });
 });

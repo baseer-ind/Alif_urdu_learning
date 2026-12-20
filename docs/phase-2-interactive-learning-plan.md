@@ -73,7 +73,7 @@ Levels come from demonstrated ability, never age:
 - **new**: not yet answered;
 - **learning**: answered at least once;
 - **familiar**: at least 2 first-try answers across at least 2 kinds of exercise;
-- **mastered**: first-try answers on at least 3 different days, in at least 2 kinds, the latest one right, and at least 4 of the last 5 right first time.
+- **mastered**: first-try answers on at least 3 different days, with first-try successes in at least 2 kinds of exercise (an attempted kind answered only after a mistake does not count), the latest one right, and at least 4 of the last 5 right first time.
 
 It is plain date arithmetic: no AI and no server. It is capped at 600 items with 12 log entries each. Damaged records are dropped on load, and saves without the field load unchanged (tests cover both).
 
@@ -118,6 +118,7 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - **Results.** The finish screen shows each letter: right first time or practised after a mistake, and its level.
 
 ### Needs an Urdu teacher's review before wider rollout
+- The complete 38-letter sheet is in `docs/letter-marks-verification.md`, marked as awaiting Urdu educator verification.
 - The marks table and its six translations (`src/lib/letter-marks.ts`). It is limited to dots and marks on the isolated letter forms. It says nothing about pronunciation beyond the curriculum's own sound labels.
 - The feedback wording in all six languages.
 - **Urdu names for the letters.** The curriculum has only Latin names (Te, Tte), so the Urdu interface shows those. I have not invented Urdu-script names.
@@ -125,6 +126,7 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 
 ### Known limitations
 - Audio on the PR preview uses the browser's voice, because the preview has no Google keys. The voice reads the isolated glyph as the letter's name, as the existing lessons already do.
+- **No sound.** If sound cannot play (no voice installed, cloud speech refused or failed), the Meet and Listen steps say so on the page and show the written sound. A listening answer then counts as practice only: nothing is recorded and auto-continue does not move on. No microphone or cloud service is needed to finish a lesson.
 - Joining, word building, tracing and comprehension (slices 3–6) are not built yet.
 
 ## Out of scope

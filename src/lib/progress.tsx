@@ -2,7 +2,7 @@ import {createContext,useContext,useEffect,useRef,useState,useSyncExternalStore,
 import {toast} from 'sonner';
 import {award,initialProgress,normalizeProgress,translate,text,type Language,type Progress,type Text} from './learning';
 import {creditEarlierDays} from './plan';
-import {initializeUrduAudio,subscribeUrduAudio,getUrduAudioStatus,getServerAudioStatus,playUrduAudio,stopUrduAudio,primeUrduRecording} from './urdu-audio';
+import {initializeUrduAudio,subscribeUrduAudio,getUrduAudioStatus,getServerAudioStatus,playUrduAudio,stopUrduAudio,primeUrduRecording,reportAudioUnavailable} from './urdu-audio';
 import {pruneNarrationCache,requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
 // Saved progress lives under one key, with a copy of the last good save beside it.
 // Data that can't be read is never overwritten: it is set aside under its own key first.
@@ -51,7 +51,7 @@ export function useSpeech(){
  useEffect(()=>{initializeUrduAudio();return ()=>{attempt.current++;stopUrduAudio();};},[]);
  const unavailableMessage=t(text("Audio isn't available on this device yet — real Urdu narration is coming soon.", 'इस डिवाइस पर अभी ऑडियो उपलब्ध नहीं है — असली उर्दू रिकॉर्डिंग जल्द आ रही है।', 'الصوت غير متاح على هذا الجهاز بعد — تسجيلات أردية حقيقية قادمة قريبًا.', 'এই ডিভাইসে অডিও এখনও উপলব্ধ নয় — আসল উর্দু রেকর্ডিং শীঘ্রই আসছে।', 'El audio aún no está disponible en este dispositivo — pronto habrá grabaciones reales en urdu.'));
  const loadingMessage=t(text('Audio voices are loading. Please tap Listen again in a moment.', 'आवाज़ें लोड हो रही हैं। थोड़ी देर में फिर सुनें पर टैप करें।', 'جارٍ تحميل الأصوات. اضغط على الاستماع مجددًا بعد قليل.', 'কণ্ঠ লোড হচ্ছে। একটু পরে আবার শুনুন চাপুন।', 'Las voces se están cargando. Vuelve a pulsar Escuchar en un momento.'));
- const notify=()=>{try{toast(unavailableMessage,{id:'urdu-audio',duration:4500});}catch{/* Optional notification. */}};
+ const notify=()=>{reportAudioUnavailable();try{toast(unavailableMessage,{id:'urdu-audio',duration:4500});}catch{/* Optional notification. */}};
   const fallback=(value:string)=>{
    try {
     const result=playUrduAudio(value,undefined,notify);

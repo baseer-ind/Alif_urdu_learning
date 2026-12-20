@@ -29,12 +29,14 @@ export function recordAttempt(skills:Record<string,Skill>|undefined,id:string,a:
 }
 
 // Mastery comes from demonstrated ability, not age: first-try answers, on different days,
-// across different kinds of exercise, and still right the last time.
+// in at least two kinds of exercise, and still right the last time. Only first-try successes count:
+// merely attempting an exercise type (s.kinds) is not evidence of mastery.
 export function levelOf(s:Skill|undefined):Level {
  if(!s||s.n===0)return 0;
- const entries=s.log.map(e=>e.split('|'));const firstTryDays=new Set(entries.filter(e=>e[2]==='1').map(e=>e[0]));
+ const entries=s.log.map(e=>e.split('|'));const firstTries=entries.filter(e=>e[2]==='1');
+ const firstTryDays=new Set(firstTries.map(e=>e[0])),firstTryKinds=new Set(firstTries.map(e=>e[1]));
  const recent=entries.slice(-5);const recentAccuracy=recent.filter(e=>e[2]==='1').length/recent.length;
- if(firstTryDays.size>=3&&s.kinds.length>=2&&entries.at(-1)?.[2]==='1'&&recentAccuracy>=.8)return 3;
+ if(firstTryDays.size>=3&&firstTryKinds.size>=2&&entries.at(-1)?.[2]==='1'&&recentAccuracy>=.8)return 3;
  if(s.first>=2&&s.kinds.length>=2)return 2;
  return 1;
 }

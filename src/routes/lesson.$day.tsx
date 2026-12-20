@@ -22,7 +22,7 @@ function LessonSwitch({day}:{day:number}){
  if(!progress.language||!def||!lessonOpen(day,progress))return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:day>totalLessons?copy.soon:unlocked(day,progress)?planCopy.lessonWaits:copy.dayLimit)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  return def.kind==='letters'?<LetterLesson day={day} indices={def.letters}/>:<GenericLesson day={day} def={def}/>;
 }
-function DoneScreen({day,earned}:{day:number;earned:number}){const{t}=useProgress();return <div className="onboarding"><Mascot/><PageTitle title={t(copy.lessonDone)} subtitle={t(copy.goal)}/><div className="result-xp">{t(copy.earned)} +{earned} XP</div><div className="result-level"><CheckCircle2 className="inline"/> {t(copy.day)} {day} · {t(copy.complete)}</div><Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button></div>;}
+function DoneScreen({day,earned}:{day:number;earned:number}){const{t}=useProgress();return <div className="onboarding"><Mascot/><PageTitle title={t(copy.lessonDone)} subtitle={t(copy.goal)}/><div className="result-xp">{t(copy.earned)} <bdi dir="ltr">+{earned} XP</bdi></div><div className="result-level"><CheckCircle2 className="inline"/> {t(copy.day)} {day} · {t(copy.complete)}</div><Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button></div>;}
 
 // Lessons 1-13 (meet the alphabet) use the interactive lesson in components/alif/letter-lesson.tsx.
 // Credit for text quoted from the course books.
