@@ -9,7 +9,41 @@ const listeners = new Set<() => void>();
 let revision = 0;
 const cacheLifetime = 6 * 24 * 60 * 60 * 1000;
 const retryDelay = 30000;
-const cacheKey = (text:string, voice:UrduVoice) => `alif-urdu-audio-v1:${voice}:${text}`;
+const cachePrefix = 'alif-urdu-audio-v1:';
+const cacheKey = (text:string, voice:UrduVoice) => `${cachePrefix}${voice}:${text}`;
+// A signed link is a few hundred characters. Anything far larger is an inline MP3
+// saved by an older version, which crowds learner progress out of localStorage.
+const maxStoredEntry = 4096;
+// Only remote links are kept on the device. Inline (data:) audio stays in memory for
+// this visit: one sentence can be hundreds of KB, and localStorage holds about 5 MB
+// shared with learner progress.
+const persistable = (url:string) => /^https:\/\//.test(url);
+const removeStored = (key:string) => {try {localStorage.removeItem(key);} catch { /* Storage may be disabled. */ }};
+
+// Removes narration entries that are expired, unreadable, inline or oversized. Touches
+// only keys with the narration prefix; learner progress and other data are never read
+// or removed. With all=true it drops every narration entry (they are only a cache).
+export function pruneNarrationCache(storage:Storage, {all = false, now = Date.now()}:{all?:boolean; now?:number} = {}):number {
+  let keys:string[];
+  try {keys = Array.from({length:storage.length}, (_, i) => storage.key(i)).filter((key):key is string => !!key && key.startsWith(cachePrefix));}
+  catch {return 0;}
+  let removed = 0;
+  for (const key of keys) {
+    try {
+      const raw = storage.getItem(key);
+      let keep = !all && raw !== null && raw.length <= maxStoredEntry;
+      if (keep) {
+        const stored = JSON.parse(raw as string) as {url?:unknown; expires?:unknown} | null;
+        keep = !!stored && typeof stored.url === 'string' && persistable(stored.url) && isUrduAudioSource(stored.url)
+          && typeof stored.expires === 'number' && Number.isFinite(stored.expires) && stored.expires > now;
+      }
+      if (!keep) {storage.removeItem(key); removed++;}
+    } catch {
+      try {storage.removeItem(key); removed++;} catch { /* Leave it; never touch other keys. */ }
+    }
+  }
+  return removed;
+}
 const changed = () => {revision++; listeners.forEach(listener => {try {listener();} catch {/* Optional audio observers must not reject playback. */}});};
 export const subscribeCloudAudio = (listener:() => void) => {listeners.add(listener); return () => {listeners.delete(listener);};};
 export const getCloudAudioRevision = () => revision;
@@ -20,11 +54,15 @@ export function getCachedUrduUrl(text:string, voice:UrduVoice = defaultUrduVoice
   let cached = urls.get(key);
   if (!cached && typeof window !== 'undefined') {
     try {
-      const stored = JSON.parse(localStorage.getItem(key) ?? 'null');
-      if (stored && isUrduAudioSource(stored.url) && typeof stored.expires === 'number' && Number.isFinite(stored.expires)) cached = stored;
-    } catch { /* Storage may be disabled on this device. */ }
+      const raw = localStorage.getItem(key);
+      if (raw !== null) {
+        const stored = raw.length <= maxStoredEntry ? JSON.parse(raw) : null;
+        if (stored && typeof stored.url === 'string' && persistable(stored.url) && isUrduAudioSource(stored.url) && typeof stored.expires === 'number' && Number.isFinite(stored.expires)) cached = stored;
+        else removeStored(key);
+      }
+    } catch {removeStored(key);}
   }
-  if (!cached || cached.expires <= Date.now()) {urls.delete(key); return undefined;}
+  if (!cached || cached.expires <= Date.now()) {urls.delete(key); if (cached) removeStored(key); return undefined;}
   urls.set(key, cached);
   return cached.url;
 }
@@ -48,7 +86,7 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
       if (!result || !isUrduAudioSource(result.url)) throw new Error('Invalid narration URL');
       const record = {url:result.url, expires:Date.now() + cacheLifetime};
       urls.set(key, record); failures.delete(key);
-      try {localStorage.setItem(key, JSON.stringify(record));} catch { /* Memory cache still works. */ }
+      if (persistable(record.url)) {try {localStorage.setItem(key, JSON.stringify(record));} catch { /* Memory cache still works. */ }}
       return record.url;
     } catch {failures.set(key, Date.now() + retryDelay); return undefined;}
     finally {pending.delete(key); changed();}

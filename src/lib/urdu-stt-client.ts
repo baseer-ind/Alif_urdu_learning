@@ -4,6 +4,15 @@
 // fall back to the browser recognizer. Nothing throws out of startCloudRecognition.
 
 let cloudUnconfigured = false; // once the server answers 503, stop trying this session.
+// After a quota (429), server (5xx) or network failure, skip the cloud for a while so
+// the next attempt goes straight to the browser recognizer instead of paying to fail again.
+let cloudBlockedUntil = 0;
+const quotaCooldown = 10 * 60 * 1000;
+const outageCooldown = 2 * 60 * 1000;
+const uploadTimeout = 25000;
+const cloudBlocked = () => cloudUnconfigured || Date.now() < cloudBlockedUntil;
+// Test hook: forget cooldowns between tests.
+export function resetCloudSttState() {cloudUnconfigured = false; cloudBlockedUntil = 0;}
 
 type Picked = {mime: string; encoding: 'WEBM_OPUS' | 'OGG_OPUS'};
 function pickMime(): Picked | null {
@@ -14,7 +23,7 @@ function pickMime(): Picked | null {
 }
 
 export function cloudSttSupported(): boolean {
-  return !cloudUnconfigured
+  return !cloudBlocked()
     && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
     && pickMime() !== null;
 }
@@ -29,26 +38,38 @@ async function blobToBase64(blob: Blob): Promise<string> {
 
 export type CloudHandlers = {
   onTranscript: (text: string) => void;   // recognized (possibly empty) text
-  onUnavailable: (reason: string) => void; // cloud can't be used — fall back to the browser recognizer
+  onUnavailable: (reason: string) => void; // cloud can't be used (unconfigured, quota, outage, network) — fall back to the browser recognizer
   onError: (reason: string) => void;       // mic blocked / recording failed — surface an error
   onPace?: () => void;                     // fires on each spoken word, for live word-by-word highlighting
   maxMs?: number;
 };
 
-// Returns a stop() that ends recording early and transcribes what was captured.
-export function startCloudRecognition(h: CloudHandlers): {stop: () => void} {
+// Returns stop(), which ends recording early and transcribes what was captured, and
+// cancel(), which releases the microphone and never uploads. Exactly one handler
+// (onTranscript, onUnavailable or onError) fires per session, and none after cancel().
+export function startCloudRecognition(h: CloudHandlers): {stop: () => void; cancel: () => void} {
   const picked = pickMime();
-  if (cloudUnconfigured || !picked || typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+  if (cloudBlocked() || !picked || typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     h.onUnavailable('unsupported');
-    return {stop() {}};
+    return {stop() {}, cancel() {}};
   }
   let recorder: MediaRecorder | undefined;
   let stream: MediaStream | undefined;
   let ctx: AudioContext | undefined;
   let stopped = false;
+  let settled = false;
+  let cancelled = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const chunks: BlobPart[] = [];
-  const cleanup = () => {clearTimeout(timer); try {ctx?.close();} catch {/* ignore */} stream?.getTracks().forEach(t => t.stop());};
+  // Idempotent: closing an AudioContext twice rejects, and stop() and the mic prompt can both clean up.
+  const cleanup = () => {
+    clearTimeout(timer);
+    const c = ctx; ctx = undefined;
+    try {void c?.close()?.catch(() => {});} catch {/* ignore */}
+    stream?.getTracks().forEach(t => t.stop());
+  };
+  const settle = (fire: () => void) => {if (settled || cancelled) return; settled = true; fire();};
+  const unavailable = (reason: string, cooldown = 0) => {if (cooldown) cloudBlockedUntil = Math.max(cloudBlockedUntil, Date.now() + cooldown); settle(() => h.onUnavailable(reason));};
   // Create + resume the audio context now, inside the tap, so mobile keeps it running
   // (a context created after the mic prompt starts suspended and hears nothing).
   if (h.onPace) {
@@ -87,41 +108,54 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void} {
     stopped = true;
     try {
       if (recorder && recorder.state !== 'inactive') recorder.stop();
-      else cleanup();
-    } catch {cleanup(); h.onError('stop-failed');}
+      else {cleanup(); settle(() => h.onError('stopped-before-recording'));}
+    } catch {cleanup(); settle(() => h.onError('stop-failed'));}
+  };
+  const cancel = () => {
+    cancelled = true;
+    stopped = true;
+    try {if (recorder && recorder.state !== 'inactive') recorder.stop();} catch {/* releasing the mic below is what matters */}
+    cleanup();
   };
   navigator.mediaDevices.getUserMedia({audio: true}).then(s => {
     stream = s;
-    if (stopped) {cleanup(); return;}
+    if (stopped) {cleanup(); if (!cancelled) settle(() => h.onError('stopped-before-recording')); return;}
     if (h.onPace) startPace(s);
     try {recorder = new MediaRecorder(s, {mimeType: picked.mime});}
-    catch {cleanup(); h.onUnavailable('recorder-init'); return;}
+    catch {cleanup(); unavailable('recorder-init'); return;}
     recorder.ondataavailable = e => {if (e.data.size) chunks.push(e.data);};
-    recorder.onerror = () => {cleanup(); h.onError('recorder-error');};
+    recorder.onerror = () => {cleanup(); settle(() => h.onError('recorder-error'));};
     recorder.onstop = async () => {
-      cleanup();
+      cleanup(); // the microphone is released before anything is uploaded
+      if (settled || cancelled) return;
+      let transcript: string;
       try {
         const blob = new Blob(chunks, {type: picked.mime});
-        if (!blob.size) {h.onError('empty-recording'); return;}
+        if (!blob.size) {settle(() => h.onError('empty-recording')); return;}
         const base64 = await blobToBase64(blob);
-        const res = await fetch('/api/public/urdu-stt', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({audio: base64, encoding: picked.encoding}),
-        });
-        if (res.status === 503) {cloudUnconfigured = true; h.onUnavailable('cloud-503'); return;}
-        if (!res.ok) {
-          let reason = `cloud-http-${res.status}`;
-          try {const b = await res.json(); if (b?.googleStatus) reason += ` g${b.googleStatus}`; if (b?.detail) reason += `: ${String(b.detail).slice(0, 90)}`;} catch {/* non-JSON */}
-          h.onError(reason);
-          return;
-        }
-        const data = await res.json();
-        h.onTranscript(typeof data?.transcript === 'string' ? data.transcript : '');
-      } catch {h.onError('client-exception');}
+        if (cancelled) return;
+        let res: Response;
+        try {
+          res = await fetch('/api/public/urdu-stt', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({audio: base64, encoding: picked.encoding}),
+            signal: AbortSignal.timeout(uploadTimeout),
+          });
+        } catch {unavailable('cloud-network', outageCooldown); return;}
+        if (res.status === 503) {cloudUnconfigured = true; unavailable('cloud-503'); return;}
+        if (res.status === 429) {unavailable('cloud-429', quotaCooldown); return;}
+        if (res.status >= 500) {unavailable(`cloud-${res.status}`, outageCooldown); return;}
+        if (!res.ok) {settle(() => h.onError(`cloud-http-${res.status}`)); return;}
+        let data: unknown;
+        try {data = await res.json();} catch {unavailable('cloud-invalid-response', outageCooldown); return;}
+        const value = (data as {transcript?: unknown} | null)?.transcript;
+        transcript = typeof value === 'string' ? value : '';
+      } catch {unavailable('client-exception'); return;}
+      settle(() => h.onTranscript(transcript));
     };
     recorder.start();
     timer = setTimeout(stop, h.maxMs ?? 8000);
-  }).catch(() => {cleanup(); h.onError('mic-permission');}); // permission denied or no microphone
-  return {stop};
+  }).catch(() => {cleanup(); settle(() => h.onError('mic-permission'));}); // permission denied or no microphone
+  return {stop, cancel};
 }

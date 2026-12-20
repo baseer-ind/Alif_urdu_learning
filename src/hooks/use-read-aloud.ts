@@ -16,13 +16,14 @@ export function useReadAloud(urdu:string,onPerfect:()=>void,onPace?:()=>void) {
  const [error,setError]=useState(false);
  const [detail,setDetail]=useState<string|null>(null); // diagnostic reason when the mic fails
  const ref=useRef<Recognition|null>(null);
- const cloud=useRef<{stop:()=>void}|null>(null);
+ const cloud=useRef<{stop:()=>void;cancel:()=>void}|null>(null);
+ const session=useRef(0); // bumps on every start, so late callbacks from an earlier session are ignored
  const active=useRef(false);
  const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const clearTimer=()=>{if(timer.current){clearTimeout(timer.current);timer.current=null;}};
  const callback=useRef(onPerfect);callback.current=onPerfect;
  const pace=useRef(onPace);pace.current=onPace;
- useEffect(()=>{setSupported(cloudSttSupported()||Boolean(browserRecognition()));return()=>{active.current=false;clearTimer();cloud.current?.stop();if(ref.current){ref.current.onend=null;ref.current.onerror=null;ref.current.onresult=null;ref.current.abort();}};},[]);
+ useEffect(()=>{setSupported(cloudSttSupported()||Boolean(browserRecognition()));return()=>{active.current=false;clearTimer();cloud.current?.cancel();cloud.current=null;if(ref.current){ref.current.onend=null;ref.current.onerror=null;ref.current.onresult=null;ref.current.abort();}};},[]);
 
  // Shared scoring for whichever path produced the transcript.
  const score=(spoken:string)=>{setTranscript(spoken);const scored=compareWords(urdu,spoken);if(scored.score===scored.total&&scored.extras.length===0)callback.current();setListening(false);active.current=false;};
@@ -42,16 +43,23 @@ export function useReadAloud(urdu:string,onPerfect:()=>void,onPace?:()=>void) {
   };run('ur-PK');
  };
 
+ // One session at a time: a new start ends any cloud upload or browser recognizer still running.
+ const endSessions=()=>{session.current++;clearTimer();cloud.current?.cancel();cloud.current=null;if(ref.current){ref.current.onend=null;ref.current.onerror=null;ref.current.onresult=null;try{ref.current.abort();}catch{/* already ended */}ref.current=null;}};
  const start=()=>{
+  endSessions();
   setTranscript(null);setError(false);setDetail(null);active.current=true;
   if(cloudSttSupported()){
    setListening(true);
-   cloud.current=startCloudRecognition({
-    onTranscript:text=>{cloud.current=null;if(!active.current)return;if(!text.trim())setDetail('cloud reached Google but heard no words');score(text);},
-    onUnavailable:reason=>{cloud.current=null;setDetail('cloud unavailable: '+reason);if(active.current)startBrowser();},
-    onError:reason=>{cloud.current=null;setDetail('cloud error: '+reason);active.current=false;setListening(false);setError(true);},
+   const id=session.current;let ended=false;const mine=()=>id===session.current;
+   const handle=startCloudRecognition({
+    onTranscript:text=>{if(!mine())return;ended=true;cloud.current=null;if(!active.current)return;if(!text.trim())setDetail('cloud reached the speech service but heard no words');score(text);},
+    // The cloud recording has already released the microphone, so the browser recognizer can take it.
+    onUnavailable:reason=>{if(!mine())return;ended=true;cloud.current=null;setDetail('cloud unavailable: '+reason);if(active.current)startBrowser();},
+    onError:reason=>{if(!mine())return;ended=true;cloud.current=null;setDetail('cloud error: '+reason);active.current=false;setListening(false);setError(true);},
     onPace:()=>pace.current?.(),
    });
+   // A handler can fire before startCloudRecognition returns; then there is no cloud session to keep.
+   if(!ended)cloud.current=handle;
   }else{setDetail('cloud not supported on this browser');startBrowser();}
  };
  const stop=()=>{clearTimer();if(cloud.current){cloud.current.stop();return;}active.current=false;ref.current?.stop();setListening(false);};

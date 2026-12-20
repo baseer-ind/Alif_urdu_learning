@@ -3,6 +3,8 @@
 // to the browser recognizer, so learning never depends on it. Audio size is
 // capped here; the real bill guard is a per-day quota set on the API key in
 // Google Cloud (budget alerts only warn, they don't stop spend).
+import {safeProviderMessage} from './safe-log';
+
 const MAX_BASE64 = 1_400_000; // ~1 MB of Opus audio ≈ 15s of speech
 
 type Body = {audio?: unknown; encoding?: unknown};
@@ -27,7 +29,7 @@ export async function handleUrduStt(request: Request): Promise<Response> {
   // A dedicated STT key is preferred (restrict it to Speech-to-Text and set a
   // daily quota); the TTS key is accepted as a fallback for single-key setups.
   const key = process.env['GOOGLE_STT_API_KEY'] ?? process.env['GOOGLE_TTS_API_KEY'];
-  if (!key) return Response.json({error: 'Cloud speech recognition is not configured yet.'}, {status: 503});
+  if (!key) return Response.json({error: 'Speech checking is not available yet.'}, {status: 503});
 
   let response: Response;
   try {
@@ -43,14 +45,16 @@ export async function handleUrduStt(request: Request): Promise<Response> {
       }),
     });
   } catch {
-    return Response.json({error: 'Speech service could not be reached. Please try again.'}, {status: 504});
+    return Response.json({error: 'Speech checking could not be reached. Please try again.'}, {status: 504});
   }
   if (!response.ok) {
     let message = 'Speech recognition failed.';
     try {const b = await response.clone().json(); if (typeof b?.error?.message === 'string') message = b.error.message;} catch {/* non-JSON error */}
-    message = message.split(key).join('[redacted]').split(encodeURIComponent(key)).join('[redacted]');
-    console.error(`Google STT failed [${response.status}]: ${message}`);
-    return Response.json({error: `Speech recognition failed (${response.status}).`, googleStatus: response.status, detail: message}, {status: response.status === 429 ? 429 : 502});
+    // Google's text can name the project, its APIs or key restrictions: server log only.
+    // The recording itself is never logged.
+    console.error(`Google STT failed [${response.status}]: ${safeProviderMessage(message, key)}`);
+    const busy = response.status === 429;
+    return Response.json({error: busy ? 'Speech checking is busy right now. Please try again later.' : 'Speech checking is not available right now.'}, {status: busy ? 429 : 502});
   }
   let transcript = '';
   try {
@@ -58,7 +62,7 @@ export async function handleUrduStt(request: Request): Promise<Response> {
     const parts = Array.isArray(result?.results) ? result.results : [];
     transcript = parts.map((r: {alternatives?: {transcript?: string}[]}) => r.alternatives?.[0]?.transcript ?? '').join(' ').replace(/\s+/g, ' ').trim();
   } catch {
-    return Response.json({error: 'Speech service returned invalid data.'}, {status: 502});
+    return Response.json({error: 'Speech checking is not available right now.'}, {status: 502});
   }
   return Response.json({transcript}, {headers: {'Cache-Control': 'no-store'}});
 }
