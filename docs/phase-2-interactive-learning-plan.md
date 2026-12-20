@@ -118,7 +118,7 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - **Results.** The finish screen shows each letter: right first time or practised after a mistake, and its level.
 
 ### Needs an Urdu teacher's review before wider rollout
-- The complete 38-letter sheet is in `docs/letter-marks-verification.md`, marked as awaiting Urdu educator verification.
+- The complete 38-letter sheet is in `docs/educator-review-package.md` (Part A), marked as awaiting Urdu educator verification.
 - The marks table and its six translations (`src/lib/letter-marks.ts`). It is limited to dots and marks on the isolated letter forms. It says nothing about pronunciation beyond the curriculum's own sound labels.
 - The feedback wording in all six languages.
 - **Urdu names for the letters.** The curriculum has only Latin names (Te, Tte), so the Urdu interface shows those. I have not invented Urdu-script names.

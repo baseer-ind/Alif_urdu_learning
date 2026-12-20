@@ -1,7 +1,7 @@
 // Slice 3 prototype: joining positions, word pieces and arrangement feedback.
 import {describe,expect,it} from 'vitest';
 import {letters} from '@/lib/learning';
-import {buildWords,checkNext,checkNextRecall,describeStep,formOf,joinsForward,nonJoining,outcomeOf,piecesOf,planNext,positionIn,positionsOf,wordLevelOf,type BuildResult} from '@/lib/joining';
+import {buildWords,checkNext,checkNextRecall,recallRetry,describeStep,formOf,joinsForward,nonJoining,outcomeOf,piecesOf,planNext,positionIn,positionsOf,wordLevelOf,type BuildResult} from '@/lib/joining';
 import {normalizeSkills,recordAttempt} from '@/lib/mastery';
 
 describe('joining',()=>{
@@ -59,16 +59,18 @@ describe('joining',()=>{
  });
  it('never gives the spelling away in recall feedback',()=>{
   const w=buildWords[2]!;// کتاب
-  for(const picked of ['ا','ب','پ']){const r=checkNextRecall(w,0,picked);for(const v of Object.values(r.text)){expect(v).not.toContain(w.glyph);expect(v).not.toContain('ک');}}
+  for(const picked of ['ا','ب','پ']){const r=checkNextRecall(w,0,picked);expect(r.text).toEqual(recallRetry);for(const v of Object.values(r.text))expect(v).not.toContain(w.glyph);}
+  // A letter that is in the word later gets the same message as one that is not in it at all.
+  expect(checkNextRecall(w,0,'ا').text).toEqual(checkNextRecall(w,0,'پ').text);
  });
 });
 
 describe('guided versus recall',()=>{
  const day=(d:number)=>`2026-12-${String(d).padStart(2,'0')}`;
  const rec=(s:ReturnType<typeof recordAttempt>|undefined,kind:'build'|'recall',d:number,wrong=0,hints=0)=>recordAttempt(s,'word:x',{kind,wrong,hints},day(d));
- it('labels each build as copied, recalled, hinted or corrected',()=>{
+ it('labels each build as copied, recalled, corrected, romanised or spelled',()=>{
   expect(outcomeOf('guided',0,0)).toBe('copied');expect(outcomeOf('recall',0,0)).toBe('recalled');
-  expect(outcomeOf('recall',0,1)).toBe('hinted');expect(outcomeOf('recall',2,0)).toBe('corrected');
+  expect(outcomeOf('recall',0,1)).toBe('romanised');expect(wordLevelOf(rec(rec(undefined,'recall',1,0,1),'recall',2,0,2)['word:x'])).toBe(1);expect(outcomeOf('recall',1,2)).toBe('spelled');expect(outcomeOf('recall',2,0)).toBe('corrected');
  });
  it('never treats copying as spelling mastery, however often it is done',()=>{
   let s=rec(undefined,'build',1);for(let d=2;d<=9;d++)s=rec(s,'build',d);

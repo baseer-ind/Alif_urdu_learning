@@ -56,12 +56,10 @@ export function checkNext(word:BuildWord,placed:number,picked:string):Arrangemen
 
 // Arrangement feedback for Recall Build: it must not give the spelling away, so it names neither
 // the expected letter nor the written word.
+// Independent recall must not leak the answer: one neutral retry message, whatever was picked.
+export const recallRetry=text('Not this one. Try again, or use a hint if you need one.','यह नहीं। फिर कोशिश करें, या ज़रूरत हो तो संकेत लें।','ليس هذا. حاول مجددًا، أو استخدم تلميحًا إن احتجت.','এটা নয়। আবার চেষ্টা করো, দরকার হলে সংকেত নাও।','Esta no. Inténtalo de nuevo o usa una pista si la necesitas.','یہ نہیں۔ دوبارہ کوشش کریں، یا ضرورت ہو تو اشارہ لیں۔');
 export function checkNextRecall(word:BuildWord,placed:number,picked:string):Arrangement {
- const r=checkNext(word,placed,picked);if(r.kind==='ok')return r;
- const fill=(t:Text)=>Object.fromEntries(Object.entries(t).map(([k,v])=>[k,v.replace(/\{p\}/g,picked)])) as Text;
- return r.kind==='later'
-  ? {kind:'later',text:fill(text('{p} is in this word, but later. Urdu is read from the right.','{p} इस शब्द में है, पर बाद में। उर्दू दाईं ओर से पढ़ी जाती है।','{p} في هذه الكلمة لكن لاحقًا. تُقرأ الأردية من اليمين.','{p} এই শব্দে আছে, তবে পরে। উর্দু ডান দিক থেকে পড়া হয়।','{p} está en esta palabra, pero más adelante. El urdu se lee desde la derecha.','{p} اس لفظ میں ہے، مگر بعد میں۔ اردو دائیں سے پڑھی جاتی ہے۔'))}
-  : {kind:'notInWord',text:fill(text('This word has no {p}.','इस शब्द में {p} नहीं है।','لا يوجد {p} في هذه الكلمة.','এই শব্দে {p} নেই।','Esta palabra no tiene {p}.','اس لفظ میں {p} نہیں ہے۔'))};
+ const r=checkNext(word,placed,picked);return r.kind==='ok'?r:{kind:r.kind,text:recallRetry};
 }
 
 // What changed on screen when the last letter was added. Positions are worked out from the
@@ -80,9 +78,10 @@ export function describeStep(placed:string[]):StepChange|null {
 // Guided Build shows the word: it is copying, which is practice, not evidence of spelling.
 // Recall Build hides it: only a recall right first time, with no hint, counts as independent.
 export type BuildMode = 'guided'|'recall';
-export type Outcome = 'copied'|'recalled'|'hinted'|'corrected';
+// Recall hints come in order: 1 = pronunciation (romanisation) shown, 2 = spelling shown.
+export type Outcome = 'copied'|'recalled'|'corrected'|'romanised'|'spelled';
 export const outcomeOf = (mode:BuildMode,wrong:number,hints:number):Outcome =>
- mode==='guided'?'copied':hints>0?'hinted':wrong>0?'corrected':'recalled';
+ mode==='guided'?'copied':hints>=2?'spelled':hints===1?'romanised':wrong>0?'corrected':'recalled';
 
 // Word level from the saved history: 0 new, 1 practised (copied or helped), 2 recalled independently once,
 // 3 recalled independently on at least two different days, the latest recall included.

@@ -38,15 +38,19 @@ const T={
  fresh:text('{p} never joins the next letter, so it keeps its "{ppos}" shape and {g} starts a new piece in its "{gpos}" shape.','{p} अगले अक्षर से नहीं जुड़ता, इसलिए वह "{ppos}" रूप में रहता है और {g} "{gpos}" रूप में नया टुकड़ा शुरू करता है।','{p} لا يتّصل بما بعده، فيبقى بشكل "{ppos}" ويبدأ {g} قطعة جديدة بشكل "{gpos}".','{p} পরের অক্ষরের সাথে জোড়ে না, তাই এটি "{ppos}" রূপে থাকে আর {g} "{gpos}" রূপে নতুন অংশ শুরু করে।','{p} no se une a la siguiente, así que mantiene su forma "{ppos}" y {g} empieza una pieza nueva en su forma "{gpos}".','{p} اگلے حرف سے نہیں جڑتا، اس لیے وہ "{ppos}" شکل میں رہتا ہے اور {g} "{gpos}" شکل میں نیا ٹکڑا شروع کرتا ہے۔'),
  recallChild:text('From memory! Build the word that means “{m}”.','याद से! वह शब्द बनाओ जिसका मतलब “{m}” है।','من الذاكرة! ابنِ الكلمة التي تعني «{m}».','মনে করে! যে শব্দের মানে “{m}” সেটি বানাও।','¡De memoria! Construye la palabra que significa «{m}».','یاد سے! وہ لفظ بنائیں جس کا مطلب “{m}” ہے۔'),
  recallAdult:text('From memory: build the word for “{m}”.','याद से: “{m}” का शब्द बनाएँ।','من الذاكرة: ابنِ كلمة «{m}».','মনে করে: “{m}”-এর শব্দ বানান।','De memoria: construye la palabra de «{m}».','یاد سے: “{m}” کا لفظ بنائیں۔'),
- cue:text('Written cue','लिखित संकेत','تلميح مكتوب','লিখিত সংকেত','Pista escrita','لکھا ہوا اشارہ'),
- reveal:text('Show the spelling','वर्तनी दिखाएँ','أظهر الإملاء','বানান দেখাও','Mostrar la escritura','ہجے دکھائیں'),
+ pron:text('Show pronunciation','उच्चारण दिखाएँ','أظهر النطق','উচ্চারণ দেখাও','Mostrar la pronunciación','تلفظ دکھائیں'),
+ reveal:text('Show spelling','वर्तनी दिखाएँ','أظهر الإملاء','বানান দেখাও','Mostrar la escritura','ہجے دکھائیں'),
+ count:text('{n} letters','{n} अक्षर','{n} أحرف','{n}টি অক্ষর','{n} letras','{n} حروف'),
  guidedTag:text('Guided','निर्देशित','موجَّه','নির্দেশিত','Guiado','رہنمائی کے ساتھ'),
  recallTag:text('From memory','याद से','من الذاكرة','মনে করে','De memoria','یاد سے'),
  outcome_copied:text('copied, with the word shown','शब्द देखकर बनाया','نُسخت والكلمة ظاهرة','শব্দ দেখে বানানো','copiada, con la palabra a la vista','لفظ دیکھ کر بنایا'),
  outcome_recalled:text('recalled from memory, first time','पहली बार में याद से','من الذاكرة من أول مرة','প্রথমবারেই মনে করে','de memoria, a la primera','پہلی بار میں یاد سے'),
- outcome_hinted:text('recalled with the spelling shown','वर्तनी देखकर याद किया','بمساعدة إظهار الإملاء','বানান দেখে মনে করা','con la escritura mostrada','ہجے دیکھ کر یاد کیا'),
+ outcome_romanised:text('recalled with the pronunciation shown','उच्चारण देखकर याद किया','بمساعدة إظهار النطق','উচ্চারণ দেখে মনে করা','con la pronunciación mostrada','تلفظ دیکھ کر یاد کیا'),
+ outcome_spelled:text('recalled with the spelling shown','वर्तनी देखकर याद किया','بمساعدة إظهار الإملاء','বানান দেখে মনে করা','con la escritura mostrada','ہجے دیکھ کر یاد کیا'),
+ attempts:text('Each attempt','हर प्रयास','كل محاولة','প্রতিটি চেষ্টা','Cada intento','ہر کوشش'),
+ skill:text('Spelling from memory, so far','अब तक याद से वर्तनी','الإملاء من الذاكرة حتى الآن','এখন পর্যন্ত মনে করে বানান','Escritura de memoria, hasta ahora','اب تک یاد سے ہجے'),
  outcome_corrected:text('recalled after a mistake','गलती के बाद याद किया','بعد خطأ','ভুলের পরে মনে করা','tras un error','غلطی کے بعد یاد کیا'),
- cueNote:text('Recall used a written cue (meaning and romanisation), not listening.','याद करने में लिखित संकेत (अर्थ और रोमन) था, सुनना नहीं।','استُخدم في الاسترجاع تلميح مكتوب (المعنى والحروف اللاتينية) لا الاستماع.','মনে করার সময় লিখিত সংকেত (অর্থ ও রোমান) ছিল, শোনা নয়।','El recuerdo usó una pista escrita (significado y transliteración), no audio.','یاد کرنے میں لکھا ہوا اشارہ (معنی اور رومن) تھا، سننا نہیں۔'),
+ cueNote:text('Recall started from the written meaning only, not from listening. Only first-try recall with no hint counts towards spelling from memory.','याद करना सिर्फ़ लिखे अर्थ से शुरू हुआ, सुनने से नहीं। सिर्फ़ पहली बार में, बिना संकेत के याद करना ही याद से वर्तनी में गिना जाता है।','بدأ الاسترجاع من المعنى المكتوب فقط، لا من الاستماع. لا يُحتسب للإملاء من الذاكرة إلا الاسترجاع من أول مرة بلا تلميح.','মনে করা শুরু হয়েছে শুধু লেখা অর্থ থেকে, শোনা থেকে নয়। শুধু প্রথমবারে, সংকেত ছাড়া মনে করাই মনে করে বানানে গোনা হয়।','El recuerdo partió solo del significado escrito, no de escuchar. Solo cuenta para escribir de memoria el recuerdo a la primera y sin pistas.','یاد کرنا صرف لکھے ہوئے مطلب سے شروع ہوا، سننے سے نہیں۔ صرف پہلی بار میں، بغیر اشارے کے یاد کرنا ہی یاد سے ہجے میں گنا جاتا ہے۔'),
  built:text('You built {w}: {m}.','आपने {w} बनाया: {m}।','بنيت {w}: {m}.','তুমি {w} বানালে: {m}।','Construiste {w}: {m}.','آپ نے {w} بنایا: {m}۔'),
  pieces:text('pieces','टुकड़े','قطع','অংশ','piezas','ٹکڑے'),
  doneTitle:text('Words built','शब्द बन गए','بُنيت الكلمات','শব্দ বানানো হলো','Palabras construidas','الفاظ بن گئے'),
@@ -158,9 +162,9 @@ function bankFor(word:BuildWord,index:number,distractors:number):string[]{
 function Build({child,auto,task,onDone}:{child:boolean;auto:boolean;task:BuildTask;onDone:(r:BuildResult)=>void}){
  const{t,setProgress}=useProgress();const word=buildWords[task.word]!;const recall=task.mode==='recall';
  const bank=useMemo(()=>bankFor(word,task.word,task.distractors),[word,task.word,task.distractors]);
- const[used,setUsed]=useState<number[]>([]);const[miss,setMiss]=useState<{g:string;msg:Text}|null>(null);const[shake,setShake]=useState<number|null>(null);const[shown,setShown]=useState(false);const wrong=useRef(0);
+ const[used,setUsed]=useState<number[]>([]);const[miss,setMiss]=useState<{g:string;msg:Text}|null>(null);const[shake,setShake]=useState<number|null>(null);const[hint,setHint]=useState<0|1|2>(0);const wrong=useRef(0);
  const placed=used.map(i=>bank[i]!);const complete=placed.length===word.letters.length;
- const hints=recall&&shown?1:0;const outcome:Outcome=outcomeOf(task.mode,wrong.current,hints);
+ const hints=recall?hint:0;const shown=hint===2;const outcome:Outcome=outcomeOf(task.mode,wrong.current,hints);
  const result=():BuildResult=>({word:task.word,mode:task.mode,wrong:wrong.current,hints});
  const clean=complete&&wrong.current===0&&hints===0;
  const delay=child?2200:1500;const counting=useAutoAdvance(auto&&clean,()=>onDone(result()),delay);
@@ -182,9 +186,11 @@ function Build({child,auto,task,onDone}:{child:boolean;auto:boolean;task:BuildTa
  // Guided: after a mistake the next tile glows, so the learner is never stuck. Recall: the learner can show the spelling instead.
  const hintAt=miss&&(!recall||shown)?bank.findIndex((b,j)=>b===word.letters[placed.length]&&!used.includes(j)):-1;
  const wordShown=!recall||shown||complete;
+ // Where the meaning is the word itself (Urdu پانی, Arabic كتاب), recall falls back to the English meaning.
+ const same=(x:string)=>x.replace(/ك/g,'ک').replace(/ي/g,'ی').replace(/[\u064B-\u0652]/g,'');const m=t(word.meaning),cue=same(m)===word.glyph?word.meaning.en:m;
  return <>
   <Guide child={child}><span className={`jl-mode ${task.mode}`}>{t(recall?T.recallTag:T.guidedTag)}</span> {recall
-   ?<>{fill(t(child?T.recallChild:T.recallAdult),{m:t(word.meaning)})} <span className="il-sound" title={t(T.cue)}>{word.roman}</span></>
+   ?<>{fill(t(child?T.recallChild:T.recallAdult),{m:cue})} <span className="il-sound">{fill(t(T.count),{n:String(word.letters.length)})}</span>{hint>0&&<> <span className="il-sound" lang="ur-Latn">{word.roman}</span></>}</>
    :<>{t(child?T.buildChild:T.buildAdult).split('{w}').map((part,i)=><span key={i}>{i>0&&<span lang="ur" className="urdu jl-target">{word.glyph}</span>}{part}</span>)} <span className="il-sound">{t(word.meaning)}</span></>}
    {recall&&shown&&!complete&&<> <span lang="ur" className="urdu jl-target">{word.glyph}</span></>}</Guide>
   <div className={`jl-stage jl-build ${complete?'complete':''}`} data-drop="word">
@@ -197,7 +203,7 @@ function Build({child,auto,task,onDone}:{child:boolean;auto:boolean;task:BuildTa
   :miss?<FeedbackPanel good={false}>{t(miss.msg)}</FeedbackPanel>
   :status?<FeedbackPanel good>{status}</FeedbackPanel>:null}
   <div className="jl-bank" dir="rtl">{bank.map((g,i)=><button key={i} type="button" lang="ur" className={`il-tile urdu small jl-tile ${used.includes(i)?'used':''} ${i===hintAt?'hint':''} ${shake===i?'il-shake':''}`} aria-disabled={used.includes(i)||complete||undefined} onPointerDown={used.includes(i)||complete?undefined:start(g)} onClick={()=>{if(!wasDrag(g))place(i);}}>{g}</button>)}</div>
-  <ActionBar ready={complete} counting={counting} delay={delay} onNext={()=>onDone(result())}>{recall&&!wordShown&&<Button variant="outline" className={miss?'jl-nudge':''} onClick={()=>setShown(true)}>{t(T.reveal)}</Button>}</ActionBar>
+  <ActionBar ready={complete} counting={counting} delay={delay} onNext={()=>onDone(result())}>{recall&&!wordShown&&<Button variant="outline" className={miss?'jl-nudge':''} onClick={()=>setHint(h=>h===0?1:2)}>{t(hint===0?T.pron:T.reveal)}</Button>}</ActionBar>
   {ghost}
  </>;
 }
@@ -206,8 +212,10 @@ function JoinSummary({results}:{results:BuildResult[]}){
  const{progress,t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} subtitle={t(T.prototype)}/>
-  <section className="il-summary"><ul>{results.map((r,i)=>{const w=buildWords[r.word]!;const level=wordLevelOf(progress.skills?.[`word:${w.glyph}`]);
-   return <li key={i}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong><small>{t(r.mode==='recall'?T.recallTag:T.guidedTag)}: {t(T[`outcome_${outcomeOf(r.mode,r.wrong,r.hints)}`])}</small></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul>
+  <section className="il-summary"><h2>{t(T.attempts)}</h2><ul>{results.map((r,i)=>{const w=buildWords[r.word]!;
+   return <li key={i}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong><small>{t(r.mode==='recall'?T.recallTag:T.guidedTag)}: {t(T[`outcome_${outcomeOf(r.mode,r.wrong,r.hints)}`])}</small></span></li>;})}</ul>
+  <h2>{t(T.skill)}</h2><ul>{[...new Set(results.map(r=>r.word))].map(wi=>{const w=buildWords[wi]!;const level=wordLevelOf(progress.skills?.[`word:${w.glyph}`]);
+   return <li key={wi}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul>
   {results.some(r=>r.mode==='recall')&&<p className="jl-sub">{t(T.cueNote)}</p>}</section>
   <Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button></div>;
 }
