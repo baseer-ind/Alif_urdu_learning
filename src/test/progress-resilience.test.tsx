@@ -6,7 +6,7 @@ import {prewarmUrduAudio,requestUrduAudio} from '@/lib/urdu-tts-client';
 import {playUrduAudio} from '@/lib/urdu-audio';
 
 vi.mock('@/lib/urdu-audio',()=>({initializeUrduAudio:vi.fn(),subscribeUrduAudio:vi.fn(()=>()=>{}),getUrduAudioStatus:vi.fn(()=>'ready'),getServerAudioStatus:vi.fn(()=>'ready'),playUrduAudio:vi.fn(()=>'started'),stopUrduAudio:vi.fn(),primeUrduRecording:vi.fn()}));
-vi.mock('@/lib/urdu-tts-client',()=>({prewarmUrduAudio:vi.fn().mockRejectedValue(new Error('Narration unavailable')),requestUrduAudio:vi.fn(),getCachedUrduUrl:vi.fn(),cloudAudioFailed:vi.fn(()=>false),isCloudAudioLoading:vi.fn(()=>false),subscribeCloudAudio:vi.fn(()=>()=>{}),getCloudAudioRevision:vi.fn(()=>0),getServerCloudAudioRevision:vi.fn(()=>0)}));
+vi.mock('@/lib/urdu-tts-client',()=>({pruneNarrationCache:vi.fn(()=>0),prewarmUrduAudio:vi.fn().mockRejectedValue(new Error('Narration unavailable')),requestUrduAudio:vi.fn(),getCachedUrduUrl:vi.fn(),cloudAudioFailed:vi.fn(()=>false),isCloudAudioLoading:vi.fn(()=>false),subscribeCloudAudio:vi.fn(()=>()=>{}),getCloudAudioRevision:vi.fn(()=>0),getServerCloudAudioRevision:vi.fn(()=>0)}));
 beforeEach(()=>{localStorage.clear();vi.mocked(playUrduAudio).mockClear();});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
 

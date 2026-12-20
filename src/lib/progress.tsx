@@ -3,7 +3,7 @@ import {toast} from 'sonner';
 import {award,initialProgress,normalizeProgress,translate,text,type Language,type Progress,type Text} from './learning';
 import {creditEarlierDays} from './plan';
 import {initializeUrduAudio,subscribeUrduAudio,getUrduAudioStatus,getServerAudioStatus,playUrduAudio,stopUrduAudio,primeUrduRecording} from './urdu-audio';
-import {requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
+import {pruneNarrationCache,requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
 // Saved progress lives under one key, with a copy of the last good save beside it.
 // Data that can't be read is never overwritten: it is set aside under its own key first.
 export const progressKey='alif-progress-v1';
@@ -21,8 +21,11 @@ export function loadProgress(storage:Storage):Loaded {
  return {progress:backup,storageOk:true,restoredFromBackup:Boolean(raw&&backup)};
 }
 // Returns false when the browser refused to save.
+// If storage is full, the narration cache (only ever a cache) is cleared and the save is tried once more.
 export function saveProgress(storage:Storage,progress:Progress):boolean {
- try{const json=JSON.stringify(progress);storage.setItem(progressKey,json);storage.setItem(backupKey,json);return true;}catch{return false;}
+ const write=()=>{const json=JSON.stringify(progress);storage.setItem(progressKey,json);storage.setItem(backupKey,json);};
+ try{write();return true;}catch{/* Possibly full: make room below. */}
+ try{if(!pruneNarrationCache(storage,{all:true}))return false;write();return true;}catch{return false;}
 }
 const restoredMessage=text('Your saved progress was damaged, so Alif restored it from the last good copy.','आपकी सहेजी गई प्रगति खराब हो गई थी, इसलिए Alif ने उसे पिछली सही कॉपी से वापस ला दिया।','كان تقدّمك المحفوظ تالفًا، فاستعاده Alif من آخر نسخة سليمة.','তোমার সংরক্ষিত অগ্রগতি নষ্ট হয়ে গিয়েছিল, তাই Alif শেষ ঠিক কপি থেকে তা ফিরিয়ে এনেছে।','Tu progreso guardado estaba dañado, así que Alif lo recuperó de la última copia buena.','آپ کی محفوظ پیش رفت خراب ہو گئی تھی، اس لیے Alif نے اسے پچھلی درست کاپی سے بحال کر دیا۔');
 const Context=createContext<{progress:Progress;ready:boolean;storageOk:boolean;setProgress:React.Dispatch<React.SetStateAction<Progress>>;t:(s:Text)=>string;language:Language;reward:(task:string,xp:number,day?:number)=>void}|null>(null);
@@ -31,7 +34,7 @@ export function ProgressProvider({children}:{children:ReactNode}) {
  useEffect(()=>{try{initializeUrduAudio();}catch{/* Narration is optional. */}},[]);
  const [progress,setProgress]=useState<Progress>(initialProgress);const [ready,setReady]=useState(false);const [storageOk,setStorageOk]=useState(true);const writable=useRef(false);
  // Learning still works in memory when storage is blocked; the shell warns that it won't be kept.
- useEffect(()=>{let loaded:Loaded;try{loaded=loadProgress(window.localStorage);}catch{loaded={progress:null,storageOk:false,restoredFromBackup:false};}
+ useEffect(()=>{let loaded:Loaded;try{pruneNarrationCache(window.localStorage);}catch{/* Cache cleanup is optional. */}try{loaded=loadProgress(window.localStorage);}catch{loaded={progress:null,storageOk:false,restoredFromBackup:false};}
   if(loaded.progress)setProgress(creditEarlierDays(loaded.progress));writable.current=loaded.storageOk;setStorageOk(loaded.storageOk);setReady(true);
   if(loaded.restoredFromBackup){try{toast(translate(restoredMessage,loaded.progress?.language??'en'),{id:'progress-restored',duration:6000});}catch{/* Optional notice. */}}},[]);
  useEffect(()=>{if(!ready||!writable.current)return;let saved=false;try{saved=saveProgress(window.localStorage,progress);}catch{saved=false;}setStorageOk(saved);},[progress,ready]);

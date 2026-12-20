@@ -78,7 +78,9 @@ describe('Google narration rules',()=>{
     try{
       const {handleUrduTts}=await import('@/lib/urdu-tts.server');const result=await handleUrduTts(request({text:'پانی'}));
       expect(result.status).toBe(502);
-      expect(await result.json()).toEqual({error:'Google narration failed (400): API key not valid. Please pass a valid API key.',googleStatus:400});
+      // Google's own text stays in the server log; the browser gets a plain message.
+      expect(await result.json()).toEqual({error:'Urdu narration is not available right now.'});
+      expect(String(logger.mock.calls[0]?.[0])).toContain('API key not valid');
     }finally{logger.mockRestore();}
   });
   it('defaults to Aoede and supports Chirp alternates plus Wavenet voices',()=>{
@@ -134,7 +136,7 @@ describe('Google narration rules',()=>{
       const {handleUrduTts}=await import('@/lib/urdu-tts.server');
       const result=await handleUrduTts(request({text:'ب'}));
       expect(result.status).toBe(status===429?429:502);
-      expect((await result.json()).error).toContain('Voice unavailable');
+      expect((await result.json()).error).not.toContain('Voice unavailable');
       expect(logger).toHaveBeenCalledWith(`Google TTS failed [${status}]: Voice unavailable`);
       expect(storage.upload).not.toHaveBeenCalled();
     } finally {logger.mockRestore();}
@@ -158,12 +160,26 @@ describe('Google narration rules',()=>{
 
 describe('Narration URL cache',()=>{
   beforeEach(()=>{vi.resetModules();localStorage.clear();});
-  it('accepts and restores inline MP3 data URLs',async()=>{
+  it('plays inline MP3 data URLs from memory but never writes them to device storage',async()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({url:'data:audio/mp3;base64,SUQzAQ=='}))));
     const audio=await import('@/lib/urdu-tts-client');
     expect(await audio.requestUrduAudio('پانی')).toBe('data:audio/mp3;base64,SUQzAQ==');
+    expect(audio.getCachedUrduUrl('پانی')).toBe('data:audio/mp3;base64,SUQzAQ==');
+    expect(Object.keys(localStorage).filter(k=>k.startsWith('alif-urdu-audio-v1:'))).toEqual([]);
     vi.resetModules();const restored=await import('@/lib/urdu-tts-client');
-    expect(restored.getCachedUrduUrl('پانی')).toBe('data:audio/mp3;base64,SUQzAQ==');
+    expect(restored.getCachedUrduUrl('پانی')).toBeUndefined();
+  });
+  it('drops an inline or oversized entry saved by an older version when it is read',async()=>{
+    const key='alif-urdu-audio-v1:ur-IN-Chirp3-HD-Aoede:پانی';
+    localStorage.setItem(key,JSON.stringify({url:'data:audio/mp3;base64,'+'A'.repeat(8000),expires:Date.now()+1e6}));
+    const audio=await import('@/lib/urdu-tts-client');
+    expect(audio.getCachedUrduUrl('پانی')).toBeUndefined();expect(localStorage.getItem(key)).toBeNull();
+  });
+  it('removes an expired entry from device storage, not only from memory',async()=>{
+    const key='alif-urdu-audio-v1:ur-IN-Chirp3-HD-Aoede:ب';
+    localStorage.setItem(key,JSON.stringify({url:'https://audio.example/b.mp3',expires:Date.now()-1}));
+    const audio=await import('@/lib/urdu-tts-client');
+    expect(audio.getCachedUrduUrl('ب')).toBeUndefined();expect(localStorage.getItem(key)).toBeNull();
   });
   it.each([503,429,502,401,500])('resolves without audio on HTTP %s, including repeated calls',async status=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('{}',{status})));

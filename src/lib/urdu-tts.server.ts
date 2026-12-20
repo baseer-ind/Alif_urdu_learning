@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {safeProviderMessage} from './safe-log';
 import {audioHash, defaultUrduVoice, normalizeUrduVoice, seededAudioTexts, urduVoices, type UrduVoice} from './urdu-tts-content';
 
 const schema = z.object({text: z.string().trim().min(1).max(500), voice: z.string().max(100).default(defaultUrduVoice).transform(normalizeUrduVoice).pipe(z.enum(urduVoices))}).strict();
@@ -62,7 +63,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
     if(cached)return audioResponse(cached);
   }
   const key = process.env['GOOGLE_TTS_API_KEY'];
-  if (!key) return Response.json({error:'Google Urdu narration is not configured yet.'}, {status:503});
+  if (!key) return Response.json({error:'Urdu narration is not available yet.'}, {status:503});
   let response:Response;
    let message='Google could not generate Urdu narration.';
    const signal=AbortSignal.timeout(20000);
@@ -94,9 +95,10 @@ export async function handleUrduTts(request: Request): Promise<Response> {
   } catch {return Response.json({error:'Urdu narration could not be reached. Please try again.'},{status:504});}
   if(!response.ok){
      message=await errorMessage(response);
-    message=message.split(key).join('[redacted]').split(encodeURIComponent(key)).join('[redacted]');
-    console.error(`Google TTS failed [${response.status}]: ${message}`);
-    return Response.json({error:`Google narration failed (${response.status}): ${message}`,googleStatus:response.status},{status:response.status===429?429:502});
+    // Google's text can name the project, its APIs or key restrictions: it goes to the server log only.
+    console.error(`Google TTS failed [${response.status}]: ${safeProviderMessage(message,key)}`);
+    const busy=response.status===429;
+    return Response.json({error:busy?'Urdu narration is busy right now. Please try again later.':'Urdu narration is not available right now.'},{status:busy?429:502});
   }
   let mp3:Uint8Array;
   let base64:string;
@@ -106,7 +108,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
     base64=result.audioContent;
     mp3=Uint8Array.from(atob(base64),char=>char.charCodeAt(0));
     if(!mp3.byteLength || mp3.byteLength>2*1024*1024)throw new Error('Invalid audio size');
-  }catch{return Response.json({error:'Google returned invalid audio.'},{status:502});}
+  }catch{return Response.json({error:'Urdu narration is not available right now.'},{status:502});}
   if(cache){
     const stored=await optionalStorage(()=>cache ? cache.save(mp3) : Promise.resolve(undefined));
     if(stored)return audioResponse(stored);
