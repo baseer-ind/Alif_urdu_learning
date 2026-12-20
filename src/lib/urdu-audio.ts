@@ -61,6 +61,9 @@ export function subscribeUrduAudio(listener: () => void) {
 export function getUrduAudioStatus() { return status; }
 export function getServerAudioStatus(): AudioStatus { return 'loading'; }
 
+// True while a recording or the browser voice is still speaking (lessons wait for it before moving on).
+export function isUrduAudioPlaying() { return Boolean((recording && !recording.paused && !recording.ended) || synthesis?.speaking); }
+
 export function stopUrduAudio() {
   playbackId++;
   clearTimeout(playbackTimer);

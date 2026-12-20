@@ -322,3 +322,78 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
  .top-chip:not(.settings-button){padding:0 8px}
  .path-row{width:230px}
 }
+
+/* Interactive letter lesson (Phase 2). Motion explains: steps slide in reading direction,
+   a right answer pops and glows, a wrong one shakes once and steps back. */
+.il .lesson-top{gap:12px}
+.auto-toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--background);font:800 13px var(--font-display);color:var(--muted-foreground);cursor:pointer;white-space:nowrap}
+.auto-toggle[aria-pressed=true]{color:var(--primary);border-color:color-mix(in oklab,var(--primary) 35%,var(--background));background:var(--secondary)}
+.il-step{animation:il-in var(--t-med) var(--ease-out) both;display:flex;flex-direction:column;gap:16px}
+@keyframes il-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+[dir=rtl] .il-step{animation-name:il-in-rtl}
+@keyframes il-in-rtl{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.il .lesson-guide{margin-bottom:0}
+.il-prompt{margin:0;font-size:16px;font-weight:700}
+.il-sound,.il-mark{display:inline-block;font-size:13px;font-weight:800;background:var(--muted);color:var(--muted-foreground);padding:3px 10px;border-radius:999px;margin-inline-start:4px}
+.il-hint-text{display:block;font-weight:600;color:var(--muted-foreground);font-size:14px}
+.il-meet{padding-top:6px}
+.il-glyph{display:block;margin:0 auto;border:0;background:none;cursor:pointer;border-radius:var(--r-lg);padding:0 24px;transition:transform var(--t-fast) var(--ease-out)}
+.il-glyph:active{transform:scale(.95)}
+.il-glyph .letter-glyph{animation:il-glyph-in var(--t-slow) var(--ease-spring) both}
+.il-glyph.heard .letter-glyph{animation:il-glyph-in var(--t-slow) var(--ease-spring) both,il-ping .6s var(--ease-out) .1s}
+@keyframes il-glyph-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes il-ping{50%{transform:scale(1.08)}}
+.il-mark{margin-top:2px}
+.letter-caption{flex-wrap:wrap}
+.il-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.il-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.il-tile{min-height:104px;display:grid;place-items:center;font-size:52px;line-height:2;color:var(--foreground);background:var(--background);border:2px solid var(--border);border-radius:var(--r-lg);box-shadow:0 4px 0 var(--border);cursor:pointer;transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast),background var(--t-fast),border-color var(--t-fast)}
+.il-tile:hover{border-color:var(--border-strong)}
+.il-tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--border)}
+.il-tile[aria-pressed=true]{border-color:var(--primary);background:var(--secondary);box-shadow:0 4px 0 var(--primary-ledge)}
+.il-tile.right{background:var(--success-soft);border-color:var(--success);color:var(--success);box-shadow:0 4px 0 var(--success);animation:il-right .5s var(--ease-spring)}
+.il-tile.wrong{background:var(--error-soft);border-color:#f0b9ad;color:var(--error);opacity:.55;box-shadow:none;animation:il-shake .42s var(--ease-out);cursor:default}
+.il-tile.wrong-once,.il-name.wrong-once{animation:il-shake .42s var(--ease-out);border-color:var(--error)}
+@keyframes il-right{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes il-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.il-tile.small{min-height:76px;font-size:38px}
+.il-listen{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;color:var(--muted-foreground)}
+.il-play{width:96px;height:96px;border-radius:50%;border:0;background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;box-shadow:0 6px 0 var(--primary-ledge);cursor:pointer;transition:transform var(--t-fast) var(--ease-out),box-shadow var(--t-fast)}
+.il-play:active{transform:translateY(4px);box-shadow:0 2px 0 var(--primary-ledge)}
+.il-match{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;align-items:start}
+.il-col{display:grid;gap:10px}
+.il-name{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0 16px;border:2px solid var(--border);border-radius:var(--r-lg);background:var(--background);box-shadow:0 4px 0 var(--border);text-align:start;cursor:pointer;transition:transform var(--t-fast) var(--ease-out),background var(--t-fast),border-color var(--t-fast)}
+.il-name strong{font:900 17px var(--font-display)}
+.il-name small{color:var(--muted-foreground);font-weight:700;font-size:13px}
+.il-name:active{transform:translateY(3px)}
+.il-name[aria-pressed=true]{border-color:var(--primary);background:var(--secondary)}
+.il-name.right{background:var(--success-soft);border-color:var(--success);box-shadow:0 4px 0 var(--success);animation:il-right .5s var(--ease-spring)}
+.il-name.right small,.il-name.right strong{color:var(--success)}
+.il-continue{position:relative;overflow:hidden;margin-inline-start:auto}
+.il-continue.counting::after{content:'';position:absolute;inset:auto 0 0 0;height:4px;background:rgb(255 255 255 / .75);transform-origin:left;animation:il-count var(--auto-delay) linear both}
+[dir=rtl] .il-continue.counting::after{transform-origin:right}
+@keyframes il-count{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.il-actions{flex-wrap:wrap}
+.il-clue{background:var(--yellow-soft);color:var(--yellow-ink);border-color:#f3dd9a}
+.il-summary{width:100%;max-width:460px;text-align:start;margin:8px 0 22px}
+.il-summary h2{font:900 18px var(--font-display);margin-bottom:10px}
+.il-summary ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.il-summary li{display:flex;align-items:center;gap:14px;padding:6px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--background)}
+.il-summary li .urdu{font-size:30px;line-height:2;min-width:34px;text-align:center;color:var(--primary)}
+.il-summary li>span:nth-child(2){display:flex;flex-direction:column;flex:1}
+.il-summary small{color:var(--muted-foreground);font-weight:600;font-size:13px}
+.il-level{font:800 12px var(--font-display);padding:4px 10px;border-radius:999px;background:var(--muted);color:var(--muted-foreground)}
+.il-level.l2{background:var(--secondary);color:var(--secondary-foreground)}
+.il-level.l3{background:var(--success-soft);color:var(--success)}
+.il-adult .il-prompt{font-size:17px}
+.il-adult .speech-bubble{background:none;border:0;padding:0}
+@media (max-width:760px){
+ .auto-toggle span{display:none}
+ .auto-toggle{width:44px;padding:0;justify-content:center}
+ .il-tile{min-height:92px;font-size:46px}
+ .il-tiles.three .il-tile{font-size:40px}
+ .il .lesson-guide .mascot{width:64px;height:64px}
+}
+@media (prefers-reduced-motion:reduce){
+ .il-step,.il-glyph .letter-glyph,.il-tile,.il-name,.il-continue.counting::after{animation:none!important;transition:none!important}
+}
