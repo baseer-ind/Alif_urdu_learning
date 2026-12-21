@@ -9,5 +9,5 @@ export const reviewOnly=()=>{if(!reviewBuild)throw notFound();};
 // Tester access code for cloud speech in the preview. Stored on this device only; sent only to
 // this app's own speech routes, which check it on the server.
 export const accessKey='alif-preview-access';
-export const readAccess=():string=>{if(!reviewBuild)return '';try{return localStorage.getItem(accessKey)??'';}catch{return '';}};
+export const readAccess=():string=>{if(!reviewBuild)return '';try{return (localStorage.getItem(accessKey)??'').trim();}catch{return '';}};
 export const accessHeaders=():Record<string,string>=>{const code=readAccess();return code?{'x-alif-access-key':code}:{};};

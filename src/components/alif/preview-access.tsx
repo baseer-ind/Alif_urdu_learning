@@ -1,6 +1,8 @@
 // Tester preview only: the access code that unlocks cloud narration and speech checking.
 // The code is checked by the server on every paid speech request; this form only stores it on
 // this device and asks the server whether it is accepted.
+import {clearCloudAudioFailures} from '@/lib/urdu-tts-client';
+import {resetCloudSttState} from '@/lib/urdu-stt-client';
 import {useEffect,useState} from 'react';
 import {KeyRound} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -24,16 +26,17 @@ export function PreviewAccess(){
   setState('checking');
   try{
    const r=await fetch('/api/public/urdu-tts',{method:'POST',headers:{'Content-Type':'application/json','x-alif-access-key':value},body:JSON.stringify({text:'ا'})});
+   if(r.ok){clearCloudAudioFailures();resetCloudSttState();}
    setState(r.ok?'on':r.status===401?'wrong':r.status===503?'off':'error');
   }catch{setState('error');}
  };
  useEffect(()=>{const saved=readAccess();setCode(saved);void check(saved);},[]);
- const save=(value:string)=>{try{value?localStorage.setItem(accessKey,value):localStorage.removeItem(accessKey);}catch{/* storage optional */}void check(value);};
+ const save=(raw:string)=>{const value=raw.trim();try{value?localStorage.setItem(accessKey,value):localStorage.removeItem(accessKey);}catch{/* storage optional */}void check(value);};
  return <section className="preview-access" aria-labelledby="preview-access-title">
   <h2 id="preview-access-title"><KeyRound size={18} aria-hidden="true"/> Tester access</h2>
   <form onSubmit={e=>{e.preventDefault();save(code.trim());}}>
    <label htmlFor="preview-code" className="sr-only">Tester access code</label>
-   <Input id="preview-code" type="password" autoComplete="off" placeholder="Tester access code" value={code} onChange={e=>setCode(e.target.value)}/>
+   <Input id="preview-code" type="password" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder="Tester access code" value={code} onChange={e=>setCode(e.target.value)}/>
    <Button type="submit" variant="learn">Save</Button>
   </form>
   <p role="status" className={`preview-access-state ${state}`}>{message[state]}</p>

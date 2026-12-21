@@ -67,7 +67,7 @@ export function useSpeech(){
    const message=status===401?t(text('Cloud narration needs the tester access code. Enter it under Practise → Tester access.','क्लाउड आवाज़ के लिए टेस्टर एक्सेस कोड चाहिए। अभ्यास → टेस्टर एक्सेस में डालें।','يتطلب الصوت السحابي رمز وصول المختبر. أدخله في التدريب ← وصول المختبر.','ক্লাউড অডিওর জন্য টেস্টার অ্যাক্সেস কোড লাগবে। অনুশীলন → টেস্টার অ্যাক্সেসে দিন।','La narración en la nube necesita el código de acceso de prueba. Introdúcelo en Practicar → Acceso de prueba.'))
     :status===429?t(text('The narration limit is reached for now. Please try again later.','अभी के लिए आवाज़ की सीमा पूरी हो गई। बाद में फिर कोशिश करें।','تم بلوغ حد الصوت حاليًا. حاول لاحقًا.','আপাতত অডিওর সীমা পূর্ণ। পরে আবার চেষ্টা করুন।','Se alcanzó el límite de narración por ahora. Inténtalo más tarde.'))
     :t(text(`Cloud narration failed (${status||'network'}). This device's own voice may not speak Urdu.`,`क्लाउड आवाज़ नहीं चली (${status||'नेटवर्क'})। इस डिवाइस की अपनी आवाज़ शायद उर्दू न बोले।`,`تعذّر الصوت السحابي (${status||'الشبكة'}). قد لا ينطق صوت الجهاز الأردية.`,`ক্লাউড অডিও চলেনি (${status||'নেটওয়ার্ক'})। এই ডিভাইসের নিজের কণ্ঠ হয়তো উর্দু বলে না।`,`Falló la narración en la nube (${status||'red'}). La voz del dispositivo quizá no hable urdu.`));
-   try{toast.error(message,{id:'urdu-audio',duration:6000});}catch{/* Optional notification. */}
+   try{toast.error(message,{id:'cloud-audio',duration:6000});}catch{/* Optional notification. */}
   };
   const speak=(value:string,audioUrl?:string)=>{
     const id=++attempt.current;

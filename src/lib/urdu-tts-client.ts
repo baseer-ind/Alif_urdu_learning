@@ -69,6 +69,8 @@ export function getCachedUrduUrl(text:string, voice:UrduVoice = defaultUrduVoice
   return cached.url;
 }
 export const isCloudAudioLoading = (text:string) => pending.has(cacheKey(text, defaultUrduVoice));
+// After the tester code is accepted, earlier refusals must not keep audio off.
+export const clearCloudAudioFailures = () => {failures.clear(); reasons.clear(); changed();};
 export const cloudAudioReason = (text:string) => reasons.get(cacheKey(text, defaultUrduVoice));
 export const cloudAudioFailed = (text:string) => (failures.get(cacheKey(text, defaultUrduVoice)) ?? 0) > Date.now();
 

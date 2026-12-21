@@ -53,7 +53,7 @@ describe('tester access to paid speech routes',()=>{
  it('refuses a missing or wrong code and accepts the right one',async()=>{
   vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');const {previewDenied}=await import('@/lib/preview-access.server');
   for(const c of [undefined,'','tester-code-12','tester-code-1234','TESTER-CODE-123'])expect(previewDenied(req(c))?.status).toBe(401);
-  expect(previewDenied(req('tester-code-123'))).toBeNull();
+  expect(previewDenied(req('tester-code-123'))).toBeNull();expect(previewDenied(req(' tester-code-123 '))).toBeNull();
  });
  it('guards both paid handlers before any work',async()=>{
   vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');vi.stubEnv('GOOGLE_TTS_API_KEY','k');vi.stubEnv('GOOGLE_STT_API_KEY','k');

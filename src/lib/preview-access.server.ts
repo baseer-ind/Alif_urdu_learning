@@ -5,7 +5,7 @@
 export function previewDenied(request: Request): Response | null {
   const code = process.env['PREVIEW_ACCESS_CODE'];
   if (!code) return null;
-  const given = request.headers.get('x-alif-access-key') ?? '';
+  const given = (request.headers.get('x-alif-access-key') ?? '').trim(); // phone keyboards add spaces
   // Constant-time compare, so the code cannot be guessed from response timing.
   let diff = given.length ^ code.length;
   for (let i = 0; i < code.length; i++) diff |= code.charCodeAt(i) ^ given.charCodeAt(i % Math.max(given.length, 1));
