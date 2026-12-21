@@ -1,5 +1,6 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
-import {ArrowRight,BookOpen,CalendarCheck,Mic,PenLine,RotateCcw,Lock,Sparkles} from 'lucide-react';
+import {ArrowRight,BookOpen,CalendarCheck,Link2,Mic,PenLine,PenTool,RotateCcw,Lock,Sparkles} from 'lucide-react';
+import {PreviewAccess} from '@/components/alif/preview-access';
 import {PageTitle} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
 import {reviewBuild} from '@/lib/review';
@@ -16,6 +17,10 @@ export const practiceCopy={
  review:text('Revise earlier letters and words','पहले के अक्षर और शब्द दोहराएँ','راجع الحروف والكلمات السابقة','আগের অক্ষর আর শব্দ আবার দেখো','Repasa letras y palabras anteriores','پچھلے حروف اور الفاظ دہرائیں'),
  sentences:text('Read and understand','पढ़ें और समझें','اقرأ وافهم','পড়ো ও বোঝো','Lee y comprende','پڑھیں اور سمجھیں'),
  sentencesSub:text('Preview: read a story line by line and check you understand','पूर्वावलोकन: कहानी पंक्ति-दर-पंक्ति पढ़ें और समझ जाँचें','معاينة: اقرأ قصة سطرًا سطرًا وتحقّق من فهمك','প্রিভিউ: লাইন ধরে গল্প পড়ো, বোঝা যাচাই করো','Vista previa: lee un cuento línea a línea y comprueba que lo entiendes','پیش نظارہ: کہانی سطر بہ سطر پڑھیں اور سمجھ جانچیں'),
+ joinCard:text('Join letters and build words','अक्षर जोड़ें और शब्द बनाएँ','صِل الحروف وكوّن الكلمات','অক্ষর জোড়ো, শব্দ বানাও','Une letras y forma palabras','حروف جوڑیں اور الفاظ بنائیں'),
+ joinSub:text('Preview: letter shapes, joining and word building','पूर्वावलोकन: अक्षरों के आकार, जोड़ना और शब्द बनाना','معاينة: أشكال الحروف والوصل وبناء الكلمات','প্রিভিউ: অক্ষরের আকার, জোড়া আর শব্দ বানানো','Vista previa: formas, unión y formación de palabras','پیش نظارہ: حروف کی شکلیں، جوڑنا اور الفاظ بنانا'),
+ traceCard:text('Trace letters','अक्षर ट्रेस करें','تتبّع الحروف','অক্ষর ট্রেস করো','Traza letras','حروف ٹریس کریں'),
+ traceSub:text('Preview: guided tracing on screen','पूर्वावलोकन: स्क्रीन पर निर्देशित ट्रेसिंग','معاينة: تتبّع موجَّه على الشاشة','প্রিভিউ: স্ক্রিনে দেখানো পথে ট্রেস','Vista previa: trazado guiado en pantalla','پیش نظارہ: اسکرین پر رہنمائی کے ساتھ ٹریس'),
  reviewLater:text('Opens after your first day','पहला दिन पूरा होने के बाद खुलेगा','يُفتح بعد يومك الأول','প্রথম দিনের পরে খুলবে','Se abre después de tu primer día','پہلے دن کے بعد کھلے گا'),
 };
 export const Route=createFileRoute('/practice')({head:()=>({meta:[{title:'Practise — Alif'},{name:'description',content:'Revise Urdu letters and words, read aloud and practise writing.'}]}),component:Practice});
@@ -31,10 +36,12 @@ function Practice(){
   {key:'today',to:started?'/day/$n':'/welcome',params:{n:String(today)},icon:CalendarCheck,title:t(practiceCopy.today),sub:`${t(copy.calendarDay)} ${today} · ${plan[today-1]?t(dayTitle(plan[today-1]!)):""}`,tone:'teal'},
   {key:'review',to:open&&started?'/day/$n':null,params:{n:String(open?.day??1)},icon:RotateCcw,title:t(practiceCopy.review),sub:open?`${t(copy.calendarDay)} ${open.day} · ${t(dayTitle(open))}`:t(practiceCopy.reviewLater),tone:'purple'},
   {key:'sentences',to:started?'/lesson/read':'/welcome',params:{},icon:BookOpen,title:t(practiceCopy.sentences),sub:t(practiceCopy.sentencesSub),tone:'teal'},
+  {key:'join',to:started?'/lesson/join':'/welcome',params:{},icon:Link2,title:t(practiceCopy.joinCard),sub:t(practiceCopy.joinSub),tone:'purple'},
+  {key:'trace',to:started?'/lesson/write':'/welcome',params:{},icon:PenTool,title:t(practiceCopy.traceCard),sub:t(practiceCopy.traceSub),tone:'coral'},
   {key:'read',to:started?'/read':'/welcome',params:{},icon:Mic,title:t(copy.read),sub:t(copy.readSub),tone:'yellow'},
   {key:'write',to:started?'/writing':'/welcome',params:{},icon:PenLine,title:t(copy.writing),sub:t(copy.writeSub),tone:'coral'},
- ].filter(i=>reviewBuild||(i.key!=='journey'&&i.key!=='sentences'));
+ ].filter(i=>reviewBuild||!['journey','sentences','join','trace'].includes(i.key));
  return <><PageTitle title={t(practiceCopy.tab)} subtitle={t(practiceCopy.sub)}/>
   <ul className="hub-list">{items.map(({key,to,params,icon:Icon,title,sub,tone})=><li key={key}>{to?<Link to={to} params={params as {n:string}} className={`hub-card ${tone}`}><span className="hub-icon"><Icon size={22} aria-hidden="true"/></span><span className="hub-text"><strong>{title}</strong><small>{sub}</small></span><ArrowRight size={18} aria-hidden="true" className="hub-go"/></Link>
-   :<div className={`hub-card ${tone} locked`} aria-disabled="true"><span className="hub-icon"><Icon size={22} aria-hidden="true"/></span><span className="hub-text"><strong>{title}</strong><small>{sub}</small></span><Lock size={16} aria-hidden="true" className="hub-go"/></div>}</li>)}</ul></>;
+   :<div className={`hub-card ${tone} locked`} aria-disabled="true"><span className="hub-icon"><Icon size={22} aria-hidden="true"/></span><span className="hub-text"><strong>{title}</strong><small>{sub}</small></span><Lock size={16} aria-hidden="true" className="hub-go"/></div>}</li>)}</ul>{reviewBuild&&<PreviewAccess/>}</>;
 }

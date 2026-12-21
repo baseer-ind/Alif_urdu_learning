@@ -41,3 +41,24 @@ describe('release candidate: combined safeguards',()=>{
   for(const g of nonJoining)expect(positionsOf(g)).toEqual(['alone','end']);
  });
 });
+
+describe('tester access to paid speech routes',()=>{
+ afterEach(()=>{vi.unstubAllEnvs();});
+ const req=(code?:string)=>new Request('http://x/api',{method:'POST',headers:code?{'x-alif-access':code}:{}});
+ it('is off when no access code is configured (production)',async()=>{
+  vi.stubEnv('PREVIEW_ACCESS_CODE','');const {previewDenied}=await import('@/lib/preview-access.server');
+  expect(previewDenied(req())).toBeNull();
+ });
+ it('refuses a missing or wrong code and accepts the right one',async()=>{
+  vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');const {previewDenied}=await import('@/lib/preview-access.server');
+  for(const c of [undefined,'','tester-code-12','tester-code-1234','TESTER-CODE-123'])expect(previewDenied(req(c))?.status).toBe(401);
+  expect(previewDenied(req('tester-code-123'))).toBeNull();
+ });
+ it('guards both paid handlers before any work',async()=>{
+  vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');vi.stubEnv('GOOGLE_TTS_API_KEY','k');vi.stubEnv('GOOGLE_STT_API_KEY','k');
+  const {handleUrduTts}=await import('@/lib/urdu-tts.server');const {handleUrduStt}=await import('@/lib/urdu-stt.server');
+  const body=(b:object)=>new Request('http://x',{method:'POST',body:JSON.stringify(b)});
+  expect((await handleUrduTts(body({text:'ا'}))).status).toBe(401);
+  expect((await handleUrduStt(body({audio:'A'.repeat(200)}))).status).toBe(401);
+ });
+});

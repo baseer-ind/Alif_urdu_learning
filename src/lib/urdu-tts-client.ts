@@ -1,4 +1,5 @@
 import {defaultUrduVoice, seededAudioTexts, type UrduVoice} from './urdu-tts-content';
+import {accessHeaders} from './review';
 import {isUrduAudioSource} from './urdu-audio-source';
 
 type CachedAudio = {url:string; expires:number};
@@ -80,7 +81,7 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
   // Defer execution until pending is registered, including synchronous API failures.
   const request = Promise.resolve().then(async () => {
     try {
-      const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text, voice}), signal:AbortSignal.timeout(25000)});
+      const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json',...accessHeaders()}, body:JSON.stringify({text, voice}), signal:AbortSignal.timeout(25000)});
       if (!response.ok) throw new Error('Narration request failed');
       const result = await response.json();
       if (!result || !isUrduAudioSource(result.url)) throw new Error('Invalid narration URL');

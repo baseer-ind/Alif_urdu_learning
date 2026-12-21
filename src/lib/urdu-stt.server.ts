@@ -4,12 +4,14 @@
 // capped here; the real bill guard is a per-day quota set on the API key in
 // Google Cloud (budget alerts only warn, they don't stop spend).
 import {safeProviderMessage} from './safe-log';
+import {previewDenied} from './preview-access.server';
 
 const MAX_BASE64 = 1_400_000; // ~1 MB of Opus audio ≈ 15s of speech
 
 type Body = {audio?: unknown; encoding?: unknown};
 
 export async function handleUrduStt(request: Request): Promise<Response> {
+  const denied = previewDenied(request); if (denied) return denied;
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > MAX_BASE64 + 4096) return Response.json({error: 'Recording is too large.'}, {status: 413});
   let body: Body;

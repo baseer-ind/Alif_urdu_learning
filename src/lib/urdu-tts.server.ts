@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {safeProviderMessage} from './safe-log';
+import {previewDenied} from './preview-access.server';
 import {audioHash, defaultUrduVoice, normalizeUrduVoice, seededAudioTexts, urduVoices, type UrduVoice} from './urdu-tts-content';
 
 const schema = z.object({text: z.string().trim().min(1).max(500), voice: z.string().max(100).default(defaultUrduVoice).transform(normalizeUrduVoice).pipe(z.enum(urduVoices))}).strict();
@@ -10,6 +11,7 @@ const linkLifetime = 7 * 24 * 60 * 60;
 // The no-account v1 exposes only fixed curriculum narration, never arbitrary
 // paid synthesis or user uploads. No anonymous storage write policy is granted.
 export async function handleUrduTts(request: Request): Promise<Response> {
+  const denied = previewDenied(request); if (denied) return denied;
   if (Number(request.headers.get('content-length') ?? 0) > 4096) return Response.json({error:'Request is too large.'}, {status:413});
   let body: unknown;
   try {

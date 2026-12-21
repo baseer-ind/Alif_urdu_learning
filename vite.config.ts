@@ -15,6 +15,7 @@ export default defineConfig({
       injectRegister: null,
       devOptions: { enabled: false },
       filename: 'sw.js',
+      outDir: '.output/public', // where the client build is deployed from; the default (dist/) never ships
       manifest: false,
       includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest'],
       workbox: {

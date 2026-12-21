@@ -591,3 +591,10 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .sr-option[aria-disabled=true]{cursor:default}
 .sr-fallback{margin:0;text-align:center;font-size:12px;color:var(--yellow-ink)}
 .sr-tag{display:inline-block;margin-inline-end:6px;padding:0 8px;border-radius:999px;background:var(--success-soft);color:var(--success);font-weight:700}
+
+/* Tester preview: access code for cloud speech (review build only). */
+.preview-access{margin-top:20px;padding:16px;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--background)}
+.preview-access h2{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px}
+.preview-access form{display:flex;gap:8px}
+.preview-access-state{margin:10px 0 0;font-size:14px;color:var(--muted-foreground)}
+.preview-access-state.on{color:var(--success)}.preview-access-state.wrong,.preview-access-state.error{color:var(--coral)}
