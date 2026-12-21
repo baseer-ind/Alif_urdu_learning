@@ -24,6 +24,7 @@ import { Route as DayNRouteImport } from './routes/day.$n'
 import { Route as LessonDayRouteImport } from './routes/lesson.$day'
 import { Route as LessonJoinRouteImport } from './routes/lesson.join'
 import { Route as LessonJourneyRouteImport } from './routes/lesson.journey'
+import { Route as LessonReadRouteImport } from './routes/lesson.read'
 import { Route as LessonWriteRouteImport } from './routes/lesson.write'
 import { Route as StoryIdRouteImport } from './routes/story.$id'
 import { Route as ApiPublicUrduSttRouteImport } from './routes/api/public/urdu-stt'
@@ -104,6 +105,11 @@ const LessonJourneyRoute = LessonJourneyRouteImport.update({
   path: '/lesson/journey',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LessonReadRoute = LessonReadRouteImport.update({
+  id: '/lesson/read',
+  path: '/lesson/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LessonWriteRoute = LessonWriteRouteImport.update({
   id: '/lesson/write',
   path: '/lesson/write',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
   '/lesson/journey': typeof LessonJourneyRoute
+  '/lesson/read': typeof LessonReadRoute
   '/lesson/write': typeof LessonWriteRoute
   '/story/$id': typeof StoryIdRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
   '/lesson/journey': typeof LessonJourneyRoute
+  '/lesson/read': typeof LessonReadRoute
   '/lesson/write': typeof LessonWriteRoute
   '/story/$id': typeof StoryIdRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
   '/lesson/journey': typeof LessonJourneyRoute
+  '/lesson/read': typeof LessonReadRoute
   '/lesson/write': typeof LessonWriteRoute
   '/story/$id': typeof StoryIdRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/lesson/$day'
     | '/lesson/join'
     | '/lesson/journey'
+    | '/lesson/read'
     | '/lesson/write'
     | '/story/$id'
     | '/api/public/urdu-stt'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/lesson/$day'
     | '/lesson/join'
     | '/lesson/journey'
+    | '/lesson/read'
     | '/lesson/write'
     | '/story/$id'
     | '/api/public/urdu-stt'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/lesson/$day'
     | '/lesson/join'
     | '/lesson/journey'
+    | '/lesson/read'
     | '/lesson/write'
     | '/story/$id'
     | '/api/public/urdu-stt'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   LessonDayRoute: typeof LessonDayRoute
   LessonJoinRoute: typeof LessonJoinRoute
   LessonJourneyRoute: typeof LessonJourneyRoute
+  LessonReadRoute: typeof LessonReadRoute
   LessonWriteRoute: typeof LessonWriteRoute
   StoryIdRoute: typeof StoryIdRoute
   ApiPublicUrduSttRoute: typeof ApiPublicUrduSttRoute
@@ -384,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LessonJourneyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lesson/read': {
+      id: '/lesson/read'
+      path: '/lesson/read'
+      fullPath: '/lesson/read'
+      preLoaderRoute: typeof LessonReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lesson/write': {
       id: '/lesson/write'
       path: '/lesson/write'
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   LessonDayRoute: LessonDayRoute,
   LessonJoinRoute: LessonJoinRoute,
   LessonJourneyRoute: LessonJourneyRoute,
+  LessonReadRoute: LessonReadRoute,
   LessonWriteRoute: LessonWriteRoute,
   StoryIdRoute: StoryIdRoute,
   ApiPublicUrduSttRoute: ApiPublicUrduSttRoute,

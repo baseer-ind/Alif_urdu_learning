@@ -137,8 +137,41 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - Payments.
 - New dependencies, unless a slice cannot be done without one. If that happens, it is raised for approval first.
 
-## Next milestone: sentence reading (not started)
+## Release candidate (`release/phase-2-rc`: PR 18, which carries PRs 16 and 17, then PR 19)
 
-The letters journey (`/lesson/journey`, PR 18) ends at single words. The next milestone is a
-sentence-reading step built from curriculum sentences only, reading the journey's words in context.
-Not part of PR 18. PRs 16, 17 and 18 stay unmerged until educator verification and release requirements are met.
+- Provisional lessons (`/lesson/join`, `/lesson/write`, `/lesson/journey`, `/lesson/read`) exist only in the
+  review preview build (`VITE_ALIF_REVIEW=1`) and local development. Production answers them with Not Found and the
+  Practise hub hides their cards. See `src/lib/review.ts`.
+- Joining rules (non-joining letters, positional forms and their names) have one source, `src/lib/joining.ts`,
+  still provisional until the educator review.
+- Completed journey stages are announced to screen readers and labelled on the path.
+- Interrupted exercises: a reload keeps the stage and summary, but the exercise restarts. Deferred.
+- Rollback: main keeps XP, lessons and letter skills from a release-candidate record, but drops the
+  build/recall history of `word:` skills. Only `/lesson/join` writes those, and it is not public.
+
+Educator verification and real-device testing remain open.
+
+## Sentence reading and comprehension (prototype, `/lesson/read`)
+
+One course-book story ("The grapes are sour", 5 lines), using only its own curriculum Urdu,
+transliteration and translations. Flow: read each line (tap a word to hear it; optionally reveal the
+Roman spelling, shown under each word), choose the line's meaning (a wrong answer shows which line that
+meaning belongs to), spaced review of lines that were missed or needed the Roman spelling (find the
+Urdu line for a meaning), then put the story in order. No XP and nothing saved to progress.
+
+- Results keep four things apart: audio listened to, Roman spelling shown, wrong answers, and right
+  first time with no help. Listening alone does not trigger review. The summary says these are choice
+  questions, not proof that the learner can read the line unaided.
+- Meanings: the learner's language when the curriculum has its own translation. The book stores English
+  in the Urdu slot, so Urdu-interface learners see English, labelled as English.
+- Long lines are split only at their own commas and colons; the text and order are unchanged.
+- Answer and story-order choices are shuffled once per attempt and do not move while answering.
+- Word meanings are left out: the curriculum has none for these lines, and spelling lookups give wrong
+  answers (میں is both "I" and "in").
+
+### Questions for the educator
+
+1. Word-by-word Roman spelling is shown for all five lines. The pairing was checked by word count, order
+   and first sound, not by a teacher. Please confirm each pairing (e.g. کہ as "ki", ہیں as "haiñ").
+2. Should showing the Roman spelling count against independent reading, as it does now, while listening does not?
+3. Is a sentence-level Urdu explanation wanted for Urdu-interface learners, in place of the English meaning?

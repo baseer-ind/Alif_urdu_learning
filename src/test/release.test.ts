@@ -1,0 +1,43 @@
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {award,normalizeProgress} from '@/lib/learning';
+import {parseAssist} from '@/lib/handwriting';
+import * as handwriting from '@/lib/handwriting';
+import {nonJoining,positionsOf} from '@/lib/joining';
+import {recordAttempt} from '@/lib/mastery';
+
+describe('release candidate: combined safeguards',()=>{
+ afterEach(()=>{vi.unstubAllEnvs();vi.resetModules();});
+
+ it('answers provisional lessons with Not Found outside the review build',async()=>{
+  vi.stubEnv('DEV',false);vi.stubEnv('VITE_ALIF_REVIEW','');
+  const prod=await import('@/lib/review');expect(prod.reviewBuild).toBe(false);
+  expect(()=>prod.reviewOnly()).toThrow();
+  vi.resetModules();vi.stubEnv('VITE_ALIF_REVIEW','1');
+  const review=await import('@/lib/review');expect(review.reviewBuild).toBe(true);
+  expect(()=>review.reviewOnly()).not.toThrow();
+ });
+
+ it('keeps an older saved record and the new word skills side by side',()=>{
+  const letter=recordAttempt(undefined,'letter:ب',{kind:'find',wrong:0,hints:0},'2026-12-01');
+  const word=recordAttempt(undefined,'word:پانی',{kind:'recall',wrong:0,hints:0},'2026-12-02');
+  const old={language:'ur',placement:'beginner',xp:120,completed:[1,2],tasks:['lesson-1','lesson-2'],dates:['2026-12-01'],curriculumVersion:3,skills:letter};
+  const p=normalizeProgress(JSON.parse(JSON.stringify({...old,skills:{...letter,...word}})));
+  expect(p).toMatchObject({xp:120,completed:[1,2],tasks:['lesson-1','lesson-2']});
+  expect(p.skills).toEqual({...letter,...word});
+ });
+
+ it('never awards XP twice for the same task',()=>{
+  const p=normalizeProgress({});const once=award(p,'lesson-1',50,1);
+  expect(award(once,'lesson-1',50,1).xp).toBe(50);
+ });
+
+ it('ignores damaged writing-help settings instead of using them',()=>{
+  for(const raw of [null,'','not json','"x"','[1,2]','null','7'])expect(parseAssist(raw)).toEqual({});
+  expect(parseAssist(JSON.stringify({'ب:letter':2,'ا:letter':9,'ت:end':'3','ن:start':-1,'پ:word':1.5}))).toEqual({'ب:letter':2});
+ });
+
+ it('has one shared source for joining rules',()=>{
+  expect('formsOf' in handwriting||'formText' in handwriting).toBe(false);
+  for(const g of nonJoining)expect(positionsOf(g)).toEqual(['alone','end']);
+ });
+});

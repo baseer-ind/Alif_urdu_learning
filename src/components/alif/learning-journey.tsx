@@ -38,6 +38,7 @@ const T={
  writeNote:text('Tracing and copying are practice: they do not show handwriting mastery. The stroke paths are provisional demonstrations awaiting a teacher’s review.','ट्रेस करना और नकल करना अभ्यास है: इससे लिखावट में महारत नहीं दिखती। लिखने की रेखाएँ अस्थायी प्रदर्शन हैं, शिक्षक की जाँच बाकी है।','التتبّع والنسخ تدريب: لا يدلّان على إتقان الخط. مسارات الكتابة عروض مؤقتة بانتظار مراجعة معلّم.','ট্রেস ও নকল করা অনুশীলন: এতে হাতের লেখায় দক্ষতা বোঝায় না। লেখার রেখাগুলো অস্থায়ী প্রদর্শনী, শিক্ষকের যাচাই বাকি।','Trazar y copiar es práctica: no demuestra dominio de la escritura. Los trazos son demostraciones provisionales pendientes de revisión docente.','ٹریس کرنا اور نقل کرنا مشق ہے: اس سے لکھائی میں مہارت ظاہر نہیں ہوتی۔ لکھنے کے راستے عارضی نمونے ہیں جو استاد کی جانچ کے منتظر ہیں۔'),
  rightFirst:text('right first time','पहली बार में सही','صحيح من أول مرة','প্রথমবারেই ঠিক','bien a la primera','پہلی بار میں درست'),
  nothing:text('Nothing tried yet. Each stage counts only what you actually do.','अभी कुछ नहीं किया। हर चरण में सिर्फ़ वही गिना जाता है जो आप सच में करते हैं।','لم تجرّب شيئًا بعد. كل مرحلة تحسب ما تفعله فعلًا فقط.','এখনো কিছু করোনি। প্রতিটি ধাপে শুধু যা সত্যিই করো তা-ই গোনা হয়।','Aún no has probado nada. Cada etapa cuenta solo lo que haces de verdad.','ابھی کچھ نہیں کیا۔ ہر مرحلے میں صرف وہی گنا جاتا ہے جو آپ واقعی کرتے ہیں۔'),
+ stageDone:text('{s}: completed','{s}: पूरा','{s}: اكتملت','{s}: শেষ','{s}: completado','{s}: مکمل'),
  again:text('Start again','फिर से शुरू','ابدأ من جديد','আবার শুরু','Empezar de nuevo','دوبارہ شروع'),back:text('Back to practice','अभ्यास पर लौटें','العودة إلى التدريب','অনুশীলনে ফিরুন','Volver a practicar','مشق پر واپس'),
 };
 
@@ -48,14 +49,16 @@ const stages=[{title:T.meet,sub:T.meetSub,Icon:Sparkles},{title:T.join,sub:T.joi
 const DONE=stages.length;const stageKey='alif-journey-v3';const WRITE=2;
 
 export function LearningJourney(){
- const{t}=useProgress();const[s,setS]=useState<JourneyState>(freshJourney);const moved=useRef(false);
+ const{t}=useProgress();const[s,setS]=useState<JourneyState>(freshJourney);const moved=useRef(false);const[said,setSaid]=useState('');
  // Read after hydration so a reload resumes the same stage without a server/client mismatch.
  useEffect(()=>{let v=null;try{v=parseJourney(sessionStorage.getItem(stageKey),DONE);}catch{/* optional */}if(v)setS(v);},[]);
  const save=(f:(x:JourneyState)=>JourneyState)=>setS(x=>{const n=f(x);try{sessionStorage.setItem(stageKey,JSON.stringify(n));}catch{/* optional */}return n;});
  const show=(f:(x:JourneyState)=>JourneyState)=>{save(f);toast.dismiss();window.scrollTo({top:0,behavior:'smooth'});};
  const go=(stage:number)=>show(x=>moveTo(x,stage));
  // A stage's own completion event; writing is open-ended, so its Continue counts only after something was tried.
- const complete=()=>show(x=>completeStage(x,x.stage,x.stage!==WRITE||x.log.some(a=>a.kind==='trace'||a.kind==='write'||a.kind==='look')));
+ const counts=(x:JourneyState)=>x.stage!==WRITE||x.log.some(a=>a.kind==='trace'||a.kind==='write'||a.kind==='look');
+ // Focus moves to the next stage's prompt, so the completion itself is announced politely.
+ const complete=()=>{if(counts(s)&&stages[s.stage])setSaid(t(T.stageDone).replace('{s}',t(stages[s.stage]!.title)));show(x=>completeStage(x,x.stage,counts(x)));};
  // A new stage starts at its first prompt, for keyboard and screen-reader users.
  useEffect(()=>{if(!moved.current){moved.current=true;return;}document.querySelector<HTMLElement>('.jr-stage .il-prompt, .jr-stage h1')?.focus();},[s.stage]);
  const journey={letters:journeyLetters,words,next:{label:t(T.toRecall),go:complete},log:(a:JourneyAttempt)=>save(x=>({...x,log:[...x.log,a]}))};
@@ -63,8 +66,9 @@ export function LearningJourney(){
   <nav className="jr-path" aria-label={t(T.path)}><ol>{stages.map((st,i)=>{const state=i===s.stage?'now':s.done.includes(i)?'done':'next';
    return <li key={i} className={state}><button type="button" onClick={()=>go(i)} aria-current={i===s.stage?'step':undefined}>
     <span className="jr-node">{state==='done'?<Check size={18} aria-hidden="true"/>:<st.Icon size={18} aria-hidden="true"/>}</span>
-    <span className="jr-label"><strong>{t(st.title)}</strong><small>{t(st.sub)}</small></span></button></li>;})}</ol>
+    <span className="jr-label"><strong>{t(st.title)}</strong><small>{t(st.sub)}</small>{state==='done'&&<span className="sr-only">{t(T.stageDone).replace('{s}','')}</span>}</span></button></li>;})}</ol>
    {(s.stage===1||s.stage===3)&&<p className="jr-preview" role="note">{t(T.provisional)}</p>}</nav>
+  <p className="sr-only" role="status" aria-live="polite">{said}</p>
   <div className="jr-stage" key={s.stage}>
    <Sandbox><JourneyContext.Provider value={journey}>
     {s.stage===0?<LetterLesson day={1} indices={indices}/>:s.stage===1?<JoiningLesson phase="guided"/>:s.stage===2?<WritingLesson/>:s.stage===3?<JoiningLesson phase="recall"/>

@@ -10,7 +10,8 @@ import {Button} from '@/components/ui/button';
 import {Mascot} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
 import {getLetter,letters,text,type Text} from '@/lib/learning';
-import {demoStrokes,feedSegment,formText,formsOf,inkPath,nextAssist,penDown,placeholderNote,replay,startTrace,traced,type Assist,type Form,type LetterModel,type Pt,type Trace} from '@/lib/handwriting';
+import {formOf,positionText,positionsOf,type Position} from '@/lib/joining';
+import {demoStrokes,feedSegment,inkPath,parseAssist,nextAssist,penDown,placeholderNote,replay,startTrace,traced,type Assist,type LetterModel,type Pt,type Trace} from '@/lib/handwriting';
 
 const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(\w+)\}/g,(_,k:string)=>v[k]??'');
 const T={
@@ -18,7 +19,7 @@ const T={
  back:text('Back to practice','अभ्यास पर लौटें','العودة إلى التدريب','অনুশীলনে ফিরুন','Volver a practicar','مشق پر واپس'),
  letter:text('Letter','अक्षर','الحرف','অক্ষর','Letra','حرف'),
  word:text('Word','शब्द','الكلمة','শব্দ','Palabra','لفظ'),
- alone:text('Alone','अकेला','منفصل','একা','Sola','الگ'),start:text('Start','शुरू','بداية','শুরু','Inicio','شروع'),middle:text('Middle','बीच','وسط','মাঝ','Medio','درمیان'),end:text('End','आखिर','نهاية','শেষ','Final','آخر'),
+ 
  watch:text('Watch','देखें','شاهد','দেখো','Mira','دیکھیں'),trace:text('Trace','ऊपर लिखें','تتبّع','ওপরে লেখো','Repasa','اوپر لکھیں'),write:text('Write','लिखें','اكتب','লেখো','Escribe','لکھیں'),
  what:text('What to write','क्या लिखें','ماذا تكتب','কী লিখবে','Qué escribir','کیا لکھیں'),
  watchChild:text('This shows one way to write it. A teacher has not checked it yet.','यह लिखने का एक तरीका दिखाता है। शिक्षक ने अभी इसे नहीं जाँचा।','هذه طريقة واحدة لكتابته. لم يراجعها معلّم بعد.','এটা লেখার একটা উপায় দেখায়। শিক্ষক এখনো দেখেননি।','Esto muestra una forma de escribirla. Un docente aún no la ha revisado.','یہ لکھنے کا ایک طریقہ دکھاتا ہے۔ استاد نے ابھی اسے نہیں جانچا۔'),
@@ -64,11 +65,11 @@ const T={
  pad:text('Writing area for {g}. Draw with a finger, pen or mouse.','{g} के लिए लिखने की जगह। उँगली, पेन या माउस से लिखें।','مساحة كتابة {g}. ارسم بإصبعك أو بالقلم أو بالفأرة.','{g} লেখার জায়গা। আঙুল, কলম বা মাউস দিয়ে লেখো।','Zona de escritura para {g}. Dibuja con el dedo, un lápiz o el ratón.','{g} کے لیے لکھنے کی جگہ۔ انگلی، قلم یا ماؤس سے لکھیں۔'),
  prototype:text('Prototype: stroke paths are demonstrations, awaiting teacher review.','प्रोटोटाइप: लिखने की रेखाएँ प्रदर्शन हैं, शिक्षक की जाँच बाकी है।','نموذج أولي: مسارات الكتابة توضيحية وتنتظر مراجعة معلّم.','প্রোটোটাইপ: লেখার রেখাগুলো প্রদর্শনী, শিক্ষকের যাচাই বাকি।','Prototipo: los trazos son demostraciones, pendientes de revisión docente.','پروٹوٹائپ: لکھنے کی لکیریں نمونہ ہیں، استاد کی جانچ باقی ہے۔'),
 };
-const formLabel:Record<Form,Text>={alone:T.alone,start:T.start,middle:T.middle,end:T.end};
-type Target='letter'|Exclude<Form,'alone'>|'word';
+const formLabel=positionText;
+type Target='letter'|Exclude<Position,'alone'>|'word';
 type Mode='watch'|'trace'|'write'|'look';
 const storeKey='alif-writing-v1';
-const readAssist=():Record<string,Assist>=>{try{const v=JSON.parse(localStorage.getItem(storeKey)??'{}');return v&&typeof v==='object'?v:{};}catch{return {};}};
+const readAssist=():Record<string,Assist>=>{try{return parseAssist(localStorage.getItem(storeKey));}catch{return {};}};
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function WritingLesson(){
@@ -82,17 +83,17 @@ export function WritingLesson(){
  const key=`${g}:${target}`;const level=assist[key]??0;
  const saveAssist=(a:Assist)=>setAssist(s=>{const n={...s,[key]:a};if(!journey)try{localStorage.setItem(storeKey,JSON.stringify(n));}catch{/* optional */}return n;});
  // Only the isolated letter has (demonstration) stroke data; other forms and the word are written over the font's own shape.
- const shape=target==='letter'?g:target==='word'?info.word:formText(g,target);
+ const shape=target==='letter'?g:target==='word'?info.word:formOf(g,target);
  const hasStrokes=target==='letter';
  const pick=(i:number,tg:Target=target)=>{setLi(i);setTarget(tg);setMode(tg==='letter'?'watch':'trace');setRun(r=>r+1);};
  const go=(m:Mode)=>{setMode(m);setRun(r=>r+1);};
- const targets:Target[]=['letter',...formsOf(g).filter((f):f is Exclude<Form,'alone'>=>f!=='alone'),'word'];
+ const targets:Target[]=['letter',...positionsOf(g).filter((f):f is Exclude<Position,'alone'>=>f!=='alone'),'word'];
  return <div className={`lesson-container hw ${child?'hw-child':'hw-adult'}`}>
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>
    <h1 className="hw-title">{t(T.title)}</h1>
    <div role="group" aria-label={t(T.letter)} className="hw-letters">{models.map((m,i)=><button key={m.glyph} type="button" lang="ur" className="hw-letter urdu" aria-pressed={i===li} aria-label={getLetter(letters.findIndex(l=>l.glyph===m.glyph)).name} onClick={()=>pick(i,'letter')}>{m.glyph}</button>)}</div></div>
   <div role="group" aria-label={t(T.what)} className="hw-targets">{targets.map(tg=><button key={tg} type="button" aria-pressed={tg===target} onClick={()=>pick(li,tg)}>
-   <span lang="ur" className="urdu">{tg==='letter'?g:tg==='word'?info.word:formText(g,tg)}</span><small>{t(tg==='letter'?T.letter:tg==='word'?T.word:formLabel[tg])}</small></button>)}</div>
+   <span lang="ur" className="urdu">{tg==='letter'?g:tg==='word'?info.word:formOf(g,tg)}</span><small>{t(tg==='letter'?T.letter:tg==='word'?T.word:formLabel[tg])}</small></button>)}</div>
   <div role="tablist" aria-label={t(T.title)} className="hw-modes">{(['watch','trace','write','look'] as Mode[]).map(m=><button key={m} role="tab" type="button" aria-selected={m===mode} disabled={m==='watch'&&!hasStrokes} onClick={()=>go(m)}>{t(T[m])}</button>)}</div>
   {mode==='look'?<Look key={`${key}:${run}`} child={child} target={target} li={li} models={models}/>:<Practice key={`${key}:${mode}:${run}`} child={child} model={hasStrokes?model:null} shape={shape} word={target==='word'} mode={mode} level={level}
    onTraced={tr=>{journey?.log({kind:'trace',glyph:shape,clean:false});saveAssist(nextAssist(level,tr));}} onNotYet={()=>saveAssist(Math.max(0,level-1) as Assist)} onNext={m=>go(m)}/>}
@@ -180,8 +181,8 @@ function Look({child,target,li,models}:{child:boolean;target:Target;li:number;mo
  const{t}=useProgress();const journey=useContext(JourneyContext);const[picked,setPicked]=useState<number|null>(null);
  const opts=models.map(m=>{const info=letters.find(l=>l.glyph===m.glyph)!;
   if(target==='word')return {shape:info.word,name:`${info.roman} · ${t(info.meaning)}`};
-  if(target!=='letter'&&!formsOf(m.glyph).includes(target))return null;
-  return {shape:target==='letter'?m.glyph:formText(m.glyph,target),name:info.name};});
+  if(target!=='letter'&&!positionsOf(m.glyph).includes(target))return null;
+  return {shape:target==='letter'?m.glyph:formOf(m.glyph,target),name:info.name};});
  const me=opts[li]!;const shown=opts.map((o,i)=>o&&{...o,i}).filter(Boolean) as {shape:string;name:string;i:number}[];
  const order=[...shown].sort((a,b)=>((a.i*7+li*3)%5)-((b.i*7+li*3)%5));// fixed shuffle, so the answer is not always in the same place
  const right=picked===li;

@@ -59,13 +59,13 @@ export type Assist=0|1|2|3;
 export const nextAssist=(a:Assist,t:Pick<Trace,'off'|'wrongStart'>):Assist=>
  t.wrongStart||t.off>=2?Math.max(0,a-1) as Assist:t.off===0?Math.min(3,a+1) as Assist:a;
 
+// Saved help levels (alif-writing-v1). A damaged or hand-edited value falls back to full help for that
+// item only, never to an out-of-range level.
+export function parseAssist(raw:string|null):Record<string,Assist>{
+ let v:unknown;try{v=JSON.parse(raw??'{}');}catch{return {};}
+ if(!v||typeof v!=='object'||Array.isArray(v))return {};
+ return Object.fromEntries(Object.entries(v).filter((e):e is [string,Assist]=>[0,1,2,3].includes(e[1] as number)));}
+
 // Smooth ink: quadratic curves through the midpoints of the sampled points.
 export function inkPath(pts:Pt[]){if(!pts.length)return '';const [x0,y0]=pts[0]!;if(pts.length<3)return `M ${x0} ${y0} `+pts.map(p=>`L ${p[0]} ${p[1]}`).join(' ');
  let d=`M ${x0} ${y0}`;for(let i=1;i<pts.length-1;i++){const [x,y]=pts[i]!,[nx,ny]=pts[i+1]!;d+=` Q ${x} ${y} ${(x+nx)/2} ${(y+ny)/2}`;}const l=pts.at(-1)!;return d+` L ${l[0]} ${l[1]}`;}
-
-// Positional forms come from the font, via the zero-width joiner; no shape is drawn by hand.
-// shortcut: duplicates the non-joining set in PR 16 (src/lib/joining.ts, checked with HarfBuzz); merge both into one verified shared module when the branches are integrated.
-const ZWJ='\u200D';const stops=new Set('ادڈذرڑزژوے');
-export type Form='alone'|'start'|'middle'|'end';
-export const formsOf=(g:string):Form[]=>stops.has(g)?['alone','end']:['alone','start','middle','end'];
-export const formText=(g:string,f:Form)=>f==='alone'?g:f==='start'?g+ZWJ:f==='middle'?ZWJ+g+ZWJ:ZWJ+g;

@@ -1,5 +1,6 @@
 import {describe,expect,it} from 'vitest';
-import {demoStrokes,feedSegment,formText,formsOf,nextAssist,replay,startTrace,traced,type Pt} from '@/lib/handwriting';
+import {demoStrokes,feedSegment,nextAssist,replay,startTrace,traced,type Pt} from '@/lib/handwriting';
+import {formOf,positionsOf} from '@/lib/joining';
 
 const be=demoStrokes.find(m=>m.glyph==='ب')!;
 const along=(cps:Pt[])=>cps.map(p=>[p[0]+3,p[1]-2] as Pt);
@@ -30,7 +31,7 @@ describe('handwriting engine',()=>{
   expect(nextAssist(0,{off:0,wrongStart:true})).toBe(0);
  });
  it('takes positional forms from the font, and gives non-joiners only two',()=>{
-  expect(formsOf('ا')).toEqual(['alone','end']);expect(formsOf('ب')).toHaveLength(4);
-  expect(formText('ب','middle')).toBe('\u200Dب\u200D');
+  expect(positionsOf('ا')).toEqual(['alone','end']);expect(positionsOf('ب')).toHaveLength(4);
+  expect(formOf('ب','middle')).toBe('\u200Dب\u200D');
  });
 });
