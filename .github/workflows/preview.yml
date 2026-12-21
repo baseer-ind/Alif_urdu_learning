@@ -28,13 +28,14 @@ jobs:
         env:
           VITE_ALIF_REVIEW: '1' # provisional lessons exist only in this review build
       # Daily tester limits for the paid speech routes live in one small D1 table shared by all
+      # previews (needs D1 Edit on the token; a preview-only PREVIEW_CLOUDFLARE_API_TOKEN is used when set).
       # previews. The Worker refuses paid calls (fail closed) when this binding is missing, and
       # the Google keys below are installed only when this step succeeded.
       - name: Prepare preview usage limits
         id: usage
         continue-on-error: true
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           HAS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE != '' }}
         run: |
           set -euo pipefail
@@ -51,7 +52,7 @@ jobs:
           echo "Usage database bound as PREVIEW_USAGE"
       - name: Deploy isolated preview Worker
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json --name "alif-preview-pr-${{ github.event.pull_request.number }}"
       # Cloud narration and speech checking for testers. The Google keys are installed only together
       # with PREVIEW_ACCESS_CODE, which the Worker checks on every speech request, and with the usage
@@ -59,7 +60,7 @@ jobs:
       - name: Enable cloud speech for testers
         if: steps.usage.outcome == 'success'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           PREVIEW_ACCESS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE }}
           GOOGLE_TTS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_TTS_API_KEY || secrets.GOOGLE_TTS_API_KEY }}
           GOOGLE_STT_API_KEY: ${{ secrets.PREVIEW_GOOGLE_STT_API_KEY || secrets.GOOGLE_STT_API_KEY }}
