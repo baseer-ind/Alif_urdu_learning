@@ -2011,6 +2011,12 @@
    "bytes": 2976
   },
   {
+   "text": "بولنے",
+   "rate": 1,
+   "file": "74aa3e8db864fee7424f6861bbacf5660a1363065ebb68c39dea4c95f6abf828.mp3",
+   "bytes": 6624
+  },
+  {
    "text": "بی",
    "rate": 1,
    "file": "1d0e4c7a5d4484c53a240cc9eecf86b9d8e29b5a4696318a4311d094a64f9d34.mp3",
@@ -2225,6 +2231,12 @@
    "rate": 1,
    "file": "803fb3040eb04462c12de888066ac8b6896a91b6e3193243f3b1af25a5202536.mp3",
    "bytes": 3264
+  },
+  {
+   "text": "پڑھتے",
+   "rate": 1,
+   "file": "01af4c2fb596b0db8ecbbb15bd99247e410c980a43aaab334c102f7a2ed53eb5.mp3",
+   "bytes": 2496
   },
   {
    "text": "پڑی",
@@ -3083,6 +3095,12 @@
    "rate": 1,
    "file": "047620f3053bfcdcbc5db08640666bffdf7fd72f4532c28edabb92b1c097f1fc.mp3",
    "bytes": 4032
+  },
+  {
+   "text": "چیونٹی",
+   "rate": 1,
+   "file": "321f5f1023c48580fe83c147aea95c55b3f4f239ca7272aff2f7f624ef8f6560.mp3",
+   "bytes": 3552
   },
   {
    "text": "چیونٹی نے اسے کھانا دیا اور محنت کا سبق سکھایا۔",
@@ -4801,6 +4819,12 @@
    "bytes": 3264
   },
   {
+   "text": "کھایا",
+   "rate": 1,
+   "file": "4d22e4dac8a3e4cfa5659f8366ec0e836cfc1cf9abaac8ab7b88f938f4e2de16.mp3",
+   "bytes": 3264
+  },
+  {
    "text": "کھٹے",
    "rate": 1,
    "file": "2eb34e129499fc118bb62d45ab2205ea72a7c182160571b14dc91130877c9d27.mp3",
@@ -5107,6 +5131,12 @@
    "bytes": 5472
   },
   {
+   "text": "گرمیوں میں ایک چیونٹی کام کرتی تھی۔",
+   "rate": 1,
+   "file": "0e87de521ba2281b2b4577ac3089e6cb76315ebcae67f83faa62ff249ad8c74c.mp3",
+   "bytes": 9504
+  },
+  {
    "text": "گزر",
    "rate": 1,
    "file": "4214be750233fee4aa539fb428ac1a21325bcc94c538e49567995f864189da37.mp3",
@@ -5281,6 +5311,18 @@
    "bytes": 6912
   },
   {
+   "text": "لڑکوں",
+   "rate": 1,
+   "file": "b215b9b3d4b53b6f69ea0e9ea54e24966b8f7ec3ee384064f54151477f65ed45.mp3",
+   "bytes": 3936
+  },
+  {
+   "text": "لڑکوں نے کھانا کھایا",
+   "rate": 1,
+   "file": "37dca230623ea8bfeb9b3f559c537f75baf88ed1704e5e2015c1ee0e6e7aa85c.mp3",
+   "bytes": 6624
+  },
+  {
    "text": "لڑکی",
    "rate": 1,
    "file": "f6ae74accc043670edc8cf1d1f565a3dbae9d080969db746eab2aecfa52a7c1c.mp3",
@@ -5321,6 +5363,12 @@
    "rate": 1,
    "file": "e8b6fb440a7270e9e09d78a643551aa17af41c13c1b97d05eade9c42f8ca97e5.mp3",
    "bytes": 6624
+  },
+  {
+   "text": "لڑکے کھانا کھاتے ہیں",
+   "rate": 1,
+   "file": "55bbdc397a97309b2028e697cc594d9bd3d1ab5b955f4f0adcc80b2c3149dcf2.mp3",
+   "bytes": 6912
   },
   {
    "text": "لڑکے کو جھوٹ بولنے کی وجہ سے بہت نقصان ہوا۔",
@@ -6191,6 +6239,12 @@
    "rate": 1,
    "file": "8467ba4108e051e37579315b9f9e5e1c2002dae9fcf3bb7b85a42e9ece4177d3.mp3",
    "bytes": 6912
+  },
+  {
+   "text": "ہم مل کر کتاب پڑھتے ہیں۔",
+   "rate": 1,
+   "file": "6583f5e5faa88b9c3c35c0ed5db017ba2aacc215566028e2b3dfea2f1d3f3a22.mp3",
+   "bytes": 8544
   },
   {
    "text": "ہم مل کر کھانا کھاتے ہیں۔",
