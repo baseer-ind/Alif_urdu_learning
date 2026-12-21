@@ -17,23 +17,31 @@ const jobs = [
 ];
 const items: {text: string; rate: number; file: string; bytes: number}[] = [];
 let made = 0, chars = 0;
+const failed: string[] = [];
 const synth = async (text: string, rate: number) => {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  let last = '';
+  for (let attempt = 1; attempt <= 5; attempt++) {
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {method: 'POST',
       headers: {'X-Goog-Api-Key': key, 'Content-Type': 'application/json'},
       body: JSON.stringify({input: {text}, voice: {languageCode: 'ur-IN', name: defaultUrduVoice}, audioConfig: {audioEncoding: 'MP3', speakingRate: rate}})});
-    const j = await r.json() as {audioContent?: string};
+    const j = await r.json() as {audioContent?: string; error?: {message?: string}};
     if (r.ok && j.audioContent) return Buffer.from(j.audioContent, 'base64');
-    await new Promise(res => setTimeout(res, 2000 * attempt));
+    last = `${r.status} ${(j.error?.message ?? '').replace(/AIza[0-9A-Za-z_-]{20,}/g, '[key]').slice(0, 200)}`;
+    await new Promise(res => setTimeout(res, 3000 * attempt));
   }
-  throw new Error(`Synthesis failed for a ${text.length}-character text`);
+  failed.push(`${rate} | ${text} | ${last}`);
+  return undefined;
 };
 const queue = [...jobs];
 await Promise.all(Array.from({length: 4}, async () => {
   for (let job = queue.shift(); job; job = queue.shift()) {
     const rate = speakingRate(job.slow);
     const file = `${await audioHash(job.text, `${defaultUrduVoice}@${rate}`)}.mp3`;
-    if (!existsSync(`${dir}/${file}`)) {writeFileSync(`${dir}/${file}`, await synth(job.text, rate)); made++; chars += job.text.length;}
+    if (!existsSync(`${dir}/${file}`)) {
+      const mp3 = await synth(job.text, rate);
+      if (!mp3) continue; // left out of the manifest; the app synthesises it on demand
+      writeFileSync(`${dir}/${file}`, mp3); made++; chars += job.text.length;
+    }
     items.push({text: job.text, rate, file, bytes: statSync(`${dir}/${file}`).size});
   }
 }));
@@ -41,4 +49,5 @@ items.sort((a, b) => a.rate - b.rate || a.text.localeCompare(b.text));
 const previous = existsSync(`${dir}/manifest.json`) ? readFileSync(`${dir}/manifest.json`, 'utf8') : '';
 const manifest = JSON.stringify({version: audioLibrary.split('/').pop(), voice: defaultUrduVoice, rates: {normal: speakingRate(), slow: speakingRate(true)}, items}, null, 1);
 if (manifest !== previous) writeFileSync(`${dir}/manifest.json`, manifest);
+for (const f of failed) console.log(`FAILED ${f}`);
 console.log(`${items.length} recordings (${made} new, ${chars} characters synthesised), ${(items.reduce((t, i) => t + i.bytes, 0) / 1048576).toFixed(1)} MB`);
