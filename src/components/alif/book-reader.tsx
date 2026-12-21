@@ -4,10 +4,11 @@ import {ArrowLeft,ArrowRight,Play,Square,Trophy,Volume2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot} from '@/components/alif/shell';
 import {StoryArt} from '@/lib/story-art';
-import {useProgress,celebrate} from '@/lib/progress';
-import {playUrduAudio} from '@/lib/urdu-audio';
-import {requestUrduAudio} from '@/lib/urdu-tts-client';
-import {award,localDate} from '@/lib/learning';
+import {useProgress,useSpeech,celebrate} from '@/lib/progress';
+import {spokenWords} from '@/lib/urdu-tts-content';
+import {requestUrduAudio,cloudAudioReason} from '@/lib/urdu-tts-client';
+import {toast} from 'sonner';
+import {award,localDate,text} from '@/lib/learning';
 import {sourceLabel} from '@/lib/curriculum';
 import {storyCopy,storyTask,bookPageTask,type Story} from '@/lib/stories';
 
@@ -32,6 +33,7 @@ function speakEnglish(text:string) {
 export function BookReader({story}:{story:Story}) {
   const book=story.book!;
   const {progress,setProgress,t}=useProgress();
+  const {speak}=useSpeech();
   const [lang,setLang]=useState<ReadLang>('ur');
   const [page,setPage]=useState(0);
   const [cur,setCur]=useState(0);
@@ -71,7 +73,7 @@ export function BookReader({story}:{story:Story}) {
   const say=(word:string)=>{
     const c=clean(word,lang);
     if (!c) return;
-    if (lang==='ur') playUrduAudio(c);
+    if (lang==='ur') speak(spokenWords(word)[0] ?? c); // cloud voice, diacritics kept
     else speakEnglish(c);
   };
   const tapWord=(i:number)=>{
@@ -88,16 +90,22 @@ export function BookReader({story}:{story:Story}) {
       try{const u=new SpeechSynthesisUtterance(c);const v=window.speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-US';u.rate=.9;u.onend=done;u.onerror=done;window.speechSynthesis.speak(u);}catch{done();}
       setTimeout(done,2600);return;
     }
-    requestUrduAudio(c).then(url=>{
-      if(!playingRef.current){done();return;}
-      if(!url){ // no cloud clip — use the device voice, else just pace the highlight
-        try{const u=new SpeechSynthesisUtterance(c);u.lang='ur';u.rate=.85;u.onend=done;u.onerror=done;window.speechSynthesis.speak(u);setTimeout(done,1600);}catch{setTimeout(done,500);}
-        return;
-      }
+    done();
+  });
+
+  // Urdu Listen reads each whole line in one clip, as written (diacritics kept), so the voice has
+  // the sentence's context and pauses at punctuation. Words light up by playback position.
+  const playLine=(line:string,first:number,count:number):Promise<boolean>=>new Promise(resolve=>{
+    requestUrduAudio(line).then(url=>{
+      if(!playingRef.current){resolve(true);return;}
+      if(!url){resolve(false);return;}
       const a=audioRef.current ?? (audioRef.current=new Audio());
-      a.onended=done;a.onerror=done;a.src=url;a.play().catch(done);
-      setTimeout(done,4000); // safety cap per word
-    }).catch(done);
+      let settled=false;const done=(ok:boolean)=>{if(settled)return;settled=true;a.ontimeupdate=null;resolve(ok);};
+      a.onended=()=>done(true);a.onerror=()=>done(false);
+      a.ontimeupdate=()=>{if(a.duration>0)setCur(first+Math.min(count-1,Math.floor(a.currentTime/a.duration*count)));};
+      a.src=url;a.playbackRate=speed==='slow'?.8:speed==='fast'?1.15:1;
+      a.play().catch(()=>done(false));
+    }).catch(()=>resolve(false));
   });
 
   // Listen = read the page to you, highlighting each word as it is spoken.
@@ -107,10 +115,27 @@ export function BookReader({story}:{story:Story}) {
     const a=audioRef.current ?? (audioRef.current=new Audio());
     try{a.play().catch(()=>{});}catch{/* unlock best-effort */}
     playingRef.current=true;setPlaying(true);
-    for(let i=0;i<words.length;i++){
-      if(!playingRef.current)break;
-      setCur(i);
-      await playWord(words[i]!);
+    if(lang==='ur'){
+      let first=0;
+      for(const line of current.lines){
+        const count=line.ur.split(/\s+/).filter(Boolean).length;
+        if(!playingRef.current)break;
+        setCur(first);
+        if(!await playLine(line.ur,first,count)){
+          if(playingRef.current){
+            const status=cloudAudioReason(line.ur);
+            try{toast.error(t(text(`Narration could not play (${status||'network'}). Please try again.`,`आवाज़ नहीं चल सकी (${status||'नेटवर्क'})। फिर कोशिश करें।`,`تعذّر تشغيل الصوت (${status||'الشبكة'}). حاول مرة أخرى.`,`অডিও চালানো গেল না (${status||'নেটওয়ার্ক'})। আবার চেষ্টা করুন।`,`No se pudo reproducir la narración (${status||'red'}). Inténtalo de nuevo.`)),{id:'cloud-audio',duration:6000});}catch{/* optional notice */}
+          }
+          stopKaraoke();return;
+        }
+        first+=count;
+      }
+    } else {
+      for(let i=0;i<words.length;i++){
+        if(!playingRef.current)break;
+        setCur(i);
+        await playWord(words[i]!);
+      }
     }
     if(playingRef.current)setCur(words.length);
     playingRef.current=false;setPlaying(false);

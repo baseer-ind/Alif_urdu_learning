@@ -7,15 +7,15 @@
 name: PR preview
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, closed, labeled]
 concurrency:
-  group: preview-${{ github.event.pull_request.number }}
+  group: preview-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   preview:
-    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.action != 'closed' && github.event.action != 'labeled' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -113,6 +113,25 @@ jobs:
             | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[key]/g; s/[0-9]{6,}/[n]/g' | head -20
           echo "Usage today:"; bunx wrangler d1 execute alif-preview-usage --remote --config .output/server/wrangler.json --json \
             --command "SELECT day, kind, n FROM usage ORDER BY day DESC LIMIT 4" | jq -c '.[0].results'
+  # Human listening comparison of Google's Urdu voices: add the "voice-samples" label to the PR,
+  # then download the voice-samples artifact from the run. About 2,000 characters per voice.
+  voice-samples:
+    if: github.event.action == 'labeled' && github.event.label.name == 'voice-samples' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/voice-samples.ts
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_TTS_API_KEY || secrets.GOOGLE_TTS_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: voice-samples/
+          retention-days: 14
   cleanup:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
