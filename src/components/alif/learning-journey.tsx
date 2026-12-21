@@ -11,7 +11,7 @@ import {Mascot,PageTitle} from '@/components/alif/shell';
 import {LetterLesson,lessonCopy} from '@/components/alif/letter-lesson';
 import {JoiningLesson} from '@/components/alif/joining-lesson';
 import {WritingLesson} from '@/components/alif/writing-lesson';
-import {JourneyContext,type JourneyAttempt} from '@/lib/journey-context';
+import {JourneyContext,completeStage,freshJourney,moveTo,parseJourney,type JourneyAttempt,type JourneyState} from '@/lib/journey-context';
 import {ProgressContext,useProgress} from '@/lib/progress';
 import {getLetter,lessons,letters,text} from '@/lib/learning';
 import type {Skill} from '@/lib/mastery';
@@ -45,21 +45,22 @@ const T={
 const indices=lessons[0]!;const journeyLetters=indices.map(i=>getLetter(i).glyph);
 const words=indices.map(i=>buildWordOf(letters[i]!.word));
 const stages=[{title:T.meet,sub:T.meetSub,Icon:Sparkles},{title:T.join,sub:T.joinSub,Icon:Link2},{title:T.write,sub:T.writeSub,Icon:PenLine},{title:T.recall,sub:T.recallSub,Icon:Brain}];
-const DONE=stages.length;const stageKey='alif-journey-v2';
-type Saved={stage:number;reached:number;log:JourneyAttempt[]};
-const fresh:Saved={stage:0,reached:0,log:[]};
+const DONE=stages.length;const stageKey='alif-journey-v3';const WRITE=2;
 
 export function LearningJourney(){
- const{t}=useProgress();const[s,setS]=useState<Saved>(fresh);const moved=useRef(false);
+ const{t}=useProgress();const[s,setS]=useState<JourneyState>(freshJourney);const moved=useRef(false);
  // Read after hydration so a reload resumes the same stage without a server/client mismatch.
- useEffect(()=>{try{const v=JSON.parse(sessionStorage.getItem(stageKey)??'null') as Saved|null;if(v&&v.stage>=0&&v.stage<=DONE&&Array.isArray(v.log))setS(v);}catch{/* optional */}},[]);
- const save=(f:(x:Saved)=>Saved)=>setS(x=>{const n=f(x);try{sessionStorage.setItem(stageKey,JSON.stringify(n));}catch{/* optional */}return n;});
- const go=(stage:number)=>{save(x=>({...x,stage,reached:Math.max(x.reached,stage)}));toast.dismiss();window.scrollTo({top:0,behavior:'smooth'});};
+ useEffect(()=>{let v=null;try{v=parseJourney(sessionStorage.getItem(stageKey),DONE);}catch{/* optional */}if(v)setS(v);},[]);
+ const save=(f:(x:JourneyState)=>JourneyState)=>setS(x=>{const n=f(x);try{sessionStorage.setItem(stageKey,JSON.stringify(n));}catch{/* optional */}return n;});
+ const show=(f:(x:JourneyState)=>JourneyState)=>{save(f);toast.dismiss();window.scrollTo({top:0,behavior:'smooth'});};
+ const go=(stage:number)=>show(x=>moveTo(x,stage));
+ // A stage's own completion event; writing is open-ended, so its Continue counts only after something was tried.
+ const complete=()=>show(x=>completeStage(x,x.stage,x.stage!==WRITE||x.log.some(a=>a.kind==='trace'||a.kind==='write'||a.kind==='look')));
  // A new stage starts at its first prompt, for keyboard and screen-reader users.
  useEffect(()=>{if(!moved.current){moved.current=true;return;}document.querySelector<HTMLElement>('.jr-stage .il-prompt, .jr-stage h1')?.focus();},[s.stage]);
- const journey={letters:journeyLetters,words,next:{label:t(T.toRecall),go:()=>go(s.stage+1)},log:(a:JourneyAttempt)=>save(x=>({...x,log:[...x.log,a]}))};
+ const journey={letters:journeyLetters,words,next:{label:t(T.toRecall),go:complete},log:(a:JourneyAttempt)=>save(x=>({...x,log:[...x.log,a]}))};
  return <div className="jr">
-  <nav className="jr-path" aria-label={t(T.path)}><ol>{stages.map((st,i)=>{const state=i===s.stage?'now':i<s.reached?'done':'next';
+  <nav className="jr-path" aria-label={t(T.path)}><ol>{stages.map((st,i)=>{const state=i===s.stage?'now':s.done.includes(i)?'done':'next';
    return <li key={i} className={state}><button type="button" onClick={()=>go(i)} aria-current={i===s.stage?'step':undefined}>
     <span className="jr-node">{state==='done'?<Check size={18} aria-hidden="true"/>:<st.Icon size={18} aria-hidden="true"/>}</span>
     <span className="jr-label"><strong>{t(st.title)}</strong><small>{t(st.sub)}</small></span></button></li>;})}</ol>
@@ -67,7 +68,7 @@ export function LearningJourney(){
   <div className="jr-stage" key={s.stage}>
    <Sandbox><JourneyContext.Provider value={journey}>
     {s.stage===0?<LetterLesson day={1} indices={indices}/>:s.stage===1?<JoiningLesson phase="guided"/>:s.stage===2?<WritingLesson/>:s.stage===3?<JoiningLesson phase="recall"/>
-    :<JourneyDone log={s.log} onAgain={()=>{save(()=>fresh);toast.dismiss();}}/>}
+    :<JourneyDone log={s.log} onAgain={()=>{save(()=>freshJourney);toast.dismiss();}}/>}
    </JourneyContext.Provider></Sandbox>
   </div>
  </div>;

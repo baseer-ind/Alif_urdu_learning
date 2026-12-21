@@ -136,3 +136,9 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - Accounts or cloud sync.
 - Payments.
 - New dependencies, unless a slice cannot be done without one. If that happens, it is raised for approval first.
+
+## Next milestone: sentence reading (not started)
+
+The letters journey (`/lesson/journey`, PR 18) ends at single words. The next milestone is a
+sentence-reading step built from curriculum sentences only, reading the journey's words in context.
+Not part of PR 18. PRs 16, 17 and 18 stay unmerged until educator verification and release requirements are met.
