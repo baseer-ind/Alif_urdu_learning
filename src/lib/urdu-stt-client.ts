@@ -3,7 +3,7 @@
 // onUnavailable/onError (with a short reason, for diagnostics) so the caller can
 // fall back to the browser recognizer. Nothing throws out of startCloudRecognition.
 
-import {accessHeaders} from './review';
+import {accessHeaders, reviewBuild} from './review';
 
 let cloudUnconfigured = false; // once the server answers 503, stop trying this session.
 // After a quota (429), server (5xx) or network failure, skip the cloud for a while so
@@ -123,7 +123,7 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
     stream = s;
     if (stopped) {cleanup(); if (!cancelled) settle(() => h.onError('stopped-before-recording')); return;}
     if (h.onPace) startPace(s);
-    try {recorder = new MediaRecorder(s, {mimeType: picked.mime});}
+    try {recorder = new MediaRecorder(s, {mimeType: picked.mime, ...(reviewBuild ? {audioBitsPerSecond: 32000} : {})});}
     catch {cleanup(); unavailable('recorder-init'); return;}
     recorder.ondataavailable = e => {if (e.data.size) chunks.push(e.data);};
     recorder.onerror = () => {cleanup(); settle(() => h.onError('recorder-error'));};
@@ -158,7 +158,7 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
       settle(() => h.onTranscript(transcript));
     };
     recorder.start();
-    timer = setTimeout(stop, h.maxMs ?? 8000);
+    timer = setTimeout(stop, Math.min(h.maxMs ?? 8000, 15000)); // never longer than 15 s
   }).catch(() => {cleanup(); settle(() => h.onError('mic-permission'));}); // permission denied or no microphone
   return {stop, cancel};
 }

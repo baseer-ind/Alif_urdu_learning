@@ -27,14 +27,37 @@ jobs:
       - run: bun run build
         env:
           VITE_ALIF_REVIEW: '1' # provisional lessons exist only in this review build
+      # Daily tester limits for the paid speech routes live in one small D1 table shared by all
+      # previews. The Worker refuses paid calls (fail closed) when this binding is missing, and
+      # the Google keys below are installed only when this step succeeded.
+      - name: Prepare preview usage limits
+        id: usage
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          HAS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE != '' }}
+        run: |
+          set -euo pipefail
+          [ "$HAS_CODE" = true ] || { echo "No tester access code: no usage database needed."; exit 0; }
+          db=alif-preview-usage
+          find_id() { bunx wrangler d1 list --json | jq -r --arg n "$db" '.[] | select(.name == $n) | .uuid'; }
+          id=$(find_id)
+          if [ -z "$id" ]; then bunx wrangler d1 create "$db" > /dev/null; id=$(find_id); fi
+          [ -n "$id" ]
+          jq --arg id "$id" --arg n "$db" '.d1_databases = [{binding: "PREVIEW_USAGE", database_name: $n, database_id: $id}]' \
+            .output/server/wrangler.json > wrangler.tmp && mv wrangler.tmp .output/server/wrangler.json
+          bunx wrangler d1 execute "$db" --remote --config .output/server/wrangler.json \
+            --command "CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind))" > /dev/null
+          echo "Usage database bound as PREVIEW_USAGE"
       - name: Deploy isolated preview Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json --name "alif-preview-pr-${{ github.event.pull_request.number }}"
       # Cloud narration and speech checking for testers. The Google keys are installed only together
-      # with PREVIEW_ACCESS_CODE, which the Worker checks on every speech request, so the paid routes
-      # are never open to the public. Separate PREVIEW_GOOGLE_* keys are used when present.
+      # with PREVIEW_ACCESS_CODE, which the Worker checks on every speech request, and with the usage
+      # database, so the paid routes are never open to the public or unlimited. Separate PREVIEW_GOOGLE_* keys are used when present.
       - name: Enable cloud speech for testers
+        if: steps.usage.outcome == 'success'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PREVIEW_ACCESS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE }}

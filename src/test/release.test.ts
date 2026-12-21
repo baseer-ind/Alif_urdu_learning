@@ -44,7 +44,7 @@ describe('release candidate: combined safeguards',()=>{
 
 describe('tester access to paid speech routes',()=>{
  afterEach(()=>{vi.unstubAllEnvs();});
- const req=(code?:string)=>new Request('http://x/api',{method:'POST',headers:code?{'x-alif-access':code}:{}});
+ const req=(code?:string)=>new Request('http://x/api',{method:'POST',headers:code?{'x-alif-access-key':code}:{}});
  it('is off when no access code is configured (production)',async()=>{
   vi.stubEnv('PREVIEW_ACCESS_CODE','');const {previewDenied}=await import('@/lib/preview-access.server');
   expect(previewDenied(req())).toBeNull();
@@ -60,5 +60,34 @@ describe('tester access to paid speech routes',()=>{
   const body=(b:object)=>new Request('http://x',{method:'POST',body:JSON.stringify(b)});
   expect((await handleUrduTts(body({text:'ا'}))).status).toBe(401);
   expect((await handleUrduStt(body({audio:'A'.repeat(200)}))).status).toBe(401);
+ });
+ it('counts paid calls per day and kind, refuses past the limit, and fails closed without the database',async()=>{
+  vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');const {previewOverLimit,previewLimits}=await import('@/lib/preview-access.server');
+  const g=globalThis as {__env__?:unknown};const before=g.__env__;
+  try{
+   g.__env__={};expect((await previewOverLimit('stt'))?.status).toBe(503);
+   const rows=new Map<string,number>();
+   g.__env__={PREVIEW_USAGE:{prepare:(sql:string)=>({bind:(day:string,kind:string)=>({first:async()=>{expect(sql).toMatch(/ON CONFLICT/);const n=(rows.get(day+kind)??0)+1;rows.set(day+kind,n);return {n};}})})}};
+   const day=new Date('2026-12-21T10:00:00Z');
+   for(let i=0;i<previewLimits.stt;i++)expect(await previewOverLimit('stt',day)).toBeNull();
+   expect((await previewOverLimit('stt',day))?.status).toBe(429);
+   expect(await previewOverLimit('tts',day)).toBeNull(); // separate budget
+   expect(await previewOverLimit('stt',new Date('2026-12-22T00:00:01Z'))).toBeNull(); // new UTC day
+   g.__env__={PREVIEW_USAGE:{prepare:()=>({bind:()=>({first:async()=>{throw new Error('down');}})})}};
+   expect((await previewOverLimit('tts',day))?.status).toBe(503);
+   vi.stubEnv('PREVIEW_ACCESS_CODE','');expect(await previewOverLimit('stt',day)).toBeNull(); // production: no limiter
+  }finally{g.__env__=before;}
+ });
+ it('caps tester recordings near 15 s and checks the limit before calling Google',async()=>{
+  vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');vi.stubEnv('GOOGLE_STT_API_KEY','k');
+  const {previewMaxBase64}=await import('@/lib/preview-access.server');const {handleUrduStt}=await import('@/lib/urdu-stt.server');
+  const g=globalThis as {__env__?:unknown};const before=g.__env__;g.__env__={};
+  const fetchSpy=vi.spyOn(globalThis,'fetch');
+  try{
+   const post=(audio:string)=>handleUrduStt(new Request('http://x',{method:'POST',headers:{'x-alif-access-key':'tester-code-123'},body:JSON.stringify({audio})}));
+   expect((await post('A'.repeat(previewMaxBase64+5000))).status).toBe(413);
+   expect((await post('A'.repeat(200))).status).toBe(503); // no usage database: refused before Google
+   expect(fetchSpy).not.toHaveBeenCalled();
+  }finally{g.__env__=before;fetchSpy.mockRestore();}
  });
 });

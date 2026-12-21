@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {safeProviderMessage} from './safe-log';
-import {previewDenied} from './preview-access.server';
+import {previewDenied, previewOverLimit} from './preview-access.server';
 import {audioHash, defaultUrduVoice, normalizeUrduVoice, seededAudioTexts, urduVoices, type UrduVoice} from './urdu-tts-content';
 
 const schema = z.object({text: z.string().trim().min(1).max(500), voice: z.string().max(100).default(defaultUrduVoice).transform(normalizeUrduVoice).pipe(z.enum(urduVoices))}).strict();
@@ -66,6 +66,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
   }
   const key = process.env['GOOGLE_TTS_API_KEY'];
   if (!key) return Response.json({error:'Urdu narration is not available yet.'}, {status:503});
+  const over = await previewOverLimit('tts'); if (over) return over; // after the cache: only Google calls count
   let response:Response;
    let message='Google could not generate Urdu narration.';
    const signal=AbortSignal.timeout(20000);
