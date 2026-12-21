@@ -78,6 +78,41 @@ jobs:
               echo "$name not set; skipping"
             fi
           done
+      # Live check of the paid speech path with the tester code (never printed). Prints only
+      # statuses, audio length and loudness, the transcript, usage counts and the Worker's own
+      # (key-redacted) error lines, so a silent preview shows why. Costs 1 narration + 1 check.
+      - name: Smoke-test cloud speech
+        if: steps.usage.outcome == 'success'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIEW_ACCESS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE }}
+          WORKER: alif-preview-pr-${{ github.event.pull_request.number }}
+        run: |
+          [ "${#PREVIEW_ACCESS_CODE}" -ge 12 ] || exit 0
+          url="https://$WORKER.ataulnadeem.workers.dev/api/public"
+          command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          bunx wrangler tail "$WORKER" --format json > tail.log 2>/dev/null & tail_pid=$!
+          sleep 15
+          code=$(curl -s -o tts.json -w '%{http_code}' -X POST "$url/urdu-tts" -H 'content-type: application/json' \
+            -H "x-alif-access-key: $PREVIEW_ACCESS_CODE" -d '{"text":"پانی"}')
+          echo "TTS HTTP $code"; jq -c 'if .url then {url: (.url[0:30] + "…")} else . end' tts.json || head -c 300 tts.json
+          src=$(jq -r '.url // empty' tts.json)
+          if [[ "$src" == data:audio/* ]]; then printf '%s' "${src#*,}" | base64 -d > tts.mp3; elif [ -n "$src" ]; then curl -s -o tts.mp3 "$src"; fi
+          if [ -s tts.mp3 ]; then
+            echo "MP3 bytes $(stat -c %s tts.mp3), seconds $(ffprobe -v error -show_entries format=duration -of csv=p=0 tts.mp3)"
+            ffmpeg -hide_banner -i tts.mp3 -af volumedetect -f null - 2>&1 | grep -o 'mean_volume.*\|max_volume.*'
+            ffmpeg -loglevel error -y -i tts.mp3 -ar 48000 -ac 1 -c:a libopus -b:a 32k stt.webm
+            printf '{"audio":"%s","encoding":"WEBM_OPUS"}' "$(base64 -w0 stt.webm)" > stt.json
+            code=$(curl -s -o stt.out -w '%{http_code}' -X POST "$url/urdu-stt" -H 'content-type: application/json' \
+              -H "x-alif-access-key: $PREVIEW_ACCESS_CODE" --data-binary @stt.json)
+            echo "STT HTTP $code: $(head -c 300 stt.out)"
+          fi
+          sleep 5; kill $tail_pid 2>/dev/null || true
+          echo "Worker errors:"; jq -r '.logs[]?.message[]? // empty, .exceptions[]?.message // empty' tail.log 2>/dev/null \
+            | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[key]/g; s/[0-9]{6,}/[n]/g' | head -20
+          echo "Usage today:"; bunx wrangler d1 execute alif-preview-usage --remote --config .output/server/wrangler.json --json \
+            --command "SELECT day, kind, n FROM usage ORDER BY day DESC LIMIT 4" | jq -c '.[0].results'
   cleanup:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest

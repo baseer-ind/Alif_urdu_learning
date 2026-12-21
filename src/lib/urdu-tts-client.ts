@@ -6,6 +6,7 @@ type CachedAudio = {url:string; expires:number};
 const urls = new Map<string, CachedAudio>();
 const pending = new Map<string, Promise<string | undefined>>();
 const failures = new Map<string, number>();
+const reasons = new Map<string, number>(); // HTTP status of the last failure, 0 for network or bad data
 const listeners = new Set<() => void>();
 let revision = 0;
 const cacheLifetime = 6 * 24 * 60 * 60 * 1000;
@@ -68,6 +69,7 @@ export function getCachedUrduUrl(text:string, voice:UrduVoice = defaultUrduVoice
   return cached.url;
 }
 export const isCloudAudioLoading = (text:string) => pending.has(cacheKey(text, defaultUrduVoice));
+export const cloudAudioReason = (text:string) => reasons.get(cacheKey(text, defaultUrduVoice));
 export const cloudAudioFailed = (text:string) => (failures.get(cacheKey(text, defaultUrduVoice)) ?? 0) > Date.now();
 
 // This optional service never rejects, including when called without a catch.
@@ -82,14 +84,15 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
   const request = Promise.resolve().then(async () => {
     try {
       const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json',...accessHeaders()}, body:JSON.stringify({text, voice}), signal:AbortSignal.timeout(25000)});
-      if (!response.ok) throw new Error('Narration request failed');
+      if (!response.ok) {reasons.set(key, response.status); throw new Error('Narration request failed');}
+      reasons.delete(key);
       const result = await response.json();
       if (!result || !isUrduAudioSource(result.url)) throw new Error('Invalid narration URL');
       const record = {url:result.url, expires:Date.now() + cacheLifetime};
-      urls.set(key, record); failures.delete(key);
+      urls.set(key, record); failures.delete(key); reasons.delete(key);
       if (persistable(record.url)) {try {localStorage.setItem(key, JSON.stringify(record));} catch { /* Memory cache still works. */ }}
       return record.url;
-    } catch {failures.set(key, Date.now() + retryDelay); return undefined;}
+    } catch {if (!reasons.has(key)) reasons.set(key, 0); failures.set(key, Date.now() + retryDelay); return undefined;}
     finally {pending.delete(key); changed();}
   });
   pending.set(key, request); changed();
