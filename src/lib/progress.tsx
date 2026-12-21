@@ -29,6 +29,7 @@ export function saveProgress(storage:Storage,progress:Progress):boolean {
 }
 const restoredMessage=text('Your saved progress was damaged, so Alif restored it from the last good copy.','आपकी सहेजी गई प्रगति खराब हो गई थी, इसलिए Alif ने उसे पिछली सही कॉपी से वापस ला दिया।','كان تقدّمك المحفوظ تالفًا، فاستعاده Alif من آخر نسخة سليمة.','তোমার সংরক্ষিত অগ্রগতি নষ্ট হয়ে গিয়েছিল, তাই Alif শেষ ঠিক কপি থেকে তা ফিরিয়ে এনেছে।','Tu progreso guardado estaba dañado, así que Alif lo recuperó de la última copia buena.','آپ کی محفوظ پیش رفت خراب ہو گئی تھی، اس لیے Alif نے اسے پچھلی درست کاپی سے بحال کر دیا۔');
 const Context=createContext<{progress:Progress;ready:boolean;storageOk:boolean;setProgress:React.Dispatch<React.SetStateAction<Progress>>;t:(s:Text)=>string;language:Language;reward:(task:string,xp:number,day?:number)=>void}|null>(null);
+export {Context as ProgressContext};
 export function ProgressProvider({children}:{children:ReactNode}) {
  // Narration is fetched per lesson (see lesson.$day.tsx) or on tap, never for the whole course at load.
  useEffect(()=>{try{initializeUrduAudio();}catch{/* Narration is optional. */}},[]);

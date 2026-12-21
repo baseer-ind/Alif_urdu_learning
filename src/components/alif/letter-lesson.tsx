@@ -5,7 +5,7 @@
 // Letters missed once come back at the end of the same lesson.
 import {Link} from '@tanstack/react-router';
 import {toast} from 'sonner';
-import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {useContext,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {ArrowLeft,ArrowRight,Lightbulb,Pause,Play,Volume2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
@@ -19,6 +19,7 @@ import {explainMistake,findOptions,markOf,markText} from '@/lib/letter-marks';
 import {levelOf,recordAttempt,type ExerciseKind} from '@/lib/mastery';
 import {getAudioFailures,getAudioStarts,isUrduAudioPlaying,subscribeUrduAudio} from '@/lib/urdu-audio';
 import {useFinish} from '@/lib/lesson-finish';
+import {JourneyContext} from '@/lib/journey-context';
 
 const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(\w+)\}/g,(_,k:string)=>v[k]??'');
 export const lessonCopy={
@@ -52,23 +53,23 @@ export const lessonCopy={
 
 type Task = {type:'meet'|'find'|'listen';letter:number;replay?:boolean}|{type:'match'};
 type Outcome = {letter:number;kind:ExerciseKind;wrong:number;hints:number};
-const autoKey='alif-auto-continue';
-function readAuto(){try{const v=localStorage.getItem(autoKey);if(v)return v==='1';}catch{/* storage optional */}
+export const autoKey='alif-auto-continue';
+export function readAuto(){try{const v=localStorage.getItem(autoKey);if(v)return v==='1';}catch{/* storage optional */}
  return !(typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);}
 // Audio already allowed by an earlier tap on this page, so a new step may speak by itself.
 const mayAutoplay=()=>typeof navigator!=='undefined'&&Boolean((navigator as Navigator&{userActivation?:{hasBeenActive:boolean}}).userActivation?.hasBeenActive);
 
 export function LetterLesson({day,indices}:{day:number;indices:number[]}){
- const{progress,setProgress,t}=useProgress();const{finish}=useFinish(day);
+ const{progress,setProgress,t}=useProgress();const{finish}=useFinish(day);const journey=useContext(JourneyContext);
  const child=progress.learner!=='adult';
  const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},{type:'listen',letter:l}] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
  const[at,setAt]=useState(0);const[done,setDone]=useState<number|null>(null);const[auto,setAuto]=useState(readAuto);
  const missed=useRef(new Set<number>());const finished=useRef(false);const stepRef=useRef<HTMLDivElement>(null);
  // After any move to a new step (automatic or not) put focus on its prompt, so keyboard and screen-reader users start there.
  useEffect(()=>{if(at>0)stepRef.current?.querySelector<HTMLElement>('.il-prompt')?.focus();},[at]);
- const record=(o:Outcome)=>{const g=getLetter(o.letter).glyph;setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${g}`,{kind:o.kind,wrong:o.wrong,hints:o.hints},localDate())}));
+ const record=(o:Outcome)=>{const g=getLetter(o.letter).glyph;journey?.log({kind:'letter',glyph:g,clean:o.wrong+o.hints===0});setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${g}`,{kind:o.kind,wrong:o.wrong,hints:o.hints},localDate())}));
   if(o.wrong+o.hints>0&&!missed.current.has(o.letter)){missed.current.add(o.letter);setQueue(q=>[...q,{type:'find',letter:o.letter,replay:true}]);}};
- const advance=()=>{if(at+1<queue.length){setAt(at+1);return;}if(!finished.current){finished.current=true;setDone(finish());}};
+ const advance=()=>{if(at+1<queue.length){setAt(at+1);return;}if(!finished.current){finished.current=true;if(journey){journey.next.go();return;}setDone(finish());}};// journey: no XP or completion, straight on
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  if(done!==null)return <LessonSummary day={day} indices={indices} earned={done} missed={missed.current}/>;
  const task=queue[at]!;
@@ -85,17 +86,17 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  </div>;
 }
 
-function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{children}</p></div>;}
+export function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{children}</p></div>;}
 
 // Moves on only after a clean answer, once audio has finished, after a pause long enough to read the praise.
-function useAutoAdvance(on:boolean,onGo:()=>void,delay:number){
+export function useAutoAdvance(on:boolean,onGo:()=>void,delay:number){
  const[counting,setCounting]=useState(false);const go=useRef(onGo);go.current=onGo;
  useEffect(()=>{if(!on)return;let timer:ReturnType<typeof setTimeout>;let stopped=false;
   const wait=()=>{if(stopped)return;if(isUrduAudioPlaying()){timer=setTimeout(wait,150);return;}setCounting(true);timer=setTimeout(()=>{if(!stopped)go.current();},delay);};
   timer=setTimeout(wait,250);return()=>{stopped=true;clearTimeout(timer);setCounting(false);};},[on,delay]);
  return counting;
 }
-function ActionBar({ready,counting,delay,onNext,children}:{ready:boolean;counting:boolean;delay:number;onNext:()=>void;children?:React.ReactNode}){const{t}=useProgress();
+export function ActionBar({ready,counting,delay,onNext,children}:{ready:boolean;counting:boolean;delay:number;onNext:()=>void;children?:React.ReactNode}){const{t}=useProgress();
  return <div className="lesson-actions il-actions">{children}{ready&&<Button variant="learn" className={`il-continue ${counting?'counting':''}`} style={{'--auto-delay':`${delay}ms`} as React.CSSProperties} onClick={onNext} autoFocus>{t(copy.next)}<ArrowRight/></Button>}</div>;}
 
 // Whether sound really played during this step, or the device reported that it cannot play it.

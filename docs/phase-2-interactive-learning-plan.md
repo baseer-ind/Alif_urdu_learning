@@ -118,7 +118,7 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - **Results.** The finish screen shows each letter: right first time or practised after a mistake, and its level.
 
 ### Needs an Urdu teacher's review before wider rollout
-- The complete 38-letter sheet is in `docs/letter-marks-verification.md`, marked as awaiting Urdu educator verification.
+- The complete 38-letter sheet is in `docs/educator-review-package.md` (Part A), marked as awaiting Urdu educator verification.
 - The marks table and its six translations (`src/lib/letter-marks.ts`). It is limited to dots and marks on the isolated letter forms. It says nothing about pronunciation beyond the curriculum's own sound labels.
 - The feedback wording in all six languages.
 - **Urdu names for the letters.** The curriculum has only Latin names (Te, Tte), so the Urdu interface shows those. I have not invented Urdu-script names.
@@ -136,3 +136,9 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - Accounts or cloud sync.
 - Payments.
 - New dependencies, unless a slice cannot be done without one. If that happens, it is raised for approval first.
+
+## Next milestone: sentence reading (not started)
+
+The letters journey (`/lesson/journey`, PR 18) ends at single words. The next milestone is a
+sentence-reading step built from curriculum sentences only, reading the journey's words in context.
+Not part of PR 18. PRs 16, 17 and 18 stay unmerged until educator verification and release requirements are met.
