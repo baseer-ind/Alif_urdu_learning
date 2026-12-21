@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {award,normalizeProgress} from '@/lib/learning';
 import {parseAssist} from '@/lib/handwriting';
@@ -86,8 +87,19 @@ describe('tester access to paid speech routes',()=>{
   try{
    const post=(audio:string)=>handleUrduStt(new Request('http://x',{method:'POST',headers:{'x-alif-access-key':'tester-code-123'},body:JSON.stringify({audio})}));
    expect((await post('A'.repeat(previewMaxBase64+5000))).status).toBe(413);
-   expect((await post('A'.repeat(200))).status).toBe(503); // no usage database: refused before Google
+   const fx=(f:string)=>readFileSync('src/test/fixtures/'+f).toString('base64');
+   expect((await post('A'.repeat(200))).status).toBe(400); // not a recording
+   for(const f of ['chrome17.webm','long17.ogg'])expect((await post(fx(f))).status).toBe(413); // over 15 s, small files
+   for(const f of ['chrome3.webm','short3.ogg'])expect((await post(fx(f))).status).toBe(503); // no usage database: refused before Google
    expect(fetchSpy).not.toHaveBeenCalled();
   }finally{g.__env__=before;fetchSpy.mockRestore();}
+ });
+ it('reads recording length from the container, not the file size',async()=>{
+  const {audioSeconds}=await import('@/lib/audio-duration');
+  const sec=(f:string)=>audioSeconds(new Uint8Array(readFileSync('src/test/fixtures/'+f)));
+  expect(sec('chrome3.webm')).toBeCloseTo(2.9,0);expect(sec('chrome17.webm')).toBeCloseTo(16.9,0);
+  expect(sec('long17.ogg')).toBeCloseTo(17,0);expect(sec('short3.ogg')).toBeCloseTo(3,0);
+  expect(audioSeconds(new Uint8Array(64))).toBeUndefined();
+  expect(audioSeconds(new Uint8Array(readFileSync('src/test/fixtures/chrome3.webm')).slice(0,40))).toBeUndefined();
  });
 });

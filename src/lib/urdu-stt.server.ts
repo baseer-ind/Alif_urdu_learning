@@ -4,6 +4,7 @@
 // capped here; the real bill guard is a per-day quota set on the API key in
 // Google Cloud (budget alerts only warn, they don't stop spend).
 import {safeProviderMessage} from './safe-log';
+import {audioSeconds} from './audio-duration';
 import {previewDenied, previewMaxBase64, previewOverLimit} from './preview-access.server';
 
 const MAX_BASE64 = 1_400_000; // ~1 MB of Opus audio ≈ 15s of speech
@@ -28,6 +29,11 @@ export async function handleUrduStt(request: Request): Promise<Response> {
     return Response.json({error: 'Provide a short base64 audio recording.'}, {status: 400});
   }
   const encoding = body.encoding === 'OGG_OPUS' ? 'OGG_OPUS' : 'WEBM_OPUS';
+  if (process.env['PREVIEW_ACCESS_CODE']) { // tester preview: length read from the audio itself
+    const seconds = audioSeconds(Uint8Array.from(atob(audio), c => c.charCodeAt(0)));
+    if (seconds === undefined) return Response.json({error: 'Send a WebM or Ogg Opus recording.'}, {status: 400});
+    if (seconds > 15.5) return Response.json({error: 'Recordings can be at most 15 seconds.'}, {status: 413});
+  }
 
   // A dedicated STT key is preferred (restrict it to Speech-to-Text and set a
   // daily quota); the TTS key is accepted as a fallback for single-key setups.
