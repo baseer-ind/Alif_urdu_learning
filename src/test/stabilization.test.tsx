@@ -21,7 +21,7 @@ class QuotaStorage implements Storage {
  clear(){this.data.clear();}
  [name:string]:unknown;
 }
-const narration=(text:string)=>`alif-urdu-audio-v1:ur-IN-Chirp3-HD-Aoede:${text}`;
+const narration=(text:string)=>`alif-urdu-audio-v2:ur-IN-Chirp3-HD-Algieba:${text}`;
 const signed=(expires=Date.now()+1e6)=>JSON.stringify({url:'https://audio.example/a.mp3',expires});
 const inline=(size:number)=>JSON.stringify({url:'data:audio/mp3;base64,'+'A'.repeat(size),expires:Date.now()+1e6});
 const progress={...initialProgress,language:'en' as const,xp:250,completed:[1,2,3],tasks:['lesson-1','lesson-2','lesson-3']};

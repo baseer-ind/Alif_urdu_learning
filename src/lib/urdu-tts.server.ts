@@ -1,9 +1,9 @@
 import {z} from 'zod';
 import {safeProviderMessage} from './safe-log';
 import {previewDenied, previewOverLimit} from './preview-access.server';
-import {audioHash, defaultUrduVoice, normalizeUrduVoice, seededAudioTexts, urduVoices, type UrduVoice} from './urdu-tts-content';
+import {audioHash, defaultUrduVoice, normalizeUrduVoice, seededAudioTexts, speakingRate, urduVoices, type UrduVoice} from './urdu-tts-content';
 
-const schema = z.object({text: z.string().trim().min(1).max(500), voice: z.string().max(100).default(defaultUrduVoice).transform(normalizeUrduVoice).pipe(z.enum(urduVoices))}).strict();
+const schema = z.object({text: z.string().trim().min(1).max(500), slow: z.boolean().optional(), voice: z.string().max(100).default(defaultUrduVoice).transform(normalizeUrduVoice).pipe(z.enum(urduVoices))}).strict();
 const allowedTexts = new Set(seededAudioTexts);
 const bucketName = 'urdu-audio';
 const linkLifetime = 7 * 24 * 60 * 60;
@@ -21,7 +21,8 @@ export async function handleUrduTts(request: Request): Promise<Response> {
   } catch { return Response.json({error:'Send a JSON body with Urdu text.'}, {status:400}); }
   const parsed = schema.safeParse(body);
    if (!parsed.success) return Response.json({error:'Provide text and a supported Urdu Chirp 3 HD or Wavenet voice.'}, {status:400});
-  const {text, voice} = parsed.data;
+  const {text, voice, slow} = parsed.data;
+  const rate = speakingRate(slow);
   if (!allowedTexts.has(text)) return Response.json({error:'Audio is available for the current Urdu curriculum only.'}, {status:403});
    let actualVoice:UrduVoice = voice;
    const audioResponse = (url:string) => Response.json({url, voice:actualVoice}, {headers:{'Cache-Control':'no-store'}});
@@ -37,7 +38,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
   await optionalStorage(async()=>{
     const {supabaseAdmin} = await import('@/integrations/supabase/client.server');
     const storage = supabaseAdmin.storage.from(bucketName);
-     const audioPath = async () => `${await audioHash(text, actualVoice)}.mp3`;
+     const audioPath = async () => `${await audioHash(text, `${actualVoice}@${rate}`)}.mp3`; // rate in the key: no reuse across voices or speeds
      const signedUrl = async (path:string) => {
       const {data,error} = await storage.createSignedUrl(path,linkLifetime);
       if(error || !data)return undefined;
@@ -72,7 +73,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
    const signal=AbortSignal.timeout(20000);
    const synthesize = (name:UrduVoice, minimal=false) => fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
      method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({input:{text},voice:{languageCode:'ur-IN',name},audioConfig:minimal?{audioEncoding:'MP3'}:{audioEncoding:'MP3',speakingRate:0.9}}),
+     body:JSON.stringify({input:{text},voice:{languageCode:'ur-IN',name},audioConfig:minimal?{audioEncoding:'MP3'}:{audioEncoding:'MP3',speakingRate:rate}}),
      signal,
    });
    const errorMessage = async (result:Response) => {

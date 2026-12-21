@@ -96,14 +96,14 @@ export function BookReader({story}:{story:Story}) {
   // Urdu Listen reads each whole line in one clip, as written (diacritics kept), so the voice has
   // the sentence's context and pauses at punctuation. Words light up by playback position.
   const playLine=(line:string,first:number,count:number):Promise<boolean>=>new Promise(resolve=>{
-    requestUrduAudio(line).then(url=>{
+    requestUrduAudio(line,undefined,speed==='slow').then(url=>{
       if(!playingRef.current){resolve(true);return;}
       if(!url){resolve(false);return;}
       const a=audioRef.current ?? (audioRef.current=new Audio());
       let settled=false;const done=(ok:boolean)=>{if(settled)return;settled=true;a.ontimeupdate=null;resolve(ok);};
       a.onended=()=>done(true);a.onerror=()=>done(false);
       a.ontimeupdate=()=>{if(a.duration>0)setCur(first+Math.min(count-1,Math.floor(a.currentTime/a.duration*count)));};
-      a.src=url;a.playbackRate=speed==='slow'?.8:speed==='fast'?1.15:1;
+      a.src=url;a.playbackRate=speed==='fast'?1.15:1; // slow is synthesised at 0.8
       a.play().catch(()=>done(false));
     }).catch(()=>resolve(false));
   });
@@ -123,7 +123,7 @@ export function BookReader({story}:{story:Story}) {
         setCur(first);
         if(!await playLine(line.ur,first,count)){
           if(playingRef.current){
-            const status=cloudAudioReason(line.ur);
+            const status=cloudAudioReason(line.ur,speed==='slow');
             try{toast.error(t(text(`Narration could not play (${status||'network'}). Please try again.`,`आवाज़ नहीं चल सकी (${status||'नेटवर्क'})। फिर कोशिश करें।`,`تعذّر تشغيل الصوت (${status||'الشبكة'}). حاول مرة أخرى.`,`অডিও চালানো গেল না (${status||'নেটওয়ার্ক'})। আবার চেষ্টা করুন।`,`No se pudo reproducir la narración (${status||'red'}). Inténtalo de nuevo.`)),{id:'cloud-audio',duration:6000});}catch{/* optional notice */}
           }
           stopKaraoke();return;

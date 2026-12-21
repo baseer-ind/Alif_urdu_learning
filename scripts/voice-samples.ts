@@ -29,7 +29,7 @@ for (const v of voices.sort((a, b) => a.name.localeCompare(b.name))) {
 }
 writeFileSync('voice-samples/index.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Alif Urdu voice comparison</title><style>body{font:15px system-ui;margin:16px}td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top}.ur{font-size:22px;line-height:2}</style>
-<h1>Alif Urdu voice comparison</h1><p>Current app voice: ur-IN-Chirp3-HD-Aoede (rate 0.9). Each voice reads the same text below.</p>
+<h1>Alif Urdu voice comparison</h1><p>Comparison run before Algieba was chosen (normal = rate 1.0, slow = 0.8). Each voice reads the same text below.</p>
 <p class="ur" dir="rtl" lang="ur">${passage}</p><p class="ur" dir="rtl" lang="ur">${drill}</p>
 <table><tr><th>Voice</th><th>Passage (normal)</th><th>Passage (slow 0.8)</th><th>Letter words</th></tr>${rows.join('\n')}</table>`);
 console.log(`${voices.length} voices, passage ${passage.length} characters`);
