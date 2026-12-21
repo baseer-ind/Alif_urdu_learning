@@ -136,3 +136,24 @@ No payments, accounts or entitlement service are built. Each exercise type and e
 - Accounts or cloud sync.
 - Payments.
 - New dependencies, unless a slice cannot be done without one. If that happens, it is raised for approval first.
+
+## Open release-quality items (letters journey, PR 18)
+
+PR 18 is approved as a prototype and stays unmerged. Before release:
+
+1. Announce completed stages to screen readers (the tick on the path is visual only).
+2. Resume an interrupted exercise after a reload (today a reload keeps the stage and summary, but the exercise restarts).
+
+Educator verification and real-device testing also remain open for PRs 16, 17 and 18.
+
+## Sentence reading and comprehension (prototype, `/lesson/read`)
+
+One course-book story ("The grapes are sour", 5 lines), using only its own curriculum Urdu,
+transliteration and translations. Flow: read each line (tap a word to hear it and see its own
+transliteration; optional full transliteration and audio), choose the line's meaning (wrong answers
+show which line that meaning belongs to), spaced review of lines that needed help (find the Urdu line
+for a meaning), then put the story in order. No XP and nothing saved to progress.
+
+Deliberately left out: word meanings. The curriculum has no word-level glosses for these sentences,
+and looking words up by spelling gives wrong answers (میں is both "I" and "in").
+The story's `ur` translation field holds the English text, so an Urdu-interface learner sees English meanings.
