@@ -34,6 +34,17 @@
 
 Longer writing programmes that adapt by letter family, joined-word and sentence writing, printable practice sheets matching the learner's level, and progress insights for a parent or teacher (letters that need more guidance, wrong starts over time). All of these depend on the verified stroke data first.
 
+## Corrections after first review
+
+- **Wording follows the help level.** With less help, the instructions no longer mention a path, circles or a green dot that are not on screen.
+- **Help is not ability.** The meter is labelled "Help given", with the note "This shows how much help is given, not how well you write". A finished trace says "This is tracing practice, not a handwriting grade".
+- **Watch does not teach a claimed stroke order.** A warning is shown first: "Demonstration only, not teacher-checked". The printed letter is shown and nothing animates until the learner presses "Play the demonstration". The prompts no longer state an order or direction.
+- **No drawing needed.** The Look mode shows the printed shape (letter, form or word) and asks the learner to find it among the other prototype letters, by tap or keyboard.
+
+## Integration note: one list of non-joining letters
+
+The handwriting branch (`src/lib/handwriting.ts`, `stops`) and the joining branch (PR 16, `src/lib/joining.ts`, `nonJoining`, checked with HarfBuzz against the app's font) each define the letters that never join the next letter. The branches are kept separate for now. When they are integrated, keep a single verified shared definition and have both lessons use it. Do not merge PR 16 into this branch just for this.
+
 ## Not done in this prototype
 
 - Educator-approved stroke data.

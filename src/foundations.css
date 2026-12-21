@@ -413,7 +413,7 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .hw-targets button .urdu{font-size:20px;line-height:2.3}
 .hw-targets button small{font:700 11px var(--font-sans);color:var(--muted-foreground);line-height:1}
 .hw-targets button[aria-pressed=true]{border-color:var(--primary);background:var(--secondary)}
-.hw-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--muted);border-radius:var(--r-md);padding:4px}
+.hw-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--muted);border-radius:var(--r-md);padding:4px}
 .hw-modes button{min-height:44px;border:0;border-radius:12px;background:transparent;font:800 14px var(--font-display);color:var(--muted-foreground);cursor:pointer;transition:background var(--t-med),color var(--t-med)}
 .hw-modes button[aria-selected=true]{background:var(--background);color:var(--secondary-foreground);box-shadow:0 1px 3px rgb(25 51 49/.15)}
 .hw-modes button:disabled{opacity:.4;cursor:not-allowed}
@@ -472,3 +472,11 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 @keyframes hw-enter{from{opacity:0;transform:translateY(6px)}}
 @media (max-width:420px){.hw-letter{width:40px;height:40px}.hw-title{font-size:19px}.hw-guide .mascot{width:52px;height:52px}}
 @media (prefers-reduced-motion:reduce){.hw-start .ping,.hw-arrow,.hw-dot.next,.hw-burst circle,.hw-status.warn,.hw-rate{animation:none}.hw-burst{display:none}.hw-filled{transition:none}}
+.hw-warn{margin:0;padding:10px 14px;border-radius:var(--r-md);background:var(--yellow-soft);color:var(--yellow-ink);font-weight:700;font-size:14px;line-height:1.45;border:1px solid #f3d27a}
+.hw-look{display:grid;justify-items:center;gap:0;padding:8px 16px 16px;background:var(--background);border:1px solid var(--border);border-radius:var(--r-lg)}
+.hw-look .urdu{font-size:96px;line-height:2.1}.hw-look strong{font:800 16px var(--font-display);margin-top:-12px}
+.hw-find{margin:0;font:800 15px var(--font-display)}
+.hw-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:10px}
+.hw-options button{min-height:88px;font-size:40px;line-height:2;border-radius:var(--r-md);border:2px solid var(--border);background:var(--background);color:var(--foreground);cursor:pointer;box-shadow:0 3px 0 var(--border)}
+.hw-options button.right{border-color:var(--success);background:var(--success-soft);color:var(--success)}
+.hw-options button.wrong{border-color:#f0b9ad;background:var(--error-soft)}

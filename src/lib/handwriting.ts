@@ -64,6 +64,7 @@ export function inkPath(pts:Pt[]){if(!pts.length)return '';const [x0,y0]=pts[0]!
  let d=`M ${x0} ${y0}`;for(let i=1;i<pts.length-1;i++){const [x,y]=pts[i]!,[nx,ny]=pts[i+1]!;d+=` Q ${x} ${y} ${(x+nx)/2} ${(y+ny)/2}`;}const l=pts.at(-1)!;return d+` L ${l[0]} ${l[1]}`;}
 
 // Positional forms come from the font, via the zero-width joiner; no shape is drawn by hand.
+// shortcut: duplicates the non-joining set in PR 16 (src/lib/joining.ts, checked with HarfBuzz); merge both into one verified shared module when the branches are integrated.
 const ZWJ='\u200D';const stops=new Set('ادڈذرڑزژوے');
 export type Form='alone'|'start'|'middle'|'end';
 export const formsOf=(g:string):Form[]=>stops.has(g)?['alone','end']:['alone','start','middle','end'];
