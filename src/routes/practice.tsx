@@ -1,5 +1,5 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
-import {ArrowRight,CalendarCheck,Mic,PenLine,RotateCcw,Lock} from 'lucide-react';
+import {ArrowRight,CalendarCheck,Mic,PenLine,RotateCcw,Lock,Sparkles} from 'lucide-react';
 import {PageTitle} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
 import {copy,text} from '@/lib/learning';
@@ -7,6 +7,8 @@ import {plan,currentDay,dayUnlocked,dayComplete,dayTitle} from '@/lib/plan';
 
 // The Practise tab: every way to practise in one place, so nothing is more than two taps from any screen.
 export const practiceCopy={
+ journey:text('Letters journey','अक्षर यात्रा','رحلة الحروف','অক্ষর-যাত্রা','Recorrido de letras','حروف کا سفر'),
+ journeySub:text('Preview: meet, join and write letters in one path','पूर्वावलोकन: एक ही राह में अक्षर पहचानें, जोड़ें और लिखें','معاينة: تعرّف على الحروف وصِلها واكتبها في مسار واحد','প্রিভিউ: এক পথে অক্ষর চেনো, জোড়ো আর লেখো','Vista previa: conoce, une y escribe letras en un recorrido','پیش نظارہ: ایک ہی راہ میں حروف پہچانیں، جوڑیں اور لکھیں'),
  tab:text('Practise','अभ्यास','تدريب','অনুশীলন','Practicar','مشق'),
  sub:text('Revise what you have learned, read aloud and write.','जो सीखा उसे दोहराएँ, ज़ोर से पढ़ें और लिखें।','راجع ما تعلّمته، واقرأ بصوت عالٍ، واكتب.','যা শিখেছ তা আবার দেখো, জোরে পড়ো আর লেখো।','Repasa lo aprendido, lee en voz alta y escribe.','جو سیکھا اسے دہرائیں، بلند آواز سے پڑھیں اور لکھیں۔'),
  today:text('Today’s plan','आज की योजना','خطة اليوم','আজকের পরিকল্পনা','El plan de hoy','آج کا منصوبہ'),
@@ -22,6 +24,7 @@ function Practice(){
  const reviewDays=plan.filter(d=>d.activities.some(a=>a.kind==='review'));
  const open=[...reviewDays].reverse().find(d=>dayUnlocked(d.day,progress))??[...plan].reverse().find(d=>d.day<today&&dayComplete(d.day,progress));
  const items=[
+  {key:'journey',to:started?'/lesson/journey':'/welcome',params:{},icon:Sparkles,title:t(practiceCopy.journey),sub:t(practiceCopy.journeySub),tone:'teal'},
   {key:'today',to:started?'/day/$n':'/welcome',params:{n:String(today)},icon:CalendarCheck,title:t(practiceCopy.today),sub:`${t(copy.calendarDay)} ${today} · ${plan[today-1]?t(dayTitle(plan[today-1]!)):""}`,tone:'teal'},
   {key:'review',to:open&&started?'/day/$n':null,params:{n:String(open?.day??1)},icon:RotateCcw,title:t(practiceCopy.review),sub:open?`${t(copy.calendarDay)} ${open.day} · ${t(dayTitle(open))}`:t(practiceCopy.reviewLater),tone:'purple'},
   {key:'read',to:started?'/read':'/welcome',params:{},icon:Mic,title:t(copy.read),sub:t(copy.readSub),tone:'yellow'},

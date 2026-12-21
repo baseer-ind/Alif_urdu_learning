@@ -531,3 +531,27 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .hw-options button{min-height:88px;font-size:40px;line-height:2;border-radius:var(--r-md);border:2px solid var(--border);background:var(--background);color:var(--foreground);cursor:pointer;box-shadow:0 3px 0 var(--border)}
 .hw-options button.right{border-color:var(--success);background:var(--success-soft);color:var(--success)}
 .hw-options button.wrong{border-color:#f0b9ad;background:var(--error-soft)}
+
+/* Integrated journey (/lesson/journey) */
+.jr{display:flex;flex-direction:column;gap:14px}
+.jr-path{max-width:640px;width:100%;margin-inline:auto;padding:0 16px}
+.jr-path ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative}
+.jr-path ol::before{content:"";position:absolute;top:22px;inset-inline:16.6%;height:4px;border-radius:2px;background:var(--path)}
+.jr-path li{position:relative;display:flex;justify-content:center}
+.jr-path li.done::after{content:"";position:absolute;top:22px;inset-inline-start:50%;width:100%;height:4px;background:var(--primary);border-radius:2px;transform-origin:left;animation:jr-fill .5s var(--ease-out)}
+[dir=rtl] .jr-path li.done::after{transform-origin:right}
+.jr-path li:last-child::after{display:none}
+.jr-path button{position:relative;z-index:1;display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;color:var(--foreground);min-width:44px}
+.jr-node{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--background);border:3px solid var(--path);color:var(--muted-foreground);transition:transform var(--t-med) var(--ease-spring),background var(--t-med),border-color var(--t-med)}
+.jr-path .now .jr-node{border-color:var(--primary);color:var(--primary);background:var(--secondary);transform:scale(1.08);box-shadow:0 0 0 6px color-mix(in oklab,var(--primary) 14%,transparent)}
+.jr-path .done .jr-node{background:var(--primary);border-color:var(--primary);color:#fff}
+.jr-label{display:grid;text-align:center;line-height:1.2}
+.jr-label strong{font:800 14px var(--font-display)}.jr-label small{font-size:11px;color:var(--muted-foreground)}
+.jr-path .next .jr-label{opacity:.7}
+.jr-preview{margin:8px 0 0;text-align:center;font-size:11px;color:var(--yellow-ink)}
+.jr-stage{animation:jr-in .4s var(--ease-out)}
+.jr-row-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--secondary);color:var(--primary)}
+@keyframes jr-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes jr-fill{from{transform:scaleX(0)}}
+@media (max-width:420px){.jr-label small{display:none}.jr-node{width:42px;height:42px}.jr-path ol::before,.jr-path li.done::after{top:19px}}
+@media (prefers-reduced-motion:reduce){.jr-stage,.jr-path li.done::after{animation:none}.jr-node{transition:none}}

@@ -5,7 +5,7 @@
 // Letters missed once come back at the end of the same lesson.
 import {Link} from '@tanstack/react-router';
 import {toast} from 'sonner';
-import {useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {useContext,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {ArrowLeft,ArrowRight,Lightbulb,Pause,Play,Volume2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
@@ -19,6 +19,7 @@ import {explainMistake,findOptions,markOf,markText} from '@/lib/letter-marks';
 import {levelOf,recordAttempt,type ExerciseKind} from '@/lib/mastery';
 import {getAudioFailures,getAudioStarts,isUrduAudioPlaying,subscribeUrduAudio} from '@/lib/urdu-audio';
 import {useFinish} from '@/lib/lesson-finish';
+import {JourneyNext} from '@/lib/journey-context';
 
 const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(\w+)\}/g,(_,k:string)=>v[k]??'');
 export const lessonCopy={
@@ -197,10 +198,11 @@ function Match({day,letters,child,auto,onSolved,onNext}:Omit<TaskProps,'letter'>
 }
 
 function LessonSummary({day,indices,earned,missed}:{day:number;indices:number[];earned:number;missed:Set<number>}){
- const{progress,t}=useProgress();
+ const{progress,t}=useProgress();const next=useContext(JourneyNext);
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(copy.lessonDone)} subtitle={t(copy.goal)}/><div className="result-xp">{t(copy.earned)} <bdi dir="ltr">+{earned} XP</bdi></div>
   <section className="il-summary" aria-labelledby="il-summary-title"><h2 id="il-summary-title">{t(lessonCopy.summary)}</h2><ul>{indices.map(i=>{const l=getLetter(i);const level=levelOf(progress.skills?.[`letter:${l.glyph}`]);
    return <li key={i}><span lang="ur" className="urdu">{l.glyph}</span><span><strong>{l.name}</strong><small>{t(missed.has(i)?lessonCopy.practised:lessonCopy.firstTry)}</small></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul></section>
-  <Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button></div>;
+  {next?<Button variant="learn" size="lg" onClick={next.go}>{next.label}<ArrowRight/></Button>
+  :<Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button>}</div>;
 }

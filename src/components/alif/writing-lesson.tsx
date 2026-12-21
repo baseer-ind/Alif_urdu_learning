@@ -3,7 +3,8 @@
 // the given path in order; it never claims the handwriting is correct. Stroke paths are labelled
 // demonstration placeholders until a teacher approves real stroke data.
 import {Link} from '@tanstack/react-router';
-import {useEffect,useRef,useState} from 'react';
+import {useContext,useEffect,useRef,useState} from 'react';
+import {JourneyNext} from '@/lib/journey-context';
 import {ArrowLeft,Eraser,Eye,EyeOff,Play,Undo2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot} from '@/components/alif/shell';
@@ -71,7 +72,7 @@ const readAssist=():Record<string,Assist>=>{try{const v=JSON.parse(localStorage.
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function WritingLesson(){
- const{progress,t}=useProgress();const child=progress.learner!=='adult';
+ const{progress,t}=useProgress();const child=progress.learner!=='adult';const next=useContext(JourneyNext);
  const[li,setLi]=useState(1);const[target,setTarget]=useState<Target>('letter');const[mode,setMode]=useState<Mode>('watch');
  const[assist,setAssist]=useState<Record<string,Assist>>({});const[run,setRun]=useState(0);
  useEffect(()=>setAssist(readAssist()),[]);
@@ -94,6 +95,7 @@ export function WritingLesson(){
   {mode==='look'?<Look key={`${key}:${run}`} child={child} target={target} li={li}/>:<Practice key={`${key}:${mode}:${run}`} child={child} model={hasStrokes?model:null} shape={shape} word={target==='word'} mode={mode} level={level}
    onTraced={tr=>saveAssist(nextAssist(level,tr))} onNotYet={()=>saveAssist(Math.max(0,level-1) as Assist)} onNext={m=>go(m)}/>}
   <p className="hw-note">{t(T.prototype)}</p>
+  {next&&<Button variant="learn" size="lg" onClick={next.go}>{next.label}</Button>}
  </div>;
 }
 

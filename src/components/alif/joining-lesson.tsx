@@ -4,7 +4,8 @@
 // font, so the learner sees the join happen. Difficulty follows the learner: a clean build skips ahead
 // and adds look-alike tiles; a build with mistakes stays at the level and keeps the hints on.
 import {Link} from '@tanstack/react-router';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useContext,useEffect,useMemo,useRef,useState} from 'react';
+import {JourneyNext} from '@/lib/journey-context';
 import {ArrowLeft,Pause,Play} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot,PageTitle} from '@/components/alif/shell';
@@ -209,7 +210,7 @@ function Build({child,auto,task,onDone}:{child:boolean;auto:boolean;task:BuildTa
 }
 
 function JoinSummary({results}:{results:BuildResult[]}){
- const{progress,t}=useProgress();
+ const{progress,t}=useProgress();const next=useContext(JourneyNext);
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} subtitle={t(T.prototype)}/>
   <section className="il-summary"><h2>{t(T.attempts)}</h2><ul>{results.map((r,i)=>{const w=buildWords[r.word]!;
@@ -217,5 +218,5 @@ function JoinSummary({results}:{results:BuildResult[]}){
   <h2>{t(T.skill)}</h2><ul>{[...new Set(results.map(r=>r.word))].map(wi=>{const w=buildWords[wi]!;const level=wordLevelOf(progress.skills?.[`word:${w.glyph}`]);
    return <li key={wi}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul>
   {results.some(r=>r.mode==='recall')&&<p className="jl-sub">{t(T.cueNote)}</p>}</section>
-  <Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button></div>;
+  {next?<Button variant="learn" size="lg" onClick={next.go}>{next.label}</Button>:<Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button>}</div>;
 }
