@@ -1,5 +1,5 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
-import {ArrowRight,CalendarCheck,Mic,PenLine,RotateCcw,Lock} from 'lucide-react';
+import {ArrowRight,BookOpen,CalendarCheck,Mic,PenLine,RotateCcw,Lock} from 'lucide-react';
 import {PageTitle} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
 import {copy,text} from '@/lib/learning';
@@ -11,6 +11,8 @@ export const practiceCopy={
  sub:text('Revise what you have learned, read aloud and write.','जो सीखा उसे दोहराएँ, ज़ोर से पढ़ें और लिखें।','راجع ما تعلّمته، واقرأ بصوت عالٍ، واكتب.','যা শিখেছ তা আবার দেখো, জোরে পড়ো আর লেখো।','Repasa lo aprendido, lee en voz alta y escribe.','جو سیکھا اسے دہرائیں، بلند آواز سے پڑھیں اور لکھیں۔'),
  today:text('Today’s plan','आज की योजना','خطة اليوم','আজকের পরিকল্পনা','El plan de hoy','آج کا منصوبہ'),
  review:text('Revise earlier letters and words','पहले के अक्षर और शब्द दोहराएँ','راجع الحروف والكلمات السابقة','আগের অক্ষর আর শব্দ আবার দেখো','Repasa letras y palabras anteriores','پچھلے حروف اور الفاظ دہرائیں'),
+ sentences:text('Read and understand','पढ़ें और समझें','اقرأ وافهم','পড়ো ও বোঝো','Lee y comprende','پڑھیں اور سمجھیں'),
+ sentencesSub:text('Preview: read a story line by line and check you understand','पूर्वावलोकन: कहानी पंक्ति-दर-पंक्ति पढ़ें और समझ जाँचें','معاينة: اقرأ قصة سطرًا سطرًا وتحقّق من فهمك','প্রিভিউ: লাইন ধরে গল্প পড়ো, বোঝা যাচাই করো','Vista previa: lee un cuento línea a línea y comprueba que lo entiendes','پیش نظارہ: کہانی سطر بہ سطر پڑھیں اور سمجھ جانچیں'),
  reviewLater:text('Opens after your first day','पहला दिन पूरा होने के बाद खुलेगा','يُفتح بعد يومك الأول','প্রথম দিনের পরে খুলবে','Se abre después de tu primer día','پہلے دن کے بعد کھلے گا'),
 };
 export const Route=createFileRoute('/practice')({head:()=>({meta:[{title:'Practise — Alif'},{name:'description',content:'Revise Urdu letters and words, read aloud and practise writing.'}]}),component:Practice});
@@ -24,6 +26,7 @@ function Practice(){
  const items=[
   {key:'today',to:started?'/day/$n':'/welcome',params:{n:String(today)},icon:CalendarCheck,title:t(practiceCopy.today),sub:`${t(copy.calendarDay)} ${today} · ${plan[today-1]?t(dayTitle(plan[today-1]!)):""}`,tone:'teal'},
   {key:'review',to:open&&started?'/day/$n':null,params:{n:String(open?.day??1)},icon:RotateCcw,title:t(practiceCopy.review),sub:open?`${t(copy.calendarDay)} ${open.day} · ${t(dayTitle(open))}`:t(practiceCopy.reviewLater),tone:'purple'},
+  {key:'sentences',to:started?'/lesson/read':'/welcome',params:{},icon:BookOpen,title:t(practiceCopy.sentences),sub:t(practiceCopy.sentencesSub),tone:'teal'},
   {key:'read',to:started?'/read':'/welcome',params:{},icon:Mic,title:t(copy.read),sub:t(copy.readSub),tone:'yellow'},
   {key:'write',to:started?'/writing':'/welcome',params:{},icon:PenLine,title:t(copy.writing),sub:t(copy.writeSub),tone:'coral'},
  ];
