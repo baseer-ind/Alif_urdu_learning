@@ -6,7 +6,7 @@ import {Mascot} from '@/components/alif/shell';
 import {StoryArt} from '@/lib/story-art';
 import {useProgress,useSpeech,celebrate} from '@/lib/progress';
 import {spokenWords} from '@/lib/urdu-tts-content';
-import {requestUrduAudio,cloudAudioReason} from '@/lib/urdu-tts-client';
+import {requestUrduAudio,cloudAudioReason,prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {toast} from 'sonner';
 import {award,localDate,text} from '@/lib/learning';
 import {sourceLabel} from '@/lib/curriculum';
@@ -52,6 +52,8 @@ export function BookReader({story}:{story:Story}) {
   const stopReadAlong=()=>{if(readRef.current){clearInterval(readRef.current);readRef.current=null;}setReading(false);};
   useEffect(()=>{setCur(0);stopKaraoke();stopReadAlong();},[page,lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>()=>{stopKaraoke();stopReadAlong();},[]); // stop on unmount
+  // Fetch this page's line recordings ahead (from the library, kept offline), so Listen starts at once.
+  useEffect(()=>{if(lang==='ur')void prewarmUrduAudio(current.lines.map(l=>l.ur)).catch(()=>{});},[current,lang]);
 
   const completePage=(idx:number)=>setProgress(p=>{
     let next=award(p,bookPageTask(story.id,idx),20);
