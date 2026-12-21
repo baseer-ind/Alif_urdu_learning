@@ -1,0 +1,130 @@
+// Tester-only review of the narration library: listen to every recording, mark it, and write a
+// corrected narration text. Marks stay on this device; "Export corrections" produces entries for
+// src/lib/pronunciation-overrides.json, which regenerates only the corrected recordings.
+import {useEffect, useMemo, useRef, useState} from 'react';
+import {Download, Play, Upload} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {accessHeaders} from '@/lib/review';
+import {audioLibrary} from '@/lib/audio-library';
+import {letters, sentences, normalizeWords} from '@/lib/learning';
+import {curriculum} from '@/lib/curriculum';
+import {stories} from '@/lib/stories';
+import {spokenWords} from '@/lib/urdu-tts-content';
+
+type Item = {text: string; rate: number; file: string; say?: string; voice?: string};
+type Status = 'pending' | 'correct' | 'incorrect';
+type Mark = {status: Status; say?: string; note?: string};
+type Row = {text: string; normal?: Item; slow?: Item; sources: string[]; kind: string; priority: number};
+const storeKey = 'alif-audio-review-v1';
+const marks = (): Record<string, Mark> => {try {return JSON.parse(localStorage.getItem(storeKey) ?? '{}') as Record<string, Mark>;} catch {return {};}};
+const marked = /[\u064B-\u065F\u0670]/;
+
+// Where each text appears, so reviewers can search by lesson or story.
+function sourcesOf() {
+  const map = new Map<string, Set<string>>();
+  const add = (texts: string[], label: string) => texts.forEach(t => {if (!map.has(t)) map.set(t, new Set()); map.get(t)!.add(label);});
+  letters.forEach(l => {add([l.glyph], 'Alphabet'); add([l.word], 'Alphabet words');});
+  curriculum.forEach((day, i) => {
+    const label = `Lesson ${i + 1}${'title' in day ? `: ${day.title.en}` : ': letters'}`;
+    if (day.kind === 'letters') day.letters.forEach(n => {const l = letters[n]; if (l) add([l.glyph, l.word], label);});
+    else day.items.forEach(item => add([item.main, ...(item.parts ?? []), ...normalizeWords(item.main)], label));
+  });
+  sentences.forEach(s => add([s.urdu, ...normalizeWords(s.urdu), ...spokenWords(s.urdu)], 'Sentences'));
+  stories.forEach(st => st.sentences.forEach(s => add([s.urdu, ...normalizeWords(s.urdu), ...spokenWords(s.urdu)], `Story: ${st.title.en}`)));
+  return map;
+}
+
+export function AudioReview() {
+  const [access, setAccess] = useState<'checking' | 'ok' | 'denied'>('checking');
+  const [items, setItems] = useState<Item[]>([]);
+  const [error, setError] = useState('');
+  const [state, setState] = useState<Record<string, Mark>>({});
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Status | 'all'>('pending');
+  const [shown, setShown] = useState(40);
+  const audio = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    setState(marks());
+    fetch('/api/public/preview-check', {method: 'POST', headers: accessHeaders()}).then(r => {
+      if (!r.ok) {setAccess('denied'); return;}
+      setAccess('ok');
+      return fetch(`${audioLibrary}/manifest.json`).then(m => m.json()).then((m: {items: Item[]}) => setItems(m.items));
+    }).catch(() => setError('Could not load the recordings list.'));
+  }, []);
+
+  const rows = useMemo(() => {
+    const sources = sourcesOf(), byText = new Map<string, Row>();
+    const glyphs = new Set(letters.map(l => l.glyph));
+    const bareTwins = new Set(items.filter(i => !/\s/.test(i.text) && marked.test(i.text)).map(i => i.text.replace(/[\u064B-\u065F\u0670]/g, '')));
+    for (const i of items) {
+      let row = byText.get(i.text);
+      if (!row) {
+        const word = !/\s/.test(i.text), ambiguous = word && !marked.test(i.text) && (bareTwins.has(i.text) || [...i.text].length <= 3);
+        const [kind, priority] = glyphs.has(i.text) ? ['Letter', 0] : ambiguous ? ['Ambiguous word', 1] : word ? ['Word', 2] : sources.get(i.text)?.has('Sentences') ? ['Sentence', 3] : ['Story or lesson line', 4];
+        row = {text: i.text, sources: [...(sources.get(i.text) ?? [])], kind, priority};
+        byText.set(i.text, row);
+      }
+      if (i.rate === 1) row.normal = i; else row.slow = i;
+    }
+    return [...byText.values()].sort((a, b) => a.priority - b.priority || a.text.localeCompare(b.text));
+  }, [items]);
+
+  const save = (text: string, change: Partial<Mark>) => setState(s => {
+    const next = {...s, [text]: {status: 'pending' as Status, ...s[text], ...change}};
+    try {localStorage.setItem(storeKey, JSON.stringify(next));} catch {/* this device only */}
+    return next;
+  });
+  const statusOf = (text: string): Status => state[text]?.status ?? 'pending';
+  const q = query.trim().toLowerCase();
+  const visible = rows.filter(r => (filter === 'all' || statusOf(r.text) === filter) && (!q || r.text.includes(query.trim()) || r.sources.some(s => s.toLowerCase().includes(q)) || r.kind.toLowerCase().includes(q)));
+  const count = (s: Status) => rows.filter(r => statusOf(r.text) === s).length;
+  const play = (file: string) => {const a = audio.current ?? (audio.current = new Audio()); a.src = `${audioLibrary}/${file}`; void a.play().catch(() => setError('This recording could not play.'));};
+  const download = (name: string, data: unknown) => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
+    const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
+  };
+  const exportCorrections = () => download('pronunciation-overrides.json', Object.fromEntries(Object.entries(state)
+    .filter(([, m]) => m.status === 'incorrect' && m.say?.trim()).map(([text, m]) => [text, {say: m.say!.trim(), ...(m.note ? {note: m.note} : {})}])));
+  const importReview = (file?: File) => file?.text().then(t => {
+    const incoming = JSON.parse(t) as Record<string, Mark>;
+    setState(s => {const next = {...s, ...incoming}; try {localStorage.setItem(storeKey, JSON.stringify(next));} catch {/* this device only */} return next;});
+  }).catch(() => setError('That file is not a review export.'));
+
+  if (access === 'checking') return <p className="audio-review-note">Checking tester access…</p>;
+  if (access === 'denied') return <p className="audio-review-note">This page is for testers. Enter the tester access code under Practise → Tester access, then open it again.</p>;
+  return <div className="audio-review">
+    <h1>Audio review</h1>
+    <p className="audio-review-note">{rows.length} texts · {items.length} recordings · <strong>{count('correct')}</strong> correct · <strong>{count('incorrect')}</strong> incorrect · <strong>{count('pending')}</strong> pending. Marks are saved on this device only; export them to share.</p>
+    {error && <p role="alert" className="audio-review-note">{error}</p>}
+    <div className="audio-review-tools">
+      <Input type="search" placeholder="Search Urdu, lesson, story or kind" value={query} onChange={e => {setQuery(e.target.value); setShown(40);}} aria-label="Search recordings"/>
+      <select className="native-select" value={filter} onChange={e => {setFilter(e.target.value as Status | 'all'); setShown(40);}} aria-label="Show">
+        <option value="pending">Pending</option><option value="incorrect">Incorrect</option><option value="correct">Correct</option><option value="all">All</option>
+      </select>
+      <Button variant="outline" onClick={exportCorrections}><Download/>Export corrections</Button>
+      <Button variant="outline" onClick={() => download('alif-audio-review.json', state)}><Download/>Export review</Button>
+      <label className="audio-review-import"><Upload size={16}/>Import review<input type="file" accept="application/json" onChange={e => importReview(e.target.files?.[0])}/></label>
+    </div>
+    <ul className="audio-review-list">
+      {visible.slice(0, shown).map(r => {const m = state[r.text]; return <li key={r.text}>
+        <div className="audio-review-head">
+          <span lang="ur" dir="rtl" className="urdu audio-review-text">{r.text}</span>
+          <small>{r.kind}{r.sources.length ? ` · ${r.sources.slice(0, 3).join(' · ')}${r.sources.length > 3 ? ` +${r.sources.length - 3}` : ''}` : ''}</small>
+          {(r.normal?.say || r.normal?.voice) && <small>Now spoken as <span lang="ur">{r.normal.say ?? r.text}</span>{r.normal.voice ? ` (${r.normal.voice})` : ''}</small>}
+        </div>
+        <div className="audio-review-actions">
+          {r.normal && <Button size="sm" variant="secondary" onClick={() => play(r.normal!.file)} aria-label={`Play ${r.text}`}><Play/>Normal</Button>}
+          {r.slow && <Button size="sm" variant="secondary" onClick={() => play(r.slow!.file)} aria-label={`Play ${r.text} slowly`}><Play/>Slow</Button>}
+          {(['correct', 'incorrect', 'pending'] as Status[]).map(s => <Button key={s} size="sm" variant={statusOf(r.text) === s ? 'learn' : 'outline'} aria-pressed={statusOf(r.text) === s} onClick={() => save(r.text, {status: s})}>{s[0]!.toUpperCase() + s.slice(1)}</Button>)}
+        </div>
+        {statusOf(r.text) === 'incorrect' && <div className="audio-review-fix">
+          <Input lang="ur" dir="rtl" placeholder="Corrected narration text, with diacritics" aria-label={`Corrected narration for ${r.text}`} value={m?.say ?? ''} onChange={e => save(r.text, {say: e.target.value})}/>
+          <Input placeholder="Note (what was wrong)" aria-label={`Note for ${r.text}`} value={m?.note ?? ''} onChange={e => save(r.text, {note: e.target.value})}/>
+        </div>}
+      </li>;})}
+    </ul>
+    {visible.length > shown && <Button variant="outline" onClick={() => setShown(n => n + 40)}>Show more ({visible.length - shown} left)</Button>}
+  </div>;
+}

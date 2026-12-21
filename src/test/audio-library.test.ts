@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {existsSync, readFileSync} from 'node:fs';
-import {audioHash, defaultUrduVoice, seededAudioTexts} from '@/lib/urdu-tts-content';
+import {defaultUrduVoice, seededAudioTexts} from '@/lib/urdu-tts-content';
+import {libraryFile} from '@/lib/pronunciation';
 import {audioLibrary} from '@/lib/audio-library';
 import {stories} from '@/lib/stories';
 
@@ -16,7 +17,7 @@ describe.skipIf(!existsSync(`${dir}/manifest.json`))('narration library', () => 
   });
   it('maps each item to its own existing, non-empty recording', async () => {
     for (const i of manifest.items) {
-      expect(i.file).toBe(`${await audioHash(i.text, `${defaultUrduVoice}@${i.rate}`)}.mp3`);
+      expect(i.file).toBe(await libraryFile(i.text, i.rate !== 1));
       expect(existsSync(`${dir}/${i.file}`) && i.bytes > 500).toBe(true);
     }
   });

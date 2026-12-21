@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import {safeProviderMessage} from './safe-log';
 import {previewDenied, previewOverLimit} from './preview-access.server';
+import {narrationOf} from './pronunciation';
 import {audioHash, defaultUrduVoice, normalizeUrduVoice, seededAudioTexts, speakingRate, urduVoices, type UrduVoice} from './urdu-tts-content';
 
 const schema = z.object({text: z.string().trim().min(1).max(500), slow: z.boolean().optional(), voice: z.string().max(100).default(defaultUrduVoice).transform(normalizeUrduVoice).pipe(z.enum(urduVoices))}).strict();
@@ -24,7 +25,8 @@ export async function handleUrduTts(request: Request): Promise<Response> {
   const {text, voice, slow} = parsed.data;
   const rate = speakingRate(slow);
   if (!allowedTexts.has(text)) return Response.json({error:'Audio is available for the current Urdu curriculum only.'}, {status:403});
-   let actualVoice:UrduVoice = voice;
+   const spoken = narrationOf(text); // educator correction, if any; the displayed text is unchanged
+   let actualVoice = (voice === defaultUrduVoice ? spoken.voice : voice) as UrduVoice;
    const audioResponse = (url:string) => Response.json({url, voice:actualVoice}, {headers:{'Cache-Control':'no-store'}});
   // Bound optional storage latency as well as its errors. A denied or stalled
   // bucket must never block synthesis; late storage rejections are consumed.
@@ -38,7 +40,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
   await optionalStorage(async()=>{
     const {supabaseAdmin} = await import('@/integrations/supabase/client.server');
     const storage = supabaseAdmin.storage.from(bucketName);
-     const audioPath = async () => `${await audioHash(text, `${actualVoice}@${rate}`)}.mp3`; // rate in the key: no reuse across voices or speeds
+     const audioPath = async () => `${await audioHash(spoken.say, `${actualVoice}@${rate}${spoken.take ? `#${spoken.take}` : ''}`)}.mp3`; // rate in the key: no reuse across voices or speeds
      const signedUrl = async (path:string) => {
       const {data,error} = await storage.createSignedUrl(path,linkLifetime);
       if(error || !data)return undefined;
@@ -73,7 +75,7 @@ export async function handleUrduTts(request: Request): Promise<Response> {
    const signal=AbortSignal.timeout(20000);
    const synthesize = (name:UrduVoice, minimal=false) => fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`, {
      method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({input:{text},voice:{languageCode:'ur-IN',name},audioConfig:minimal?{audioEncoding:'MP3'}:{audioEncoding:'MP3',speakingRate:rate}}),
+     body:JSON.stringify({input:{text:spoken.say},voice:{languageCode:'ur-IN',name},audioConfig:minimal?{audioEncoding:'MP3'}:{audioEncoding:'MP3',speakingRate:rate}}),
      signal,
    });
    const errorMessage = async (result:Response) => {

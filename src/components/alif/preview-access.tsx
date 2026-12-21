@@ -40,5 +40,6 @@ export function PreviewAccess(){
    <Button type="submit" variant="learn">Save</Button>
   </form>
   <p role="status" className={`preview-access-state ${state}`}>{message[state]}</p>
+  {state==='on'&&<a className="preview-access-link" href="/review/audio">Open the audio review panel</a>}
  </section>;
 }

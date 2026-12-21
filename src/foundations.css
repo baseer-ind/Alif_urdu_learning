@@ -598,3 +598,12 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .preview-access form{display:flex;gap:8px}
 .preview-access-state{margin:10px 0 0;font-size:14px;color:var(--muted-foreground)}
 .preview-access-state.on{color:var(--success)}.preview-access-state.wrong,.preview-access-state.error{color:var(--coral)}
+/* Tester-only audio review panel */
+.audio-review{max-width:900px;margin:auto;display:grid;gap:14px}.audio-review h1{font-size:24px;font-weight:900}
+.audio-review-note{color:var(--muted-foreground);line-height:1.6}.audio-review-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.audio-review-tools input[type=search]{flex:1 1 220px}.audio-review-tools .native-select{width:auto;min-height:40px}
+.audio-review-import{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}.audio-review-import input{position:absolute;width:1px;height:1px;opacity:0}
+.audio-review-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.audio-review-list li{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:8px}
+.audio-review-head{display:grid;gap:2px}.audio-review-head small{color:var(--muted-foreground)}.audio-review-text{font-size:26px;line-height:2.2}
+.audio-review-actions{display:flex;flex-wrap:wrap;gap:6px}.audio-review-fix{display:grid;gap:6px}
+.preview-access-link{display:inline-block;margin-top:6px;font-weight:700;color:var(--primary);text-decoration:underline}

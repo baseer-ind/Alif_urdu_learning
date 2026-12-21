@@ -1,4 +1,5 @@
-import {audioHash, defaultUrduVoice, seededAudioTexts, speakingRate, type UrduVoice} from './urdu-tts-content';
+import {defaultUrduVoice, seededAudioTexts, type UrduVoice} from './urdu-tts-content';
+import {libraryFile} from './pronunciation';
 import {audioLibrary} from './audio-library';
 import {accessHeaders} from './review';
 import {isUrduAudioSource} from './urdu-audio-source';
@@ -88,7 +89,7 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
     try {
       // The deployed library comes first: no synthesis, no quota, cached for offline use.
       if (voice === defaultUrduVoice) {
-        const file = `${location.origin}${audioLibrary}/${await audioHash(text, `${voice}@${speakingRate(slow)}`)}.mp3`;
+        const file = `${location.origin}${audioLibrary}/${await libraryFile(text, slow)}`;
         const stored = await fetch(file).catch(() => undefined);
         if (stored?.ok && stored.headers.get('content-type')?.startsWith('audio/')) {
           urls.set(key, {url:file, expires:Date.now() + cacheLifetime}); failures.delete(key); reasons.delete(key);
