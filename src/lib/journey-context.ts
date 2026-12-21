@@ -1,3 +1,8 @@
 import {createContext} from 'react';
-// Set by the integrated journey: a lesson's last screen offers "Continue" to the next stage instead of its own exit.
-export const JourneyNext=createContext<{label:string;go:()=>void}|null>(null);
+import type {BuildWord} from './joining';
+
+// Set only inside the letters journey: the one set of letters and words every stage uses,
+// where a finished stage goes, and a log of what the learner actually tried (for the summary).
+export type JourneyAttempt={kind:'letter'|'guided'|'recall'|'trace'|'write'|'look';glyph:string;clean:boolean};
+export type Journey={letters:string[];words:BuildWord[];next:{label:string;go:()=>void};log:(a:JourneyAttempt)=>void};
+export const JourneyContext=createContext<Journey|null>(null);

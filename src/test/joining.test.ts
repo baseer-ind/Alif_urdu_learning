@@ -1,7 +1,7 @@
 // Slice 3 prototype: joining positions, word pieces and arrangement feedback.
 import {describe,expect,it} from 'vitest';
 import {letters} from '@/lib/learning';
-import {buildWords,checkNext,checkNextRecall,recallRetry,describeStep,formOf,joinsForward,nonJoining,outcomeOf,piecesOf,planNext,positionIn,positionsOf,wordLevelOf,type BuildResult} from '@/lib/joining';
+import {buildWords,checkNext,checkNextRecall,recallRetry,describeStep,formOf,joinsForward,nonJoining,outcomeOf,piecesOf,planNext,planPhase,positionIn,positionsOf,wordLevelOf,type BuildResult} from '@/lib/joining';
 import {normalizeSkills,recordAttempt} from '@/lib/mastery';
 
 describe('joining',()=>{
@@ -114,5 +114,17 @@ describe('build planning',()=>{
   const saved=recordAttempt(undefined,'word:پانی',{kind:'build',wrong:0,hints:0},'2026-12-19');
   const {tasks}=run(saved,[clean,clean]);
   expect(tasks.map(t=>`${t.mode}:${t.word}`)).toEqual(['recall:0','guided:1']);
+ });
+});
+
+describe('planPhase (letters journey)',()=>{
+ const run=(phase:'guided'|'recall',outcomes:[number,number][])=>{const res:BuildResult[]=[];const seen:string[]=[];
+  for(const [wrong,hints] of outcomes){const t=planPhase(3,phase,res);if(!t)break;seen.push(`${t.word}${t.mode[0]}`);res.push({word:t.word,mode:t.mode,wrong,hints});}
+  return {seen,next:planPhase(3,phase,res)};};
+ it('guides every word once, repeating a shaky build once',()=>{
+  expect(run('guided',[[0,0],[1,0],[1,0],[0,0]])).toEqual({seen:['0g','1g','1g','2g'],next:null});
+ });
+ it('recalls every word once, with a guided look after a shaky recall',()=>{
+  expect(run('recall',[[0,0],[0,1],[0,0],[0,0]])).toEqual({seen:['0r','1r','1g','2r'],next:null});
  });
 });

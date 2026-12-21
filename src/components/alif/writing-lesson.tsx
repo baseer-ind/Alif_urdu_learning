@@ -4,7 +4,7 @@
 // demonstration placeholders until a teacher approves real stroke data.
 import {Link} from '@tanstack/react-router';
 import {useContext,useEffect,useRef,useState} from 'react';
-import {JourneyNext} from '@/lib/journey-context';
+import {JourneyContext} from '@/lib/journey-context';
 import {ArrowLeft,Eraser,Eye,EyeOff,Play,Undo2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot} from '@/components/alif/shell';
@@ -72,13 +72,15 @@ const readAssist=():Record<string,Assist>=>{try{const v=JSON.parse(localStorage.
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function WritingLesson(){
- const{progress,t}=useProgress();const child=progress.learner!=='adult';const next=useContext(JourneyNext);
- const[li,setLi]=useState(1);const[target,setTarget]=useState<Target>('letter');const[mode,setMode]=useState<Mode>('watch');
+ const{progress,t}=useProgress();const child=progress.learner!=='adult';const journey=useContext(JourneyContext);
+ // The journey offers only its own letters that have a (demonstration) stroke path.
+ const models=journey?demoStrokes.filter(m=>journey.letters.includes(m.glyph)):demoStrokes;
+ const[li,setLi]=useState(journey?0:1);const[target,setTarget]=useState<Target>('letter');const[mode,setMode]=useState<Mode>('watch');
  const[assist,setAssist]=useState<Record<string,Assist>>({});const[run,setRun]=useState(0);
  useEffect(()=>setAssist(readAssist()),[]);
- const model=demoStrokes[li]!;const g=model.glyph;const info=letters.find(l=>l.glyph===g)!;
+ const model=models[li]!;const g=model.glyph;const info=letters.find(l=>l.glyph===g)!;
  const key=`${g}:${target}`;const level=assist[key]??0;
- const saveAssist=(a:Assist)=>setAssist(s=>{const n={...s,[key]:a};try{localStorage.setItem(storeKey,JSON.stringify(n));}catch{/* optional */}return n;});
+ const saveAssist=(a:Assist)=>setAssist(s=>{const n={...s,[key]:a};if(!journey)try{localStorage.setItem(storeKey,JSON.stringify(n));}catch{/* optional */}return n;});
  // Only the isolated letter has (demonstration) stroke data; other forms and the word are written over the font's own shape.
  const shape=target==='letter'?g:target==='word'?info.word:formText(g,target);
  const hasStrokes=target==='letter';
@@ -88,19 +90,19 @@ export function WritingLesson(){
  return <div className={`lesson-container hw ${child?'hw-child':'hw-adult'}`}>
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>
    <h1 className="hw-title">{t(T.title)}</h1>
-   <div role="group" aria-label={t(T.letter)} className="hw-letters">{demoStrokes.map((m,i)=><button key={m.glyph} type="button" lang="ur" className="hw-letter urdu" aria-pressed={i===li} aria-label={getLetter(letters.findIndex(l=>l.glyph===m.glyph)).name} onClick={()=>pick(i,'letter')}>{m.glyph}</button>)}</div></div>
+   <div role="group" aria-label={t(T.letter)} className="hw-letters">{models.map((m,i)=><button key={m.glyph} type="button" lang="ur" className="hw-letter urdu" aria-pressed={i===li} aria-label={getLetter(letters.findIndex(l=>l.glyph===m.glyph)).name} onClick={()=>pick(i,'letter')}>{m.glyph}</button>)}</div></div>
   <div role="group" aria-label={t(T.what)} className="hw-targets">{targets.map(tg=><button key={tg} type="button" aria-pressed={tg===target} onClick={()=>pick(li,tg)}>
    <span lang="ur" className="urdu">{tg==='letter'?g:tg==='word'?info.word:formText(g,tg)}</span><small>{t(tg==='letter'?T.letter:tg==='word'?T.word:formLabel[tg])}</small></button>)}</div>
   <div role="tablist" aria-label={t(T.title)} className="hw-modes">{(['watch','trace','write','look'] as Mode[]).map(m=><button key={m} role="tab" type="button" aria-selected={m===mode} disabled={m==='watch'&&!hasStrokes} onClick={()=>go(m)}>{t(T[m])}</button>)}</div>
-  {mode==='look'?<Look key={`${key}:${run}`} child={child} target={target} li={li}/>:<Practice key={`${key}:${mode}:${run}`} child={child} model={hasStrokes?model:null} shape={shape} word={target==='word'} mode={mode} level={level}
-   onTraced={tr=>saveAssist(nextAssist(level,tr))} onNotYet={()=>saveAssist(Math.max(0,level-1) as Assist)} onNext={m=>go(m)}/>}
+  {mode==='look'?<Look key={`${key}:${run}`} child={child} target={target} li={li} models={models}/>:<Practice key={`${key}:${mode}:${run}`} child={child} model={hasStrokes?model:null} shape={shape} word={target==='word'} mode={mode} level={level}
+   onTraced={tr=>{journey?.log({kind:'trace',glyph:shape,clean:false});saveAssist(nextAssist(level,tr));}} onNotYet={()=>saveAssist(Math.max(0,level-1) as Assist)} onNext={m=>go(m)}/>}
   <p className="hw-note">{t(T.prototype)}</p>
-  {next&&<Button variant="learn" size="lg" onClick={next.go}>{next.label}</Button>}
+  {journey&&<Button variant="learn" size="lg" onClick={journey.next.go}>{journey.next.label}</Button>}
  </div>;
 }
 
 function Practice({child,model,shape,word,mode,level:startLevel,onTraced,onNotYet,onNext}:{child:boolean;model:LetterModel|null;shape:string;word:boolean;mode:Mode;level:Assist;onTraced:(t:Trace)=>void;onNotYet:()=>void;onNext:(m:Mode)=>void}){
- const{t}=useProgress();const[level]=useState(startLevel);// fixed for this attempt; the next attempt uses the updated level
+ const{t}=useProgress();const journey=useContext(JourneyContext);const[level]=useState(startLevel);// fixed for this attempt; the next attempt uses the updated level
  const[strokes,setStrokes]=useState<Pt[][]>([]);const[tr,setTr]=useState<Trace>(startTrace);const[comparing,setComparing]=useState(false);
  const[rate,setRate]=useState<number|null>(null);const[grown,setGrown]=useState(false);const[after,setAfter]=useState<Assist|null>(null);
  const live=useRef<Pt[]|null>(null);const trRef=useRef(tr);const frame=useRef(0);const[,tick]=useState(0);const svg=useRef<SVGSVGElement>(null);
@@ -158,7 +160,7 @@ function Practice({child,model,shape,word,mode,level:startLevel,onTraced,onNotYe
    {done?<><Button variant="outline" onClick={()=>onNext('trace')}>{t(T.again)}</Button><Button variant="learn" onClick={()=>onNext('write')}>{t(T.toWrite)}</Button></>
    :mode==='write'||!model?<Button variant="learn" onClick={()=>setComparing(c=>!c)} disabled={!anyInk}>{comparing?<EyeOff/>:<Eye/>}{t(comparing?T.hide:T.compare)}</Button>:null}
   </div>}
-  {comparing&&<div className="hw-rate"><p>{t(T.how)}</p><div role="radiogroup" aria-label={t(T.how)}>{T.rates.map((r,i)=><button key={i} type="button" role="radio" aria-checked={rate===i} onClick={()=>{setRate(i);if(i===2&&rate!==2)onNotYet();}}>{t(r)}</button>)}</div>
+  {comparing&&<div className="hw-rate"><p>{t(T.how)}</p><div role="radiogroup" aria-label={t(T.how)}>{T.rates.map((r,i)=><button key={i} type="button" role="radio" aria-checked={rate===i} onClick={()=>{if(rate===null)journey?.log({kind:'write',glyph:shape,clean:false});setRate(i);if(i===2&&rate!==2)onNotYet();}}>{t(r)}</button>)}</div>
    {child&&<button type="button" className="hw-grownup" aria-pressed={grown} onClick={()=>setGrown(v=>!v)}>{t(grown?T.grownUpDone:T.grownUp)}</button>}</div>}
  </>;
 }
@@ -174,9 +176,9 @@ function Demo({model}:{model:LetterModel}){
 }
 
 // For learners who cannot draw with a pointer: study the printed shape and practise recognising it, by tap or keyboard.
-function Look({child,target,li}:{child:boolean;target:Target;li:number}){
- const{t}=useProgress();const[picked,setPicked]=useState<number|null>(null);
- const opts=demoStrokes.map(m=>{const info=letters.find(l=>l.glyph===m.glyph)!;
+function Look({child,target,li,models}:{child:boolean;target:Target;li:number;models:LetterModel[]}){
+ const{t}=useProgress();const journey=useContext(JourneyContext);const[picked,setPicked]=useState<number|null>(null);
+ const opts=models.map(m=>{const info=letters.find(l=>l.glyph===m.glyph)!;
   if(target==='word')return {shape:info.word,name:`${info.roman} · ${t(info.meaning)}`};
   if(target!=='letter'&&!formsOf(m.glyph).includes(target))return null;
   return {shape:target==='letter'?m.glyph:formText(m.glyph,target),name:info.name};});
@@ -187,7 +189,7 @@ function Look({child,target,li}:{child:boolean;target:Target;li:number}){
   <div className="lesson-guide hw-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{t(T.lookIntro)}</p></div>
   <div className="hw-look"><span lang="ur" className="urdu">{me.shape}</span><strong>{me.name}</strong></div>
   <p className="hw-find">{fill(t(T.findIt),{n:me.name})}</p>
-  <div className="hw-options">{order.map(o=><button key={o.i} type="button" lang="ur" className={`urdu ${picked===o.i?(o.i===li?'right':'wrong'):''}`} aria-label={o.shape} aria-pressed={picked===o.i} onClick={()=>setPicked(o.i)}>{o.shape}</button>)}</div>
+  <div className="hw-options">{order.map(o=><button key={o.i} type="button" lang="ur" className={`urdu ${picked===o.i?(o.i===li?'right':'wrong'):''}`} aria-label={o.shape} aria-pressed={picked===o.i} onClick={()=>{if(picked===null)journey?.log({kind:'look',glyph:me.shape,clean:o.i===li});setPicked(o.i);}}>{o.shape}</button>)}</div>
   <div role="status" className={`hw-status ${picked===null?'plain':right?'good':'soft'}`}>{picked===null?'':fill(t(right?T.lookYes:T.lookNo),{n:opts[picked]!.name})}</div>
  </>;
 }

@@ -19,7 +19,7 @@ import {explainMistake,findOptions,markOf,markText} from '@/lib/letter-marks';
 import {levelOf,recordAttempt,type ExerciseKind} from '@/lib/mastery';
 import {getAudioFailures,getAudioStarts,isUrduAudioPlaying,subscribeUrduAudio} from '@/lib/urdu-audio';
 import {useFinish} from '@/lib/lesson-finish';
-import {JourneyNext} from '@/lib/journey-context';
+import {JourneyContext} from '@/lib/journey-context';
 
 const fill=(s:string,v:Record<string,string>)=>s.replace(/\{(\w+)\}/g,(_,k:string)=>v[k]??'');
 export const lessonCopy={
@@ -60,16 +60,16 @@ export function readAuto(){try{const v=localStorage.getItem(autoKey);if(v)return
 const mayAutoplay=()=>typeof navigator!=='undefined'&&Boolean((navigator as Navigator&{userActivation?:{hasBeenActive:boolean}}).userActivation?.hasBeenActive);
 
 export function LetterLesson({day,indices}:{day:number;indices:number[]}){
- const{progress,setProgress,t}=useProgress();const{finish}=useFinish(day);
+ const{progress,setProgress,t}=useProgress();const{finish}=useFinish(day);const journey=useContext(JourneyContext);
  const child=progress.learner!=='adult';
  const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},{type:'listen',letter:l}] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
  const[at,setAt]=useState(0);const[done,setDone]=useState<number|null>(null);const[auto,setAuto]=useState(readAuto);
  const missed=useRef(new Set<number>());const finished=useRef(false);const stepRef=useRef<HTMLDivElement>(null);
  // After any move to a new step (automatic or not) put focus on its prompt, so keyboard and screen-reader users start there.
  useEffect(()=>{if(at>0)stepRef.current?.querySelector<HTMLElement>('.il-prompt')?.focus();},[at]);
- const record=(o:Outcome)=>{const g=getLetter(o.letter).glyph;setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${g}`,{kind:o.kind,wrong:o.wrong,hints:o.hints},localDate())}));
+ const record=(o:Outcome)=>{const g=getLetter(o.letter).glyph;journey?.log({kind:'letter',glyph:g,clean:o.wrong+o.hints===0});setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${g}`,{kind:o.kind,wrong:o.wrong,hints:o.hints},localDate())}));
   if(o.wrong+o.hints>0&&!missed.current.has(o.letter)){missed.current.add(o.letter);setQueue(q=>[...q,{type:'find',letter:o.letter,replay:true}]);}};
- const advance=()=>{if(at+1<queue.length){setAt(at+1);return;}if(!finished.current){finished.current=true;setDone(finish());}};
+ const advance=()=>{if(at+1<queue.length){setAt(at+1);return;}if(!finished.current){finished.current=true;if(journey){journey.next.go();return;}setDone(finish());}};// journey: no XP or completion, straight on
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  if(done!==null)return <LessonSummary day={day} indices={indices} earned={done} missed={missed.current}/>;
  const task=queue[at]!;
@@ -198,11 +198,10 @@ function Match({day,letters,child,auto,onSolved,onNext}:Omit<TaskProps,'letter'>
 }
 
 function LessonSummary({day,indices,earned,missed}:{day:number;indices:number[];earned:number;missed:Set<number>}){
- const{progress,t}=useProgress();const next=useContext(JourneyNext);
+ const{progress,t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(copy.lessonDone)} subtitle={t(copy.goal)}/><div className="result-xp">{t(copy.earned)} <bdi dir="ltr">+{earned} XP</bdi></div>
   <section className="il-summary" aria-labelledby="il-summary-title"><h2 id="il-summary-title">{t(lessonCopy.summary)}</h2><ul>{indices.map(i=>{const l=getLetter(i);const level=levelOf(progress.skills?.[`letter:${l.glyph}`]);
    return <li key={i}><span lang="ur" className="urdu">{l.glyph}</span><span><strong>{l.name}</strong><small>{t(missed.has(i)?lessonCopy.practised:lessonCopy.firstTry)}</small></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul></section>
-  {next?<Button variant="learn" size="lg" onClick={next.go}>{next.label}<ArrowRight/></Button>
-  :<Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button>}</div>;
+  <Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}>{t(planCopy.backToDay)}<ArrowRight/></Link></Button></div>;
 }

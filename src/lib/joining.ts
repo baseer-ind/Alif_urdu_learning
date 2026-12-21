@@ -36,11 +36,11 @@ export const positionText:Record<Position,Text> = {
 
 // Curriculum words only, easiest first: fewer letters and fewer pieces come earlier.
 export type BuildWord = {glyph:string;letters:string[];roman:string;meaning:Text;level:number};
-const fromCurriculum = (word:string):BuildWord => {
+export const buildWordOf = (word:string):BuildWord => {
  const l=letters.find(x=>x.word===word);if(!l)throw new Error(`Not a curriculum word: ${word}`);
  const chars=[...word];return {glyph:word,letters:chars,roman:l.roman,meaning:l.meaning,level:0};
 };
-export const buildWords:BuildWord[] = ['پانی','چاند','کتاب','روٹی','انار'].map(fromCurriculum).map((w,i)=>({...w,level:i}));
+export const buildWords:BuildWord[] = ['پانی','چاند','کتاب','روٹی','انار'].map(buildWordOf).map((w,i)=>({...w,level:i}));
 
 export type Arrangement = {kind:'ok'|'later'|'notInWord';text:Text};
 // Why a tapped letter is or is not the next one. Only reading order and spelling from the word itself.
@@ -125,4 +125,14 @@ export function planNext(saved:Record<string,Skill>|undefined,results:BuildResul
  if(met.length)return task(met[0]!,'recall');
  const due=ids.find(i=>level(i)<3&&!done(i,'recall'));
  return due!==undefined?task(due,'recall'):null;
+}
+
+// Letters journey: one phase over a fixed word list. Guided: every word once, a shaky build repeated
+// once with support. Recall: every word once from its meaning, a shaky recall followed by a guided look.
+export function planPhase(count:number,phase:BuildMode,results:BuildResult[]):BuildTask|null {
+ const clean=(r:BuildResult)=>r.wrong===0&&r.hints===0;const last=results.at(-1);
+ const distractors=Math.max(0,Math.min(3,results.reduce((d,r)=>d+(clean(r)?1:-1),0)));
+ if(last&&!clean(last)&&(last.mode==='recall'||results.filter(r=>r.word===last.word&&r.mode==='guided').length<2))return {word:last.word,mode:'guided',distractors};
+ const word=[...Array(count).keys()].find(i=>!results.some(r=>r.word===i&&r.mode===phase));
+ return word===undefined?null:{word,mode:phase,distractors};
 }
