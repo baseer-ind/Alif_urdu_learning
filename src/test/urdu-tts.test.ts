@@ -167,6 +167,7 @@ describe('Google narration rules',()=>{
 });
 
 describe('Narration URL cache',()=>{
+  const apiCalls=(f:ReturnType<typeof vi.fn>)=>f.mock.calls.filter(c=>String(c[0]).startsWith('/api/')).length;
   beforeEach(()=>{vi.resetModules();localStorage.clear();});
   it('plays inline MP3 data URLs from memory but never writes them to device storage',async()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({url:'data:audio/mp3;base64,SUQzAQ=='}))));
@@ -206,17 +207,17 @@ describe('Narration URL cache',()=>{
   it('deduplicates concurrent calls and remembers URLs across reloads',async()=>{
     const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({url:'https://audio.example/clip.mp3'})));vi.stubGlobal('fetch',fetcher);
     const audio=await import('@/lib/urdu-tts-client');const a=audio.requestUrduAudio('پانی');const b=audio.requestUrduAudio('پانی');expect(a).toBe(b);await a;
-    expect(await audio.requestUrduAudio('پانی')).toBe('https://audio.example/clip.mp3');expect(fetcher).toHaveBeenCalledTimes(1);
-    vi.resetModules();const reloaded=await import('@/lib/urdu-tts-client');expect(await reloaded.requestUrduAudio('پانی')).toBe('https://audio.example/clip.mp3');expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(await audio.requestUrduAudio('پانی')).toBe('https://audio.example/clip.mp3');expect(apiCalls(fetcher)).toBe(1);
+    vi.resetModules();const reloaded=await import('@/lib/urdu-tts-client');expect(await reloaded.requestUrduAudio('پانی')).toBe('https://audio.example/clip.mp3');expect(apiCalls(fetcher)).toBe(1);
   });
   it('expires URLs before signed links expire',async()=>{
     const fetcher=vi.fn().mockImplementation(()=>Promise.resolve(new Response(JSON.stringify({url:'https://audio.example/clip.mp3'}))));vi.stubGlobal('fetch',fetcher);
     const audio=await import('@/lib/urdu-tts-client');await audio.requestUrduAudio('ب');const now=Date.now();const clock=vi.spyOn(Date,'now').mockReturnValue(now+6*24*60*60*1000+1);
-    expect(audio.getCachedUrduUrl('ب')).toBeUndefined();await audio.requestUrduAudio('ب');expect(fetcher).toHaveBeenCalledTimes(2);clock.mockRestore();
+    expect(audio.getCachedUrduUrl('ب')).toBeUndefined();await audio.requestUrduAudio('ب');expect(apiCalls(fetcher)).toBe(2);clock.mockRestore();
   });
   it('prewarms with one probe and stops quietly if narration is unconfigured',async()=>{
     const fetcher=vi.fn().mockResolvedValue(new Response('{}',{status:503}));vi.stubGlobal('fetch',fetcher);
-    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio(['ا','ب','پ'])).resolves.toBeUndefined();await audio.prewarmUrduAudio(['ا']);expect(fetcher).toHaveBeenCalledTimes(1);expect(audio.cloudAudioFailed('ا')).toBe(true);
+    const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio(['ا','ب','پ'])).resolves.toBeUndefined();await audio.prewarmUrduAudio(['ا']);expect(apiCalls(fetcher)).toBe(1);expect(audio.cloudAudioFailed('ا')).toBe(true);
   });
   it('clears loading and stops prewarm when fetching throws synchronously',async()=>{
     vi.stubGlobal('fetch',vi.fn(()=>{throw new Error('Network unavailable');}));
@@ -228,11 +229,18 @@ describe('Narration URL cache',()=>{
     const audio=await import('@/lib/urdu-tts-client');await expect(audio.prewarmUrduAudio(['ا'])).resolves.toBeUndefined();
     expect(audio.isCloudAudioLoading('ا')).toBe(false);
   });
+  it('plays the deployed library recording first, without synthesis',async()=>{
+    const fetcher=vi.fn((url:string)=>Promise.resolve(url.includes('/audio/algieba-v1/')?new Response('ID3',{headers:{'content-type':'audio/mpeg'}}):new Response('{}',{status:500})));vi.stubGlobal('fetch',fetcher);
+    const audio=await import('@/lib/urdu-tts-client');const {audioHash}=await import('@/lib/urdu-tts-content');
+    expect(await audio.requestUrduAudio('پانی')).toBe(`${location.origin}/audio/algieba-v1/${await audioHash('پانی','ur-IN-Chirp3-HD-Algieba@1')}.mp3`);
+    expect(await audio.requestUrduAudio('پانی',undefined,true)).toBe(`${location.origin}/audio/algieba-v1/${await audioHash('پانی','ur-IN-Chirp3-HD-Algieba@0.8')}.mp3`);
+    expect(apiCalls(fetcher)).toBe(0);
+  });
   it('prewarms only the given allowlisted, uncached lesson texts',async()=>{
     const fetcher=vi.fn().mockImplementation(()=>Promise.resolve(new Response(JSON.stringify({url:'https://audio.example/clip.mp3'}))));vi.stubGlobal('fetch',fetcher);
     const audio=await import('@/lib/urdu-tts-client');
     await audio.prewarmUrduAudio();expect(fetcher).not.toHaveBeenCalled();
-    await audio.prewarmUrduAudio(['not curriculum','ا','ب','ا']);expect(fetcher).toHaveBeenCalledTimes(2);
-    await audio.prewarmUrduAudio(['ا','ب']);expect(fetcher).toHaveBeenCalledTimes(2);
+    await audio.prewarmUrduAudio(['not curriculum','ا','ب','ا']);expect(apiCalls(fetcher)).toBe(2);
+    await audio.prewarmUrduAudio(['ا','ب']);expect(apiCalls(fetcher)).toBe(2);
   });
 });

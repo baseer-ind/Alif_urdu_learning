@@ -1,4 +1,5 @@
-import {defaultUrduVoice, seededAudioTexts, type UrduVoice} from './urdu-tts-content';
+import {audioHash, defaultUrduVoice, seededAudioTexts, speakingRate, type UrduVoice} from './urdu-tts-content';
+import {audioLibrary} from './audio-library';
 import {accessHeaders} from './review';
 import {isUrduAudioSource} from './urdu-audio-source';
 
@@ -85,6 +86,15 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
   // Defer execution until pending is registered, including synchronous API failures.
   const request = Promise.resolve().then(async () => {
     try {
+      // The deployed library comes first: no synthesis, no quota, cached for offline use.
+      if (voice === defaultUrduVoice) {
+        const file = `${location.origin}${audioLibrary}/${await audioHash(text, `${voice}@${speakingRate(slow)}`)}.mp3`;
+        const stored = await fetch(file).catch(() => undefined);
+        if (stored?.ok && stored.headers.get('content-type')?.startsWith('audio/')) {
+          urls.set(key, {url:file, expires:Date.now() + cacheLifetime}); failures.delete(key); reasons.delete(key);
+          return file;
+        }
+      }
       const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json',...accessHeaders()}, body:JSON.stringify(slow ? {text, voice, slow} : {text, voice}), signal:AbortSignal.timeout(25000)});
       if (!response.ok) {reasons.set(key, response.status); throw new Error('Narration request failed');}
       reasons.delete(key);

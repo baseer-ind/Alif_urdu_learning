@@ -1,0 +1,44 @@
+// Builds the permanent narration library: every allowed narration text at normal speed, and
+// every story line at slow speed, with the approved voice. Files are named by the same hash the
+// app computes (text + voice@rate), so identical requests share one file. Already-generated
+// files are kept, so re-running only fills gaps. Run in CI (needs GOOGLE_TTS_API_KEY).
+import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
+import {audioHash, defaultUrduVoice, seededAudioTexts, speakingRate} from '../src/lib/urdu-tts-content';
+import {audioLibrary} from '../src/lib/audio-library';
+import {stories} from '../src/lib/stories';
+
+const key = process.env.GOOGLE_TTS_API_KEY;
+if (!key) throw new Error('GOOGLE_TTS_API_KEY is not set');
+const dir = `public${audioLibrary}`;
+mkdirSync(dir, {recursive: true});
+const jobs = [
+  ...seededAudioTexts.map(text => ({text, slow: false})),
+  ...[...new Set(stories.flatMap(s => s.sentences.map(x => x.urdu)))].map(text => ({text, slow: true})),
+];
+const items: {text: string; rate: number; file: string; bytes: number}[] = [];
+let made = 0, chars = 0;
+const synth = async (text: string, rate: number) => {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {method: 'POST',
+      headers: {'X-Goog-Api-Key': key, 'Content-Type': 'application/json'},
+      body: JSON.stringify({input: {text}, voice: {languageCode: 'ur-IN', name: defaultUrduVoice}, audioConfig: {audioEncoding: 'MP3', speakingRate: rate}})});
+    const j = await r.json() as {audioContent?: string};
+    if (r.ok && j.audioContent) return Buffer.from(j.audioContent, 'base64');
+    await new Promise(res => setTimeout(res, 2000 * attempt));
+  }
+  throw new Error(`Synthesis failed for a ${text.length}-character text`);
+};
+const queue = [...jobs];
+await Promise.all(Array.from({length: 4}, async () => {
+  for (let job = queue.shift(); job; job = queue.shift()) {
+    const rate = speakingRate(job.slow);
+    const file = `${await audioHash(job.text, `${defaultUrduVoice}@${rate}`)}.mp3`;
+    if (!existsSync(`${dir}/${file}`)) {writeFileSync(`${dir}/${file}`, await synth(job.text, rate)); made++; chars += job.text.length;}
+    items.push({text: job.text, rate, file, bytes: statSync(`${dir}/${file}`).size});
+  }
+}));
+items.sort((a, b) => a.rate - b.rate || a.text.localeCompare(b.text));
+const previous = existsSync(`${dir}/manifest.json`) ? readFileSync(`${dir}/manifest.json`, 'utf8') : '';
+const manifest = JSON.stringify({version: audioLibrary.split('/').pop(), voice: defaultUrduVoice, rates: {normal: speakingRate(), slow: speakingRate(true)}, items}, null, 1);
+if (manifest !== previous) writeFileSync(`${dir}/manifest.json`, manifest);
+console.log(`${items.length} recordings (${made} new, ${chars} characters synthesised), ${(items.reduce((t, i) => t + i.bytes, 0) / 1048576).toFixed(1)} MB`);

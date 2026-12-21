@@ -132,6 +132,38 @@ jobs:
           name: voice-samples
           path: voice-samples/
           retention-days: 14
+  # Builds the permanent narration library (scripts/build-audio.ts) and commits it to the PR
+  # branch: add the "audio-library" label. Only missing recordings are synthesised.
+  audio-library:
+    if: github.event.action == 'labeled' && github.event.label.name == 'audio-library' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/build-audio.ts
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_TTS_API_KEY || secrets.GOOGLE_TTS_API_KEY }}
+      - name: Flag recordings whose length does not fit their text
+        run: |
+          jq -r '.items[] | "\(.file) \(.text | length) \(.rate)"' public/audio/algieba-v1/manifest.json | while read -r f n r; do
+            s=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "public/audio/algieba-v1/$f")
+            awk -v s="$s" -v n="$n" -v f="$f" 'BEGIN { if (s < 0.25 || (n > 8 && s / n < 0.035) || s / n > 0.6) print "check:", f, n " chars", s " s" }'
+          done | head -40
+      - name: Commit the library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/audio
+          git diff --cached --quiet && { echo "No new recordings"; exit 0; }
+          git commit -q -m "Narration library: Algieba recordings for the curriculum"
+          git push origin HEAD:${{ github.head_ref }}
   cleanup:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
