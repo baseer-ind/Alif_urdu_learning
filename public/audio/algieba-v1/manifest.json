@@ -711,8 +711,9 @@
   {
    "text": "آ",
    "rate": 1,
-   "file": "0805d8739d3dab65813d3a11ee45b9477f80e2736f79e1077a897eeb8f08f316.mp3",
-   "bytes": 4416
+   "file": "8df40d12967c92e37191dcb79ce55f78d65ed32c28a8219effcec158a4b5a359.mp3",
+   "bytes": 4416,
+   "say": "اَلِف مَدّہ"
   },
   {
    "text": "آؤ",
@@ -1089,8 +1090,9 @@
   {
    "text": "اٹھانا",
    "rate": 1,
-   "file": "dbd7ae6a0727001832fa930f23be0b34245407d86c8cd6d1ef88a9addb0b8519.mp3",
-   "bytes": 6144
+   "file": "132e143e006d95e81d1e6f8b96b10abca65b562d8120e1c4a5d537bf8d3558d9.mp3",
+   "bytes": 3552,
+   "say": "اُٹھانا"
   },
   {
    "text": "اُٹھانا",
@@ -1155,8 +1157,9 @@
   {
    "text": "اس",
    "rate": 1,
-   "file": "aea79812940b6323e1c5c4ce0beeb739ea94bbcb2d388768d4f02c6e92e1c7f0.mp3",
-   "bytes": 2976
+   "file": "a1801acef3d6803bc2664b559a85e0c9159196a6ca944f774e601f886c887eb5.mp3",
+   "bytes": 1824,
+   "say": "اِس"
   },
   {
    "text": "اُس",
@@ -1341,8 +1344,9 @@
   {
    "text": "اسے",
    "rate": 1,
-   "file": "98a669fe83d55cb582ae6b57e70768e5062918330f14a23e6a8efc0a3e572a91.mp3",
-   "bytes": 2784
+   "file": "0de7b877a8eb57c0523ddc51ccf0bace12a166c073b8f5154a6cd10aef65a557.mp3",
+   "bytes": 3264,
+   "say": "اُسے"
   },
   {
    "text": "اُسے",
@@ -1431,8 +1435,9 @@
   {
    "text": "ان",
    "rate": 1,
-   "file": "28cff83e87901f81ede2525b193f0c0f62052e37de05f5fbbbb271b4e317de8d.mp3",
-   "bytes": 3552
+   "file": "325129fde7b18cb7d5e16ceb9e44cc58c9df4c825efa8259bda932453c997b35.mp3",
+   "bytes": 5184,
+   "say": "اِن"
   },
   {
    "text": "اُن",
@@ -2091,8 +2096,9 @@
   {
    "text": "پ",
    "rate": 1,
-   "file": "d1f4ea55ee7a245231e976d5da9f018d1208160401d5ab8983ba16f24e8e706e.mp3",
-   "bytes": 2784
+   "file": "69c949c8a130e6ac7f57c87c799fda24fd0e6b79ea1c67b483406adfb97d7df7.mp3",
+   "bytes": 4896,
+   "say": "پے"
   },
   {
    "text": "پاؤں",
@@ -2421,8 +2427,9 @@
   {
    "text": "ت",
    "rate": 1,
-   "file": "9b8d4da093b9dbf9038d08701e4ad917cd4656f6782949cdb13066d3260a5db3.mp3",
-   "bytes": 2112
+   "file": "48c78793d46ff987b8cf35b5288eab88b3dfb7512773aac3bb93c06e27dedda7.mp3",
+   "bytes": 4704,
+   "say": "تے"
   },
   {
    "text": "تارا",
@@ -2601,8 +2608,9 @@
   {
    "text": "ث",
    "rate": 1,
-   "file": "dabdf726590649fa681b17ffa1f7e1115efaa26a2766b4f67940d8a5f75b3cb1.mp3",
-   "bytes": 2976
+   "file": "af23e0cc557c9b4d861e34492bc548e8aa509eae9524bc2a43cd2786ad57fe5f.mp3",
+   "bytes": 3264,
+   "say": "ثے"
   },
   {
    "text": "ثمر",
@@ -2661,8 +2669,9 @@
   {
    "text": "ج",
    "rate": 1,
-   "file": "4c6a382e09bbbd86bbc238d9f7c9be6c365075ed1d53391e47c95375b2e10281.mp3",
-   "bytes": 4032
+   "file": "62fc842ee00f99541a004157f305b66c32feb60a1dceccb2e710efe2ce2b944b.mp3",
+   "bytes": 5952,
+   "say": "جِیم"
   },
   {
    "text": "جاؤں",
@@ -3273,8 +3282,9 @@
   {
    "text": "د",
    "rate": 1,
-   "file": "1a0b137395510af387bb17517c3869e90b5d67963210125db45bcd78dce92d32.mp3",
-   "bytes": 4032
+   "file": "3d89eb60119bb5a634720b877ba641a7a38a6c287aa5dfeca6e6dc8af3948c2b.mp3",
+   "bytes": 2304,
+   "say": "دال"
   },
   {
    "text": "دائیں",
@@ -3579,8 +3589,9 @@
   {
    "text": "ڈ",
    "rate": 1,
-   "file": "a0c48f991715d0185c18104943b64a28f79bc7a1f379afc68783063dea3d01d9.mp3",
-   "bytes": 3456
+   "file": "c7a538f66a7b6bf7e3ae403222a004ac5e3d61a24a388e6923e7610209a0a78c.mp3",
+   "bytes": 4896,
+   "say": "ڈال"
   },
   {
    "text": "ڈاکٹر",
@@ -3627,8 +3638,9 @@
   {
    "text": "ر",
    "rate": 1,
-   "file": "c426eeabff8941024a5c9c0e3bff627ca75fcd95cd34fc7cb6010683f7c154d2.mp3",
-   "bytes": 2304
+   "file": "63c0210ebb1404d5bc1578fcbbe2ad08111393290fe63cd69512cc2d28cc22ad.mp3",
+   "bytes": 5664,
+   "say": "رے"
   },
   {
    "text": "رات",
@@ -3777,8 +3789,9 @@
   {
    "text": "ز",
    "rate": 1,
-   "file": "1b80523558d97650e5d7c315bd849bbf6586f859c602c37692d91ee347cc0bb0.mp3",
-   "bytes": 4032
+   "file": "0de3f65561ffab7910b78dd4419dba0fee0e44732c2ce38f706ba2c124cbe42c.mp3",
+   "bytes": 3456,
+   "say": "زے"
   },
   {
    "text": "زخمی",
@@ -3825,8 +3838,9 @@
   {
    "text": "ڑ",
    "rate": 1,
-   "file": "0fce5ba6badbc0f5d26958acf14630d9b734ed747e77fb9ebd97e6fa11306a64.mp3",
-   "bytes": 3072
+   "file": "48e948a008967d8228bc1556289c897eb204195e9f9692f76a8a257e668cdb2d.mp3",
+   "bytes": 3264,
+   "say": "ڑے"
   },
   {
    "text": "ژ",
@@ -3843,8 +3857,9 @@
   {
    "text": "س",
    "rate": 1,
-   "file": "85f1866e67dd8d7b9c3f7422cbd92f1eda5a9473d64d94744ec5d20e24b99f00.mp3",
-   "bytes": 3456
+   "file": "c4029e186eae62ce7686400f9ac63b91e6767a6c05607d0f9a0f317a765cd913.mp3",
+   "bytes": 5856,
+   "say": "سِین"
   },
   {
    "text": "سا",
@@ -4131,8 +4146,9 @@
   {
    "text": "ش",
    "rate": 1,
-   "file": "416eebc8090c64658cba3950fffd0b4219c830832a33ba69d80d468397064643.mp3",
-   "bytes": 2784
+   "file": "47907f2d01448b71022bd7451bcde625cede8ebc96d38dc212f98afec4e8fb48.mp3",
+   "bytes": 5856,
+   "say": "شِین"
   },
   {
    "text": "شاخ",
@@ -4221,8 +4237,9 @@
   {
    "text": "ص",
    "rate": 1,
-   "file": "cc5ed6eebdd7e6329b2affd2939da9a08158b9ec1e63b67d16c551cfe62b0f00.mp3",
-   "bytes": 3456
+   "file": "26a9564f762541ee93855f3a3eab2d2cf9467de844c853439148ff9194e3978b.mp3",
+   "bytes": 5952,
+   "say": "صُواد"
   },
   {
    "text": "صابن",
@@ -4329,8 +4346,9 @@
   {
    "text": "ظ",
    "rate": 1,
-   "file": "53e53a456c7c07c10dd71fac3929c514e9500243d0bf145601004c07619b2fa7.mp3",
-   "bytes": 5472
+   "file": "ad8c7b06ee4d81d5755b1fc17bacfd2c49656457a41fcf692b1f74b9c7042148.mp3",
+   "bytes": 4032,
+   "say": "ظوئے"
   },
   {
    "text": "ظرف",
@@ -4341,8 +4359,9 @@
   {
    "text": "ع",
    "rate": 1,
-   "file": "fdd32d3034cf8af7437922dcba47601ebe30eef165cbfa5de1048e7c07a4e8fe.mp3",
-   "bytes": 5472
+   "file": "6cf596c98737d1aa1992a34c572c75b9f80f9ba888944287a1e975f26b3dc1cf.mp3",
+   "bytes": 2784,
+   "say": "عَین"
   },
   {
    "text": "عصر",
@@ -4413,8 +4432,9 @@
   {
    "text": "غ",
    "rate": 1,
-   "file": "44aa0deb019896cc6ddab5eb6fb92003f73ce697b4376da86c75056bdf64b865.mp3",
-   "bytes": 4032
+   "file": "0b1b635ca5a2b940ab21a5cf5764c2c340453bb4d287d2f78a5aeae340d63a5d.mp3",
+   "bytes": 3456,
+   "say": "غَین"
   },
   {
    "text": "غبارہ",
@@ -4437,8 +4457,9 @@
   {
    "text": "ف",
    "rate": 1,
-   "file": "cb00304ced3156f05b45904153b31e52cee4274408eed43edf5f81a163017ff6.mp3",
-   "bytes": 2784
+   "file": "0bad1e7a7a4a8f10fe5f6951c7da0703efb9c8f5fbf6a261d1a8ca785e020756.mp3",
+   "bytes": 2784,
+   "say": "فے"
   },
   {
    "text": "فاقہ",
@@ -4485,8 +4506,9 @@
   {
    "text": "ق",
    "rate": 1,
-   "file": "8bbcf59a376183f65ccb0711622f07ab08e77d019fcb8029ecb6ff78dc604a0c.mp3",
-   "bytes": 3456
+   "file": "bc83287fae7ce240adb274859d5cd5c021623cf52d9cf11cbd42b8fb93989bad.mp3",
+   "bytes": 5184,
+   "say": "قاف"
   },
   {
    "text": "قابل",
@@ -4509,8 +4531,9 @@
   {
    "text": "ک",
    "rate": 1,
-   "file": "2e94686212d7ace20c6c3f95945aea456f0478576f071f60494fdd37f32c098e.mp3",
-   "bytes": 2016
+   "file": "3f97ab4ff3c7fe99391bda4e50ef3f3726618f9f0bab293269bcbbbe06a32c52.mp3",
+   "bytes": 4416,
+   "say": "کاف"
   },
   {
    "text": "کا",
@@ -4935,8 +4958,9 @@
   {
    "text": "کوا",
    "rate": 1,
-   "file": "9b85e8e67773de216a346cae159a7f4c77d4655b32f15b9b0c48acf95ab2ac88.mp3",
-   "bytes": 5856
+   "file": "5fa24a301d14633f4b1bc0374722090827ea4a08eef8088eb0ec9c246e929d37.mp3",
+   "bytes": 5472,
+   "say": "کَوّا"
   },
   {
    "text": "کوّا",
@@ -4971,8 +4995,9 @@
   {
    "text": "کوے",
    "rate": 1,
-   "file": "66b390c7aaf27b064644039df99905be785f41a33457009f2391a04285fb0eb2.mp3",
-   "bytes": 3072
+   "file": "25ab6ed3ba7436da054832470e5675becc34b96a0011a40533b6b1ccfd30fdc3.mp3",
+   "bytes": 3072,
+   "say": "کَوّے"
   },
   {
    "text": "کوّے",
@@ -5019,8 +5044,9 @@
   {
    "text": "گ",
    "rate": 1,
-   "file": "e353d738a4a7e16621c0a547cba0ff07588266df4a18d54022a08f1d0fed5326.mp3",
-   "bytes": 2496
+   "file": "ddb666eba6d5e2059f5ad3a4f2d295c425d579068095db62ef5d60aea8e42f37.mp3",
+   "bytes": 2976,
+   "say": "گاف"
   },
   {
    "text": "گئی",
@@ -5235,8 +5261,9 @@
   {
    "text": "ل",
    "rate": 1,
-   "file": "0590b9bacd045ed23356116bef9a5394300205a9d1a7ccfd2ead836b719ea930.mp3",
-   "bytes": 5376
+   "file": "533bbc11fba0832d7b268f2014f871132dbe64cb804a0bc27ec39cbc1984b858.mp3",
+   "bytes": 2784,
+   "say": "لام"
   },
   {
    "text": "لئے",
@@ -5547,8 +5574,9 @@
   {
    "text": "م",
    "rate": 1,
-   "file": "a09fc4219f9d655cf8d314e23dc6692caf602f5b9f948c48c13d04e67e096b8c.mp3",
-   "bytes": 3456
+   "file": "1c55fdbef8e3376137d035aae72413ab6edda8231b1b3f47aa518ea59b2e5d25.mp3",
+   "bytes": 2304,
+   "say": "مِیم"
   },
   {
    "text": "مئی",
@@ -5859,8 +5887,9 @@
   {
    "text": "منزل",
    "rate": 1,
-   "file": "33f80cde9ae94deb9bedb1935a5bddb747aa4ae838ff2525624cd26d897ad64d.mp3",
-   "bytes": 3264
+   "file": "94190be72f5a27f1cb69a43b7963b1e3c00c9c36a9b08706eec7dcb679a218a7.mp3",
+   "bytes": 5472,
+   "say": "مَنزِل"
   },
   {
    "text": "منزلِ",
@@ -6009,8 +6038,9 @@
   {
    "text": "ن",
    "rate": 1,
-   "file": "0dfd2d5759fbf1d373919baa024df75f3ef690ca3d4d0934c9d319c282d235c0.mp3",
-   "bytes": 4512
+   "file": "92f71d04e3ee22ee82f5320923573fe780a1bff53a892359980a87a6e1244fb7.mp3",
+   "bytes": 3264,
+   "say": "نُون"
   },
   {
    "text": "ناراض",
@@ -6153,14 +6183,16 @@
   {
    "text": "ں",
    "rate": 1,
-   "file": "48cf3fb8f6aebe1a9a333b58e12816dfeb463f6b3b56aa56d9f96848246f4584.mp3",
-   "bytes": 3456
+   "file": "bb26b34a6639504a4d4df8da58395ebdd2ef597092722f5e0be173bfe25de954.mp3",
+   "bytes": 5952,
+   "say": "نُون غُنّہ"
   },
   {
    "text": "ھ",
    "rate": 1,
-   "file": "f23f19a1c0d0eee4c319de2f031107e5f6ace0e3bebfcea0b4d9a2a47791319d.mp3",
-   "bytes": 2496
+   "file": "e1ee444c2d01f3442de3b6e319ce4c15c499a2597a825f776887d252d05b2eb6.mp3",
+   "bytes": 4896,
+   "say": "دو چَشمی ہے"
   },
   {
    "text": "ہ",
@@ -6399,8 +6431,9 @@
   {
    "text": "و",
    "rate": 1,
-   "file": "4ef1e38c162392923c5087bae770c60fddfbed0ff44d2039b8296f315ff59e5d.mp3",
-   "bytes": 864
+   "file": "80da2efdaa72ac609bd04dc2d31d1ae15ad1ff16b23745cb09f0c00f01c23eb1.mp3",
+   "bytes": 2016,
+   "say": "واؤ"
   },
   {
    "text": "والا",
@@ -6597,8 +6630,9 @@
   {
    "text": "ی",
    "rate": 1,
-   "file": "5605550c9fafc3f967cb574b63d489960f513da3c75d2314069e63a52c0b8ad9.mp3",
-   "bytes": 3264
+   "file": "1ad144a8deab51e38055fbc40b20ad9417ec1924d59cd98ed217b450efb29639.mp3",
+   "bytes": 3072,
+   "say": "یے"
   },
   {
    "text": "یا",
@@ -6735,8 +6769,9 @@
   {
    "text": "ے",
    "rate": 1,
-   "file": "16ff2f8640b7661e8e0bcd9f03c1502f5795699e7222d92dd9a7a43629bff5ac.mp3",
-   "bytes": 2112
+   "file": "5a351985430f4891e888495b04ba981550e5dc8a54ade084410f2d9ff1819f37.mp3",
+   "bytes": 3744,
+   "say": "بَڑی یے"
   }
  ],
  "candidates": [
@@ -6771,9 +6806,9 @@
   {
    "key": "ٹ",
    "say": "ٹے",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "6746f6ee366895e025cca0c719ebe52c67164c90b57de55a1cf0a34b8f67175d.mp3",
-   "bytes": 3456
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "c7ed3a2184de21dc7f5909dd6768b501fa9c4fdc11fa7b948617e5b93b4ee995.mp3",
+   "bytes": 3552
   },
   {
    "key": "ث",
@@ -6792,9 +6827,9 @@
   {
    "key": "چ",
    "say": "چے",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "87b76976118f5ca0ac380230e8ed7956915ecba28507c7acc7b7062cd5f21abb.mp3",
-   "bytes": 5856
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "1ddbac6cb2c80484a609c0eb8aea2f6d2d7e4d565022fd90d0e87e7804c1f215.mp3",
+   "bytes": 3936
   },
   {
    "key": "ح",
@@ -6806,9 +6841,9 @@
   {
    "key": "خ",
    "say": "خے",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "a160367f19547e9e7f3fc3814529c5af2bf2d0d5f06a233ea9ee3f041ce7df9a.mp3",
-   "bytes": 3264
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "5aa8a9e67baa5d0849079bc64d9ef4a611d5efce883802ff469ff1b4281962f3.mp3",
+   "bytes": 4512
   },
   {
    "key": "د",
@@ -6827,9 +6862,9 @@
   {
    "key": "ذ",
    "say": "ذال",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "7a009599e825d8e0921fc972ccc29d73ea43fa18fcabd986f084246c43970987.mp3",
-   "bytes": 2976
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "5f82c4888ddc8d4536ece000b5b235fb930a8fbe0ad243b301b54ac5d8f221b1.mp3",
+   "bytes": 4416
   },
   {
    "key": "ر",
@@ -6855,9 +6890,9 @@
   {
    "key": "ژ",
    "say": "ژے",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "ef672722f06d6f50ef00b58b59e4c7abef63c4658868ed8e3fa07ec9c3ebc302.mp3",
-   "bytes": 4032
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "033922c17c7eb08487c7fd9d90f2a34c941f0ec49ae8f4e1d445b7faae5af471.mp3",
+   "bytes": 4416
   },
   {
    "key": "س",
@@ -6883,9 +6918,9 @@
   {
    "key": "ض",
    "say": "ضُواد",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "e378fbaea9055df951f0178977fe1439c67cf8fd03a58e5ae0ad46952111c806.mp3",
-   "bytes": 4224
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "61f62b799849053b0e22d91f22f931195cb158eae59ce8b6c3e9defe18c82f5c.mp3",
+   "bytes": 5184
   },
   {
    "key": "ط",
@@ -6981,8 +7016,8 @@
   {
    "key": "ہ",
    "say": "ہے",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "ee80c6a87a59a33176cffd7c9cfd7e5c9a36f4746e7408aaf2e5510f3185d1bb.mp3",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "826133198cb8e02fcbbac334eee1d6f9b9bd2dace8501971fe6f30a2be664854.mp3",
    "bytes": 1344
   },
   {
@@ -7063,39 +7098,501 @@
    "bytes": 3552
   },
   {
-   "key": "اس@اس نے ایک گھڑا دیکھا۔",
-   "say": "اُس",
+   "key": "ڈبہ",
+   "say": "ڈِبّہ",
    "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "dfae971f4e05dc250c005ba52ef06707065985f067460cd56019e25aced79937.mp3",
-   "bytes": 3456
+   "file": "fc52b89ba015b998c6d3ff6c1ed93d4279ab67f2d1e04ad33ddb7fa228267d1a.mp3",
+   "bytes": 6144
   },
   {
-   "key": "اس@اس نے گھڑے میں کنکر ڈالے۔",
-   "say": "اُس",
+   "key": "شہر",
+   "say": "شَہر",
    "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "dfae971f4e05dc250c005ba52ef06707065985f067460cd56019e25aced79937.mp3",
-   "bytes": 3456
+   "file": "7782d8e0c7de295de5edf448bb08816b3d759c44836348df33d7819a01665d82.mp3",
+   "bytes": 3264
   },
   {
-   "key": "اس@اس کی کلہاڑی دریا میں گر گئی۔",
-   "say": "اُس",
-   "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "dfae971f4e05dc250c005ba52ef06707065985f067460cd56019e25aced79937.mp3",
-   "bytes": 3456
+   "key": "میں → مَیں",
+   "say": "مَیں",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "ac856c20f9c85ffcc9696db4086f928377bb5d80df6d071fdd4fff65f3a29af3.mp3",
+   "bytes": 4416
   },
   {
-   "key": "اس@اس کے پاس سونے کی کلہاڑی تھی۔",
-   "say": "اُس",
+   "key": "ہوا → ہُوا",
+   "say": "ہُوا",
    "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "dfae971f4e05dc250c005ba52ef06707065985f067460cd56019e25aced79937.mp3",
-   "bytes": 3456
+   "file": "99e29e58fb5c84652ef397376cb0944d1258de6484242ee6fe97137f4da6180d.mp3",
+   "bytes": 4416
   },
   {
-   "key": "اس@ایک چوہا اس کے پاس آیا۔",
-   "say": "اُس",
+   "key": "ہوا → ہَوا",
+   "say": "ہَوا",
    "voice": "ur-IN-Chirp3-HD-Algieba",
-   "file": "dfae971f4e05dc250c005ba52ef06707065985f067460cd56019e25aced79937.mp3",
-   "bytes": 3456
+   "file": "3c55ee8d9bfe476ad2ff87efb8e16a8609c0b6cbab78c5e225b60cf4ae2a02b8.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "اب",
+   "say": "اَب",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "08d5310dce2612aceafcececcad9f52a6637b0816fc96d6abf61bc559d5c788a.mp3",
+   "bytes": 5472
+  },
+  {
+   "key": "اے",
+   "say": "اے",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "59873de45977fd8bad2a2823c82e2b4e4463c0b0a4ce3cc4e1e3900f833e2aa0.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "با",
+   "say": "با",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "bdcfcec5eddfa979b2a461f24f52505b62e1411d2008033b6c27e62679b826a2.mp3",
+   "bytes": 3744
+  },
+  {
+   "key": "باب",
+   "say": "باب",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "9f09219ac3a6b9246359f69518d03d76e833806f2980ba12871441b9b1fc3c85.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "بحث",
+   "say": "بَحث",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "cc0a956965b316fa2d6295a9227dbc2880ff7467f2759e2ec37c45f62dc04a5c.mp3",
+   "bytes": 5184
+  },
+  {
+   "key": "بس",
+   "say": "بَس",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "ace927c033ca08873fd985576685a8292bce0b64aedaf740b62426ccefc0895e.mp3",
+   "bytes": 5952
+  },
+  {
+   "key": "بلب",
+   "say": "بَلب",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "d99a2ed2925770d8f1e42f515da916fc1414895a93730fa62f47250e3a77338d.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "بلی",
+   "say": "بِلّی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "7df25e8a8ce1adef7dade00eda4701d9e5fc699cf4d7fce3e2d388f47641af1c.mp3",
+   "bytes": 6816
+  },
+  {
+   "key": "بھر",
+   "say": "بھَر",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "4e8cc05acdb7f14f66af832e192b147ef61d33c73009fb6ff8f6b09276443c90.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "بیت",
+   "say": "بیت",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "00cb59e3916c19463534391a3633e2a476325be986b7309e7f6a6d2dbafb78e9.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "بیل",
+   "say": "بیل",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "d50c786b31e16f146a0cee81709b343484957f6232bd7b4738ad7109abe2188c.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "پری",
+   "say": "پَری",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "1ff2e95906d8cdaf35be68000eaa1a77502a021f6e38f13720bd017901d545be.mp3",
+   "bytes": 3552
+  },
+  {
+   "key": "پھر",
+   "say": "پھِر",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "070a165a85d61770afab6f8ad9ed015cb822c70465bfbcfe01c50e044f10d257.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "تم",
+   "say": "تُم",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "8ccda8e12810c1228905b33edbca8d05bca33a776a9682cf765970c8306c6f15.mp3",
+   "bytes": 3744
+  },
+  {
+   "key": "تنا",
+   "say": "تَنا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "32c15613077189363440713c1f4f273bf72e9aa192ad9989120d8c66a854cdc3.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "تھا",
+   "say": "تھا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "20d23a87cff9f46f3c3094f999b3d9d986bd1832d49cbe0b57261c70aad9d6bd.mp3",
+   "bytes": 4224
+  },
+  {
+   "key": "تھی",
+   "say": "تھی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "47a433bd44f2163937af01c317104a8b28636b3eb8369324d7d90e153e2093d0.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "تھے",
+   "say": "تھے",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "376a816d0df6da230587cd7a872b367d287e0773739005eda621dfa1025acabb.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "تو",
+   "say": "تو",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "97879b62f84b669f32cb7bddf49bf62343a35732e1d5418fcac8534b0cd38065.mp3",
+   "bytes": 3936
+  },
+  {
+   "key": "ٹڈا",
+   "say": "ٹِڈّا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "3fcefbe4f76ea139a218c670d78099b9d21ce2d4d30a480002adcd886afbfb86.mp3",
+   "bytes": 4224
+  },
+  {
+   "key": "ٹڈے",
+   "say": "ٹِڈّے",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "27c52d8fae00ce4cde8ed705040418bf2548a96c8fe3639f740fa7107bb2ee58.mp3",
+   "bytes": 5184
+  },
+  {
+   "key": "چگ",
+   "say": "چُگ",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "ac97e75b049b067954330866f022604667ae916418088bb434aa67ca80cdbf14.mp3",
+   "bytes": 3552
+  },
+  {
+   "key": "دس",
+   "say": "دَس",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "2273015a194c9b1beffd7d94e6be05dd68cb5f3c46cb03c5e4f858c4f4dfb6d2.mp3",
+   "bytes": 4224
+  },
+  {
+   "key": "دن",
+   "say": "دِن",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "959d4243f7dd658dd23ee1b3a9ee932b8f1667b8f96f80da1ce13331a5a38cff.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "دور",
+   "say": "دُور",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "88eb30a8d5d80fb8dcdf0ace1b8ab37bbc5f3fb67df1c195bdc766644119b74e.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "ذہن",
+   "say": "ذِہن",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "2da2eb74b7ed23e1f4568f541dcd01ad1bb8b5b5e0d31a6dab524004dc85ada4.mp3",
+   "bytes": 4416
+  },
+  {
+   "key": "زید",
+   "say": "زَید",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "a703f233565536e03df5c895f585a4580334777b8b5f021de8ec620b9dbdb95c.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "سا",
+   "say": "سا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "eefce9b5dd7b71a0bc892c1ab8219b4928607064e2197e5f123cef5f3ca0f800.mp3",
+   "bytes": 3744
+  },
+  {
+   "key": "سطح",
+   "say": "سَطح",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "908b216b3ae07ae40a2d1c08aae111426cc0a5e7c4215c624caac850dc73df0b.mp3",
+   "bytes": 3936
+  },
+  {
+   "key": "سمت",
+   "say": "سَمت",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "09966090f73815d825bfee671243755e5ff0bba52933ae4dad398bd16c4aad53.mp3",
+   "bytes": 3936
+  },
+  {
+   "key": "سن",
+   "say": "سُن",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "74d5a5dc5ff4e8be0426d33231cfd98d654237ff4d0d0b55c097a16c57024352.mp3",
+   "bytes": 4416
+  },
+  {
+   "key": "سنا",
+   "say": "سُنا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "78a5923d0335f82fc9c7113a07f7fa4026e251ba45e1719c63a31bae73ab7fcc.mp3",
+   "bytes": 5664
+  },
+  {
+   "key": "سیب",
+   "say": "سیب",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "637bd87280fada55737821f5930ac0cd8cf862dc9376433b69fe2a9754da7312.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "سیر",
+   "say": "سیر",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "f6fc63b335446470b62d1a0a67f295b114abd32b9008092f182a48fba8760052.mp3",
+   "bytes": 4416
+  },
+  {
+   "key": "شیر",
+   "say": "شیر",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "0efd73722d598f58047b7f3ba5f6f69b9613da15fdb84339b70448cd8add6e26.mp3",
+   "bytes": 4896
+  },
+  {
+   "key": "صبح",
+   "say": "صُبح",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "9cfda546cc4f030646f44243456cee4b8bd0837085218fc21b6ddf979f014cbd.mp3",
+   "bytes": 4224
+  },
+  {
+   "key": "صحن",
+   "say": "صَحن",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "702fa0e403ecb8a03b3f701d2d23e836225821bb29e1e55a82511c6794e64c3d.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "طرح",
+   "say": "طَرح",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "bc1a3012b0f1f33a4e17f51634d9e5e2a5b9e0f07d2ea4283723d01127a6ebd9.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "کتا",
+   "say": "کُتّا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "aae6be9c6daaec7bf7ab0f0c0a6b91263fd125d80ca9a21000614a2c0b15ff79.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "کسی",
+   "say": "کِسی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "eb2a7521b418b866665792df88560efffe92003163fc5cd8cecffb18296c1bb6.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "کیا",
+   "say": "کیا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "5cd4409136c6eb739755fd1537c476fd366f94d6145fc77c4890f386e2d825bf.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "گئی",
+   "say": "گئی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "bec6f51451f3b66b27ca1bea2af301ceefd758f0c39d8f623b0973b873402a27.mp3",
+   "bytes": 4032
+  },
+  {
+   "key": "گی",
+   "say": "گی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "d626c9d253b519d1a6d297bbf091d3d4de6230429ba06785b73158d1e8bbf99c.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "گے",
+   "say": "گے",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "dbdaa8d41c9416d9593069f36cbd15395f1111e2501b7f21e96c8b322befcaa2.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "ملا",
+   "say": "مِلا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "1fe5f03b5ff244b1484585c10b0f1f87b6a04e02868a5ad1f76abfea422887ce.mp3",
+   "bytes": 4896
+  },
+  {
+   "key": "منت",
+   "say": "مِنّت",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "df1a4472670859a7ed97eb268495a6a9b9217aaf71bc374e367dffcb355c6562.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "میز",
+   "say": "میز",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "39dc447943913acd88c2312c0968b41629f528c31dc4e065174ade191d0a35eb.mp3",
+   "bytes": 4416
+  },
+  {
+   "key": "میں",
+   "say": "میں",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "12c06b814117680475076d55827a301f6814ee6816e01192dda6f30c43a0038d.mp3",
+   "bytes": 4416
+  },
+  {
+   "key": "نہ",
+   "say": "نہ",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "61ce6df0150b06de3514e2b3313b281aeb59203ad5d259e65275a3b2d43bc5d1.mp3",
+   "bytes": 3744
+  },
+  {
+   "key": "نیم",
+   "say": "نیم",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "eaa021c603054edad42077af6c8cb4e5f81018f3276e66ceb0f1cff135a1047f.mp3",
+   "bytes": 5472
+  },
+  {
+   "key": "ہاں",
+   "say": "ہاں",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "e71d1e9dc1d3dd724fd182fc0fbacfe09a45641dadcd478e545b4a466b763213.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "ہم",
+   "say": "ہَم",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "90a06ad0aa3bc8297e251d558fcdf8c0d3bee83cdd51737ad47f0d535deff127.mp3",
+   "bytes": 4992
+  },
+  {
+   "key": "ہنس",
+   "say": "ہَنس",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "3265093b5e5b997e8a524f894ab10d1dd9d6a0b231dd0753044d0dcce98425b5.mp3",
+   "bytes": 5856
+  },
+  {
+   "key": "ہو",
+   "say": "ہو",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "52286f1a7d9e72f754e8906c5da1cf99eadf3ea3f22f1100ce9fcef840a47ef5.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "ہوں",
+   "say": "ہوں",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "f5c6fc0114d5e3857b2273eb9021ea251a8eb59998cdf87a4f04cc35eb51b915.mp3",
+   "bytes": 1152
+  },
+  {
+   "key": "ہیں",
+   "say": "ہیں",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "8f8d4a9bd50635b59a8313d3e4ba2520f575a6e7ac321fb052f47d26823209aa.mp3",
+   "bytes": 1536
+  },
+  {
+   "key": "ہے",
+   "say": "ہے",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "826133198cb8e02fcbbac334eee1d6f9b9bd2dace8501971fe6f30a2be664854.mp3",
+   "bytes": 1344
+  },
+  {
+   "key": "یاد",
+   "say": "یاد",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "0be8d8c2acb27454fc70e37a604c7f8d819fcc11cdd0b262937a2753494e9a7c.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "یہ",
+   "say": "یہ",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "3fa79b689c1d6f09bcb149c627d7e57680b7e92cd2cab80471c8ea400558ca89.mp3",
+   "bytes": 5664
+  },
+  {
+   "key": "یہی",
+   "say": "یہی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "97398a9e4e336292c18d9b5df0e9faa603cfedc9a76fc53958bcd1dda5dff385.mp3",
+   "bytes": 5184
+  },
+  {
+   "key": "ابیض",
+   "say": "اَبیَض",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "2281baa2b06ba15dc3325f90f8271b1e7762ea00c60c041e575896f58cfed08e.mp3",
+   "bytes": 5184
+  },
+  {
+   "key": "اپریل",
+   "say": "اپریل",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "1b2c428c44720d852a55a090c44de4c7f7f301924b306c486f982ef12cd3262a.mp3",
+   "bytes": 4512
+  },
+  {
+   "key": "اُس",
+   "say": "اُس",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "9fbcd1b99a27f5ba5a2bf923867899b45f1426e764ea58ef541e1112ac1edec6.mp3",
+   "bytes": 3936
+  },
+  {
+   "key": "استانی",
+   "say": "اُستانی",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "59ebb4cc20dbd6aab3b24762827203e49a9e8a5af3fa8907da155d7142fd8327.mp3",
+   "bytes": 4992
+  },
+  {
+   "key": "اعلان",
+   "say": "اِعلان",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "96bd2356e9698115214d49381a6e3d3d5a0a2f173fffbea44b315db6cf4c4a6b.mp3",
+   "bytes": 4704
+  },
+  {
+   "key": "اس → اُس",
+   "say": "اُس",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "9fbcd1b99a27f5ba5a2bf923867899b45f1426e764ea58ef541e1112ac1edec6.mp3",
+   "bytes": 3936
   }
  ]
 }
