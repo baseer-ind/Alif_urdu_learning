@@ -7,6 +7,7 @@ import {StoryArt} from '@/lib/story-art';
 import {useProgress,useSpeech,celebrate} from '@/lib/progress';
 import {spokenWords} from '@/lib/urdu-tts-content';
 import {inContext} from '@/lib/pronunciation';
+import {noteSpoken} from '@/lib/pronunciation-report';
 import {requestUrduAudio,cloudAudioReason,prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {toast} from 'sonner';
 import {award,localDate,text} from '@/lib/learning';
@@ -101,6 +102,7 @@ export function BookReader({story}:{story:Story}) {
   // Urdu Listen reads each whole line in one clip, as written (diacritics kept), so the voice has
   // the sentence's context and pauses at punctuation. Words light up by playback position.
   const playLine=(line:string,first:number,count:number):Promise<boolean>=>new Promise(resolve=>{
+    noteSpoken(line);
     requestUrduAudio(line,undefined,speed==='slow').then(url=>{
       if(!playingRef.current){resolve(true);return;}
       if(!url){resolve(false);return;}

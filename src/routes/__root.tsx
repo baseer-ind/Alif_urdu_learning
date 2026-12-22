@@ -17,6 +17,7 @@ import { ProgressProvider } from "../lib/progress";
 import { Shell } from "../components/alif/shell";
 import { registerOfflineShell } from "../lib/pwa";
 import { Toaster } from "../components/ui/sonner";
+import {ReportPronunciation} from '@/components/alif/report-pronunciation';
 
 function NotFoundComponent() {
   return (
@@ -132,7 +133,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ProgressProvider><Shell><Outlet /></Shell><Toaster position="bottom-center" /></ProgressProvider>
+      <ProgressProvider><Shell><Outlet /></Shell><Toaster position="bottom-center" /><ReportPronunciation /></ProgressProvider>
     </QueryClientProvider>
   );
 }

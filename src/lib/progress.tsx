@@ -3,6 +3,7 @@ import {toast} from 'sonner';
 import {award,initialProgress,normalizeProgress,translate,text,type Language,type Progress,type Text} from './learning';
 import {creditEarlierDays} from './plan';
 import {initializeUrduAudio,subscribeUrduAudio,getUrduAudioStatus,getServerAudioStatus,playUrduAudio,stopUrduAudio,primeUrduRecording,reportAudioUnavailable} from './urdu-audio';
+import {noteSpoken} from './pronunciation-report';
 import {pruneNarrationCache,requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,cloudAudioReason,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
 // Saved progress lives under one key, with a copy of the last good save beside it.
 // Data that can't be read is never overwritten: it is set aside under its own key first.
@@ -70,6 +71,7 @@ export function useSpeech(){
    try{toast.error(message,{id:'cloud-audio',duration:6000});}catch{/* Optional notification. */}
   };
   const speak=(value:string,audioUrl?:string)=>{
+    noteSpoken(value);
     const id=++attempt.current;
     try {
     const cached=audioUrl??getCachedUrduUrl(value);

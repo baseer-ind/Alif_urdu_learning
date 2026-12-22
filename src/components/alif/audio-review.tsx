@@ -14,16 +14,18 @@ import {curriculum} from '@/lib/curriculum';
 import {stories} from '@/lib/stories';
 import {defaultUrduVoice, spokenWords} from '@/lib/urdu-tts-content';
 import candidateNotes from '@/lib/pronunciation-candidates.json';
+import committedReview from '@/lib/pronunciation-review.json';
+import {readReview, writeReview, type ReviewMark} from '@/lib/pronunciation-report';
 
 type Item = {text: string; rate: number; file: string; say?: string; voice?: string};
 type Status = 'pending' | 'correct' | 'incorrect';
 type Choice = 'original' | 'candidate' | 'neither';
-type Mark = {status: Status; say?: string; note?: string; choice?: Choice};
+type Mark = ReviewMark;
 type Candidate = {key: string; say: string; voice: string; file: string};
 type Row = {text: string; normal?: Item; slow?: Item; sources: string[]; kind: string; priority: number; candidate?: Candidate; line?: string};
-const notes = candidateNotes as Record<string, {note?: string; check?: string}>;
-const storeKey = 'alif-audio-review-v1';
-const marks = (): Record<string, Mark> => {try {return JSON.parse(localStorage.getItem(storeKey) ?? '{}') as Record<string, Mark>;} catch {return {};}};
+const notes = candidateNotes as Record<string, {note?: string; check?: string; lines?: string[]}>;
+// Committed review (survives new devices and cleared storage) under this device's newer marks.
+const marks = (): Record<string, Mark> => ({...(committedReview as Record<string, Mark>), ...readReview()});
 const marked = /[\u064B-\u065F\u0670]/;
 
 // Where each text appears, so reviewers can search by lesson or story.
@@ -77,7 +79,8 @@ export function AudioReview() {
     }
     // A word@line candidate gets its own row: same spelling, the reading of that one line.
     for (const c of candidates) {
-      const [word, line] = c.key.split('@') as [string, string?];
+      const group = notes[c.key]?.lines; // one reading for several lines, e.g. میں → مَیں
+      const [word, line] = (group ? [c.key.split(' → ')[0], `${group.length} lines, e.g. ${group[0]}`] : c.key.split('@')) as [string, string?];
       const base = byText.get(word);
       if (!line) {if (base) base.candidate = c; continue;}
       byText.set(c.key, {text: c.key, ...(base?.normal ? {normal: base.normal} : {}), sources: base?.sources ?? [], kind: 'Word in context', priority: 1, candidate: c, line});
@@ -87,7 +90,7 @@ export function AudioReview() {
 
   const save = (text: string, change: Partial<Mark>) => setState(s => {
     const next = {...s, [text]: {status: 'pending' as Status, ...s[text], ...change}};
-    try {localStorage.setItem(storeKey, JSON.stringify(next));} catch {/* this device only */}
+    writeReview(next);
     return next;
   });
   const statusOf = (text: string): Status => state[text]?.status ?? 'pending';
@@ -101,13 +104,13 @@ export function AudioReview() {
   };
   // Chosen candidates become overrides (same files, nothing regenerated); typed corrections become new ones.
   const exportCorrections = () => download('pronunciation-overrides.json', Object.fromEntries([
-    ...rows.filter(r => r.candidate && state[r.text]?.choice === 'candidate').map(r => [r.candidate!.key, {say: r.candidate!.say, ...(r.candidate!.voice !== defaultUrduVoice ? {voice: r.candidate!.voice} : {})}]),
+    ...rows.filter(r => r.candidate && state[r.text]?.choice === 'candidate').flatMap(r => (notes[r.candidate!.key]?.lines?.map(l => `${r.text.split(' → ')[0]}@${l}`) ?? [r.candidate!.key]).map(k => [k, {say: r.candidate!.say, ...(r.candidate!.voice !== defaultUrduVoice ? {voice: r.candidate!.voice} : {})}])),
     ...Object.entries(state).filter(([, m]) => m.status === 'incorrect' && m.say?.trim()).map(([text, m]) => [text, {say: m.say!.trim(), ...(m.note ? {note: m.note} : {})}]),
   ]));
   const choose = (r: Row, choice: Choice) => save(r.text, {choice, status: choice === 'neither' ? 'incorrect' : 'correct'});
   const importReview = (file?: File) => file?.text().then(t => {
     const incoming = JSON.parse(t) as Record<string, Mark>;
-    setState(s => {const next = {...s, ...incoming}; try {localStorage.setItem(storeKey, JSON.stringify(next));} catch {/* this device only */} return next;});
+    setState(s => {const next = {...s, ...incoming}; writeReview(next); return next;});
   }).catch(() => setError('That file is not a review export.'));
 
   if (access === 'checking') return <p className="audio-review-note">Checking tester access…</p>;
@@ -128,7 +131,7 @@ export function AudioReview() {
     <ul className="audio-review-list">
       {visible.slice(0, shown).map(r => {const m = state[r.text]; return <li key={r.text}>
         <div className="audio-review-head">
-          <span lang="ur" dir="rtl" className="urdu audio-review-text">{r.line ? r.text.split('@')[0] : r.text}</span>
+          <span lang="ur" dir="rtl" className="urdu audio-review-text">{r.line ? r.text.split(/@| → /)[0] : r.text}</span>
           {r.line && <small>In the line <span lang="ur" dir="rtl">{r.line}</span></small>}
           <small>{r.kind}{r.sources.length ? ` · ${r.sources.slice(0, 3).join(' · ')}${r.sources.length > 3 ? ` +${r.sources.length - 3}` : ''}` : ''}</small>
           {(r.normal?.say || r.normal?.voice) && <small>Now spoken as <span lang="ur">{r.normal.say ?? r.text}</span>{r.normal.voice ? ` (${r.normal.voice})` : ''}</small>}

@@ -607,3 +607,6 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .audio-review-head{display:grid;gap:2px}.audio-review-head small{color:var(--muted-foreground)}.audio-review-text{font-size:26px;line-height:2.2}
 .audio-review-actions{display:flex;flex-wrap:wrap;gap:6px}.audio-review-fix{display:grid;gap:6px}.audio-review-compare{display:grid;gap:6px;padding:8px;border-radius:8px;background:color-mix(in oklab,var(--primary) 8%,transparent)}.audio-review-flag{color:var(--destructive)}
 .preview-access-link{display:inline-block;margin-top:6px;font-weight:700;color:var(--primary);text-decoration:underline}
+
+/* Tester-only pronunciation report flag (review builds). */
+.report-pronunciation{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:6px;max-width:60vw;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:.8rem;box-shadow:0 2px 8px rgb(0 0 0/.12)}
