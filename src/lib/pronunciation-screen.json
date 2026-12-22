@@ -5,17 +5,67 @@
   "rules": [
    {
     "min": 0,
-    "caught": 1,
-    "falseAlarms": 1
+    "caught": 0.8055555555555556,
+    "falseAlarms": 0.5555555555555556
    },
    {
     "min": 0.34,
-    "caught": 1,
-    "falseAlarms": 1
+    "caught": 0.7222222222222222,
+    "falseAlarms": 0.5555555555555556
    }
   ],
   "useful": false
  },
  "requests": 12,
- "suspects": []
+ "suspects": [],
+ "validationTranscripts": [
+  {
+   "expected": "ا ب بد بو جب جس",
+   "heard": "بے بد بو جب جس"
+  },
+  {
+   "expected": "جو بی حل تک جڑ دل",
+   "heard": "جو بی تک دل"
+  },
+  {
+   "expected": "دو سب سر سو دی دے",
+   "heard": "دو سب مل سو"
+  },
+  {
+   "expected": "سچ سے طے مت مل لی",
+   "heard": "سچ سے"
+  },
+  {
+   "expected": "لے نے وہ پر پڑ چل",
+   "heard": "وہ چل"
+  },
+  {
+   "expected": "کا کر کو کہ کی کے",
+   "heard": "وہ کے کی کے"
+  },
+  {
+   "expected": "خ ذ ض ٹ چ ژ",
+   "heard": "دو یہ"
+  },
+  {
+   "expected": "ہ اب با بس تم تو",
+   "heard": "اب با چشم تو"
+  },
+  {
+   "expected": "اے دس دن سا سن نہ",
+   "heard": "دس دن طلاء کریں"
+  },
+  {
+   "expected": "چگ گی گے ہم ہو ہے",
+   "heard": "چوک قوم"
+  },
+  {
+   "expected": "یہ ابا باب بحث اُس بلب",
+   "heard": "تابع باب وہ اس"
+  },
+  {
+   "expected": "بلی اٹھ تنا بھر بیت بیل",
+   "heard": "بلی اٹھنا پھل"
+  }
+ ]
 }
