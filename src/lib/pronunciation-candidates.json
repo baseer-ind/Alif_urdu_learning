@@ -451,9 +451,8 @@
  "سیر": {
   "say": "سیر",
   "voice": "ur-IN-Chirp3-HD-Charon",
-  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
-  "round": 2,
-  "check": "sair (walk) or ser (a weight): check the lesson."
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon). Read as ser (\"satisfied\"): it is tapped only in the crow story (سیر ہو کر).",
+  "round": 2
  },
  "شیر": {
   "say": "شیر",
@@ -494,9 +493,8 @@
  "کیا": {
   "say": "کیا",
   "voice": "ur-IN-Chirp3-HD-Charon",
-  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
-  "round": 2,
-  "check": "kyā (\"what\") or kiyā (\"did\"): one recording cannot fit both; listen in context."
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon). Read as kyā (\"what\"), as in the questions یہ کیا ہے؟; lines where it means \"did\" have their own کِیا entry.",
+  "round": 2
  },
  "گئی": {
   "say": "گئی",
@@ -655,6 +653,17 @@
    "ایک چوہا اس کے پاس آیا۔"
   ],
   "note": "\"he/his\" in these lines (romanised \"Us\"). Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "کیا → کِیا": {
+  "say": "کِیا",
+  "note": "\"did\" (kiyā): the curriculum romanises it \"kiyā\" in these lines.",
+  "lines": [
+   "ایک دن اُسے خیال آیا کہ گاؤں والوں سے مذاق کیا جائے۔",
+   "جنگل میں ہر طرف پانی تلاش کیا۔ مگر کہیں نہ ملا۔",
+   "ٹڈے نے کوئی کھانا جمع نہیں کیا۔"
+  ],
+  "voice": "ur-IN-Chirp3-HD-Charon",
   "round": 2
  }
 }
