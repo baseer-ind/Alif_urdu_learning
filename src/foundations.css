@@ -610,3 +610,4 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 
 /* Tester-only pronunciation report flag (review builds). */
 .report-pronunciation{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:6px;max-width:60vw;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:.8rem;box-shadow:0 2px 8px rgb(0 0 0/.12)}
+.mastery-line{margin:.25rem 0 0;font-size:.85rem;color:var(--muted-foreground)}

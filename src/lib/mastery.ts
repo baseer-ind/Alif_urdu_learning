@@ -41,6 +41,11 @@ export function levelOf(s:Skill|undefined):Level {
  return 1;
 }
 export const isDue = (s:Skill|undefined,today:string):boolean => Boolean(s&&s.n>0&&s.due<=today);
+export function masterySummary(skills:Record<string,Skill>|undefined,today:string) {
+ const all=Object.entries(skills??{});
+ // Only words come back on practice days, so only words count as due.
+ return {seen:all.length,mastered:all.filter(([,s])=>levelOf(s)===3).length,due:all.filter(([id,s])=>id.startsWith('word:')&&isDue(s,today)&&levelOf(s)<3).length};
+}
 
 // Keep only well-formed records; drop anything else so a damaged save never breaks a lesson.
 export function normalizeSkills(value:unknown):Record<string,Skill>|undefined {
