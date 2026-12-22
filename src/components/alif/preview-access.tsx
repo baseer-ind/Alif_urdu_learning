@@ -25,7 +25,7 @@ export function PreviewAccess(){
   if(!value){setState('idle');return;}
   setState('checking');
   try{
-   const r=await fetch('/api/public/urdu-tts',{method:'POST',headers:{'Content-Type':'application/json','x-alif-access-key':value},body:JSON.stringify({text:'ا'})});
+   const r=await fetch('/api/public/preview-check',{method:'POST',headers:{'x-alif-access-key':value}}); // checks the code only: no paid narration
    if(r.ok){clearCloudAudioFailures();resetCloudSttState();}
    setState(r.ok?'on':r.status===401?'wrong':r.status===503?'off':'error');
   }catch{setState('error');}

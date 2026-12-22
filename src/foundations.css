@@ -605,5 +605,5 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .audio-review-import{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}.audio-review-import input{position:absolute;width:1px;height:1px;opacity:0}
 .audio-review-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.audio-review-list li{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:8px}
 .audio-review-head{display:grid;gap:2px}.audio-review-head small{color:var(--muted-foreground)}.audio-review-text{font-size:26px;line-height:2.2}
-.audio-review-actions{display:flex;flex-wrap:wrap;gap:6px}.audio-review-fix{display:grid;gap:6px}
+.audio-review-actions{display:flex;flex-wrap:wrap;gap:6px}.audio-review-fix{display:grid;gap:6px}.audio-review-compare{display:grid;gap:6px;padding:8px;border-radius:8px;background:color-mix(in oklab,var(--primary) 8%,transparent)}.audio-review-flag{color:var(--destructive)}
 .preview-access-link{display:inline-block;margin-top:6px;font-weight:700;color:var(--primary);text-decoration:underline}

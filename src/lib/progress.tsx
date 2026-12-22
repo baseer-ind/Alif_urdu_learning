@@ -55,7 +55,7 @@ export function useSpeech(){
  const notify=()=>{reportAudioUnavailable();try{toast(unavailableMessage,{id:'urdu-audio',duration:4500});}catch{/* Optional notification. */}};
   const fallback=(value:string)=>{
    try {
-    const result=playUrduAudio(value,undefined,notify);
+    const result=playUrduAudio(value.split('@')[0]!,undefined,notify); // a word@line key speaks the word
    if(result==='unavailable')notify();
    else if(result==='loading')toast(loadingMessage,{id:'urdu-audio',duration:3500});
    } catch {notify();}

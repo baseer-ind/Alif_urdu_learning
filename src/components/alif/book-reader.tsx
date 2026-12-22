@@ -6,6 +6,7 @@ import {Mascot} from '@/components/alif/shell';
 import {StoryArt} from '@/lib/story-art';
 import {useProgress,useSpeech,celebrate} from '@/lib/progress';
 import {spokenWords} from '@/lib/urdu-tts-content';
+import {inContext} from '@/lib/pronunciation';
 import {requestUrduAudio,cloudAudioReason,prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {toast} from 'sonner';
 import {award,localDate,text} from '@/lib/learning';
@@ -72,14 +73,16 @@ export function BookReader({story}:{story:Story}) {
     else {void celebrate();setTimeout(()=>setFinished(true),600);}
   };
 
-  const say=(word:string)=>{
+  // The Urdu line holding word i, so a same-spelling word can take that line's reading.
+  const lineAt=(i:number)=>{for(const l of current.lines){const n=l.ur.split(/\s+/).filter(Boolean).length;if(i<n)return l.ur;i-=n;}return '';};
+  const say=(word:string,line='')=>{
     const c=clean(word,lang);
     if (!c) return;
-    if (lang==='ur') speak(spokenWords(word)[0] ?? c); // cloud voice, diacritics kept
+    if (lang==='ur') speak(inContext(spokenWords(word)[0] ?? c, line)); // cloud voice, diacritics kept
     else speakEnglish(c);
   };
   const tapWord=(i:number)=>{
-    say(words[i] ?? '');
+    say(words[i] ?? '',lang==='ur'?lineAt(i):'');
     if (i!==cur) return;
     if (i+1>=words.length) finishPage(); else setCur(i+1);
   };

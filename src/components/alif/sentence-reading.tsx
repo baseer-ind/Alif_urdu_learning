@@ -3,6 +3,7 @@
 // that needed help the other way round, then put the story in order.
 // Only the story's own curriculum lines are used. Nothing is saved to progress and no XP is given.
 import {spokenWords} from '@/lib/urdu-tts-content';
+import {inContext} from '@/lib/pronunciation';
 import {Link} from '@tanstack/react-router';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {toast} from 'sonner';
@@ -90,7 +91,7 @@ function Line({line,showRoman,showMeaning,onListen}:{line:number;showRoman:boole
  let at=0;const parts=chunksOf(s.urdu).map(c=>{const ws=wordsOf(c).map(w=>({w,i:at++}));return ws;});const long=at>14;const m=meaning(s.meaning);
  return <div className="sr-card">
   <StoryArt art={arts[line]!} className="sr-art"/>
-  <div className={`sr-line ${long?'long':''}`} dir="rtl" lang="ur">{parts.map((ws,k)=><p key={k} className="sr-chunk">{ws.map(({w,i})=><button key={i} type="button" lang="ur" className={`sr-word urdu ${active===i?'on':''}`} aria-pressed={active===i} onClick={()=>{setActive(i);speak(spokenWords(w)[0]??w);onListen();}}>
+  <div className={`sr-line ${long?'long':''}`} dir="rtl" lang="ur">{parts.map((ws,k)=><p key={k} className="sr-chunk">{ws.map(({w,i})=><button key={i} type="button" lang="ur" className={`sr-word urdu ${active===i?'on':''}`} aria-pressed={active===i} onClick={()=>{setActive(i);speak(inContext(spokenWords(w)[0]??w,s.urdu));onListen();}}>
    <span>{w}</span>{showRoman&&roman&&<small dir="ltr" lang="ur-Latn">{roman[i]}</small>}</button>)}</p>)}</div>
   {showRoman&&!roman&&<p className="sentence-roman" dir="ltr" lang="ur-Latn">{s.roman}</p>}
   {showMeaning&&<p className="sentence-meaning" lang={m.lang}>{m.text}</p>}

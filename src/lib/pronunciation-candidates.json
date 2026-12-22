@@ -1,0 +1,215 @@
+{
+ "ا": {
+  "say": "اَلِف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ب": {
+  "say": "بے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "پ": {
+  "say": "پے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ت": {
+  "say": "تے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ٹ": {
+  "say": "ٹے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ث": {
+  "say": "ثے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ج": {
+  "say": "جِیم",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "چ": {
+  "say": "چے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ح": {
+  "say": "بَڑی حے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "خ": {
+  "say": "خے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "د": {
+  "say": "دال",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ڈ": {
+  "say": "ڈال",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ذ": {
+  "say": "ذال",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ر": {
+  "say": "رے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ڑ": {
+  "say": "ڑے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ز": {
+  "say": "زے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ژ": {
+  "say": "ژے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Not found on Rekhta; variant spellings exist (e.g. صاد/صواد). Listen."
+ },
+ "س": {
+  "say": "سِین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ش": {
+  "say": "شِین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ص": {
+  "say": "صُواد",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Not found on Rekhta; variant spellings exist (e.g. صاد/صواد). Listen."
+ },
+ "ض": {
+  "say": "ضُواد",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Not found on Rekhta; variant spellings exist (e.g. صاد/صواد). Listen."
+ },
+ "ط": {
+  "say": "طوئے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ظ": {
+  "say": "ظوئے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Not found on Rekhta; variant spellings exist (e.g. صاد/صواد). Listen."
+ },
+ "ع": {
+  "say": "عَین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "غ": {
+  "say": "غَین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ف": {
+  "say": "فے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ق": {
+  "say": "قاف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ک": {
+  "say": "کاف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "گ": {
+  "say": "گاف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ل": {
+  "say": "لام",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "م": {
+  "say": "مِیم",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ن": {
+  "say": "نُون",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ں": {
+  "say": "نُون غُنّہ",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "و": {
+  "say": "واؤ",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ہ": {
+  "say": "ہے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Often called چھوٹی ہے to tell it from ح; the app shows 'He'. Spelled like the verb ہے ('hai'): the voice may say 'hai' instead of the letter name 'hē'. If so, try another voice or a native recording."
+ },
+ "ھ": {
+  "say": "دو چَشمی ہے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Spelled like the verb ہے ('hai'): the voice may say 'hai' instead of the letter name 'hē'. If so, try another voice or a native recording."
+ },
+ "ی": {
+  "say": "یے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Often called چھوٹی یے; the app shows 'Ye'."
+ },
+ "ے": {
+  "say": "بَڑی یے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "آ": {
+  "say": "اَلِف مَدّہ",
+  "note": "Alif with madd, spoken by name like the other letters.",
+  "check": "Not in the app's letter-name list: should it be the name (alif madda) or the sound (long aa)?"
+ },
+ "اس": {
+  "say": "اِس",
+  "note": "'this': the curriculum romanises it 'Is' (e.g. اس کہانی سے، اس میں)."
+ },
+ "اسے": {
+  "say": "اُسے",
+  "note": "'him/her': romanised 'use' in every story line. Rekhta lists both ise and use."
+ },
+ "ان": {
+  "say": "اِن",
+  "note": "'these': romanised 'in' (ان کنکریوں).",
+  "check": "Also in the grammar example ان سب عورتوں نے لکھا, where the reading is not romanised."
+ },
+ "کوا": {
+  "say": "کَوّا",
+  "note": "Crow: Rekhta kavvā; curriculum kawwā."
+ },
+ "کوے": {
+  "say": "کَوّے",
+  "note": "Crows: Rekhta kavve; curriculum Kawwe."
+ },
+ "منزل": {
+  "say": "مَنزِل",
+  "note": "Destination: Rekhta manzil; curriculum manzil."
+ },
+ "اٹھانا": {
+  "say": "اُٹھانا",
+  "note": "Rekhta uThaanaa (as in آسمان سر پر اٹھانا)."
+ },
+ "اس@اس نے ایک گھڑا دیکھا۔": {
+  "say": "اُس",
+  "note": "'he/his' in this line: the curriculum romanises it 'Us'."
+ },
+ "اس@اس نے گھڑے میں کنکر ڈالے۔": {
+  "say": "اُس",
+  "note": "'he/his' in this line: the curriculum romanises it 'Us'."
+ },
+ "اس@اس کی کلہاڑی دریا میں گر گئی۔": {
+  "say": "اُس",
+  "note": "'he/his' in this line: the curriculum romanises it 'Us'."
+ },
+ "اس@اس کے پاس سونے کی کلہاڑی تھی۔": {
+  "say": "اُس",
+  "note": "'he/his' in this line: the curriculum romanises it 'Us'."
+ },
+ "اس@ایک چوہا اس کے پاس آیا۔": {
+  "say": "اُس",
+  "note": "'he/his' in this line: the curriculum romanises it 'Us'."
+ }
+}

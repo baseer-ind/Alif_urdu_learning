@@ -1,5 +1,5 @@
 import {defaultUrduVoice, seededAudioTexts, type UrduVoice} from './urdu-tts-content';
-import {libraryFile} from './pronunciation';
+import {libraryFile, textOf} from './pronunciation';
 import {audioLibrary} from './audio-library';
 import {accessHeaders} from './review';
 import {isUrduAudioSource} from './urdu-audio-source';
@@ -96,7 +96,7 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
           return file;
         }
       }
-      const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json',...accessHeaders()}, body:JSON.stringify(slow ? {text, voice, slow} : {text, voice}), signal:AbortSignal.timeout(25000)});
+      const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json',...accessHeaders()}, body:JSON.stringify(slow ? {text:textOf(text), voice, slow} : {text:textOf(text), voice}), signal:AbortSignal.timeout(25000)});
       if (!response.ok) {reasons.set(key, response.status); throw new Error('Narration request failed');}
       reasons.delete(key);
       const result = await response.json();

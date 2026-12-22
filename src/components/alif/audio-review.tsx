@@ -1,6 +1,8 @@
 // Tester-only review of the narration library: listen to every recording, mark it, and write a
 // corrected narration text. Marks stay on this device; "Export corrections" produces entries for
 // src/lib/pronunciation-overrides.json, which regenerates only the corrected recordings.
+// Prepared candidates (pronunciation-candidates.json) play beside the original; only the
+// reviewer's choice puts one into the exported overrides. Nothing is approved automatically.
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {Download, Play, Upload} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -10,12 +12,16 @@ import {audioLibrary} from '@/lib/audio-library';
 import {letters, sentences, normalizeWords} from '@/lib/learning';
 import {curriculum} from '@/lib/curriculum';
 import {stories} from '@/lib/stories';
-import {spokenWords} from '@/lib/urdu-tts-content';
+import {defaultUrduVoice, spokenWords} from '@/lib/urdu-tts-content';
+import candidateNotes from '@/lib/pronunciation-candidates.json';
 
 type Item = {text: string; rate: number; file: string; say?: string; voice?: string};
 type Status = 'pending' | 'correct' | 'incorrect';
-type Mark = {status: Status; say?: string; note?: string};
-type Row = {text: string; normal?: Item; slow?: Item; sources: string[]; kind: string; priority: number};
+type Choice = 'original' | 'candidate' | 'neither';
+type Mark = {status: Status; say?: string; note?: string; choice?: Choice};
+type Candidate = {key: string; say: string; voice: string; file: string};
+type Row = {text: string; normal?: Item; slow?: Item; sources: string[]; kind: string; priority: number; candidate?: Candidate; line?: string};
+const notes = candidateNotes as Record<string, {note?: string; check?: string}>;
 const storeKey = 'alif-audio-review-v1';
 const marks = (): Record<string, Mark> => {try {return JSON.parse(localStorage.getItem(storeKey) ?? '{}') as Record<string, Mark>;} catch {return {};}};
 const marked = /[\u064B-\u065F\u0670]/;
@@ -38,10 +44,11 @@ function sourcesOf() {
 export function AudioReview() {
   const [access, setAccess] = useState<'checking' | 'ok' | 'denied'>('checking');
   const [items, setItems] = useState<Item[]>([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [error, setError] = useState('');
   const [state, setState] = useState<Record<string, Mark>>({});
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Status | 'all'>('pending');
+  const [filter, setFilter] = useState<Status | 'all' | 'candidates'>('candidates');
   const [shown, setShown] = useState(40);
   const audio = useRef<HTMLAudioElement | null>(null);
 
@@ -50,7 +57,7 @@ export function AudioReview() {
     fetch('/api/public/preview-check', {method: 'POST', headers: accessHeaders()}).then(r => {
       if (!r.ok) {setAccess('denied'); return;}
       setAccess('ok');
-      return fetch(`${audioLibrary}/manifest.json`).then(m => m.json()).then((m: {items: Item[]}) => setItems(m.items));
+      return fetch(`${audioLibrary}/manifest.json`).then(m => m.json()).then((m: {items: Item[]; candidates?: Candidate[]}) => {setItems(m.items); setCandidates(m.candidates ?? []);});
     }).catch(() => setError('Could not load the recordings list.'));
   }, []);
 
@@ -68,8 +75,15 @@ export function AudioReview() {
       }
       if (i.rate === 1) row.normal = i; else row.slow = i;
     }
-    return [...byText.values()].sort((a, b) => a.priority - b.priority || a.text.localeCompare(b.text));
-  }, [items]);
+    // A word@line candidate gets its own row: same spelling, the reading of that one line.
+    for (const c of candidates) {
+      const [word, line] = c.key.split('@') as [string, string?];
+      const base = byText.get(word);
+      if (!line) {if (base) base.candidate = c; continue;}
+      byText.set(c.key, {text: c.key, ...(base?.normal ? {normal: base.normal} : {}), sources: base?.sources ?? [], kind: 'Word in context', priority: 1, candidate: c, line});
+    }
+    return [...byText.values()].sort((a, b) => Number(!a.candidate) - Number(!b.candidate) || a.priority - b.priority || a.text.localeCompare(b.text));
+  }, [items, candidates]);
 
   const save = (text: string, change: Partial<Mark>) => setState(s => {
     const next = {...s, [text]: {status: 'pending' as Status, ...s[text], ...change}};
@@ -78,15 +92,19 @@ export function AudioReview() {
   });
   const statusOf = (text: string): Status => state[text]?.status ?? 'pending';
   const q = query.trim().toLowerCase();
-  const visible = rows.filter(r => (filter === 'all' || statusOf(r.text) === filter) && (!q || r.text.includes(query.trim()) || r.sources.some(s => s.toLowerCase().includes(q)) || r.kind.toLowerCase().includes(q)));
+  const visible = rows.filter(r => (filter === 'all' || (filter === 'candidates' ? !!r.candidate : statusOf(r.text) === filter)) && (!q || r.text.includes(query.trim()) || r.sources.some(s => s.toLowerCase().includes(q)) || r.kind.toLowerCase().includes(q)));
   const count = (s: Status) => rows.filter(r => statusOf(r.text) === s).length;
   const play = (file: string) => {const a = audio.current ?? (audio.current = new Audio()); a.src = `${audioLibrary}/${file}`; void a.play().catch(() => setError('This recording could not play.'));};
   const download = (name: string, data: unknown) => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
     const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
   };
-  const exportCorrections = () => download('pronunciation-overrides.json', Object.fromEntries(Object.entries(state)
-    .filter(([, m]) => m.status === 'incorrect' && m.say?.trim()).map(([text, m]) => [text, {say: m.say!.trim(), ...(m.note ? {note: m.note} : {})}])));
+  // Chosen candidates become overrides (same files, nothing regenerated); typed corrections become new ones.
+  const exportCorrections = () => download('pronunciation-overrides.json', Object.fromEntries([
+    ...rows.filter(r => r.candidate && state[r.text]?.choice === 'candidate').map(r => [r.candidate!.key, {say: r.candidate!.say, ...(r.candidate!.voice !== defaultUrduVoice ? {voice: r.candidate!.voice} : {})}]),
+    ...Object.entries(state).filter(([, m]) => m.status === 'incorrect' && m.say?.trim()).map(([text, m]) => [text, {say: m.say!.trim(), ...(m.note ? {note: m.note} : {})}]),
+  ]));
+  const choose = (r: Row, choice: Choice) => save(r.text, {choice, status: choice === 'neither' ? 'incorrect' : 'correct'});
   const importReview = (file?: File) => file?.text().then(t => {
     const incoming = JSON.parse(t) as Record<string, Mark>;
     setState(s => {const next = {...s, ...incoming}; try {localStorage.setItem(storeKey, JSON.stringify(next));} catch {/* this device only */} return next;});
@@ -100,8 +118,8 @@ export function AudioReview() {
     {error && <p role="alert" className="audio-review-note">{error}</p>}
     <div className="audio-review-tools">
       <Input type="search" placeholder="Search Urdu, lesson, story or kind" value={query} onChange={e => {setQuery(e.target.value); setShown(40);}} aria-label="Search recordings"/>
-      <select className="native-select" value={filter} onChange={e => {setFilter(e.target.value as Status | 'all'); setShown(40);}} aria-label="Show">
-        <option value="pending">Pending</option><option value="incorrect">Incorrect</option><option value="correct">Correct</option><option value="all">All</option>
+      <select className="native-select" value={filter} onChange={e => {setFilter(e.target.value as Status | 'all' | 'candidates'); setShown(40);}} aria-label="Show">
+        <option value="candidates">With a candidate</option><option value="pending">Pending</option><option value="incorrect">Incorrect</option><option value="correct">Correct</option><option value="all">All</option>
       </select>
       <Button variant="outline" onClick={exportCorrections}><Download/>Export corrections</Button>
       <Button variant="outline" onClick={() => download('alif-audio-review.json', state)}><Download/>Export review</Button>
@@ -110,7 +128,8 @@ export function AudioReview() {
     <ul className="audio-review-list">
       {visible.slice(0, shown).map(r => {const m = state[r.text]; return <li key={r.text}>
         <div className="audio-review-head">
-          <span lang="ur" dir="rtl" className="urdu audio-review-text">{r.text}</span>
+          <span lang="ur" dir="rtl" className="urdu audio-review-text">{r.line ? r.text.split('@')[0] : r.text}</span>
+          {r.line && <small>In the line <span lang="ur" dir="rtl">{r.line}</span></small>}
           <small>{r.kind}{r.sources.length ? ` · ${r.sources.slice(0, 3).join(' · ')}${r.sources.length > 3 ? ` +${r.sources.length - 3}` : ''}` : ''}</small>
           {(r.normal?.say || r.normal?.voice) && <small>Now spoken as <span lang="ur">{r.normal.say ?? r.text}</span>{r.normal.voice ? ` (${r.normal.voice})` : ''}</small>}
         </div>
@@ -119,6 +138,15 @@ export function AudioReview() {
           {r.slow && <Button size="sm" variant="secondary" onClick={() => play(r.slow!.file)} aria-label={`Play ${r.text} slowly`}><Play/>Slow</Button>}
           {(['correct', 'incorrect', 'pending'] as Status[]).map(s => <Button key={s} size="sm" variant={statusOf(r.text) === s ? 'learn' : 'outline'} aria-pressed={statusOf(r.text) === s} onClick={() => save(r.text, {status: s})}>{s[0]!.toUpperCase() + s.slice(1)}</Button>)}
         </div>
+        {r.candidate && <div className="audio-review-compare">
+          <small>Candidate: <span lang="ur" dir="rtl" className="urdu">{r.candidate.say}</span>{notes[r.candidate.key]?.note ? ` — ${notes[r.candidate.key]!.note}` : ''}</small>
+          {notes[r.candidate.key]?.check && <small className="audio-review-flag">Check: {notes[r.candidate.key]!.check}</small>}
+          <div className="audio-review-actions">
+            {r.normal && <Button size="sm" variant="secondary" onClick={() => play(r.normal!.file)} aria-label={`Play original ${r.text}`}><Play/>Original</Button>}
+            <Button size="sm" variant="secondary" onClick={() => play(r.candidate!.file)} aria-label={`Play candidate ${r.candidate.say}`}><Play/>Candidate</Button>
+            {(['original', 'candidate', 'neither'] as Choice[]).map(c => <Button key={c} size="sm" variant={state[r.text]?.choice === c ? 'learn' : 'outline'} aria-pressed={state[r.text]?.choice === c} onClick={() => choose(r, c)}>{c === 'neither' ? 'Neither is right' : `${c[0]!.toUpperCase() + c.slice(1)} is better`}</Button>)}
+          </div>
+        </div>}
         {statusOf(r.text) === 'incorrect' && <div className="audio-review-fix">
           <Input lang="ur" dir="rtl" placeholder="Corrected narration text, with diacritics" aria-label={`Corrected narration for ${r.text}`} value={m?.say ?? ''} onChange={e => save(r.text, {say: e.target.value})}/>
           <Input placeholder="Note (what was wrong)" aria-label={`Note for ${r.text}`} value={m?.note ?? ''} onChange={e => save(r.text, {note: e.target.value})}/>
