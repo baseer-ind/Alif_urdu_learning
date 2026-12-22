@@ -26,16 +26,16 @@ const toSentence = (it:Item):StorySentence => ({urdu:it.main,roman:it.sub,meanin
 
 function DayPage(){const{n}=Route.useParams();return <DaySwitch key={n} day={Number(n)}/>;}
 function DaySwitch({day}:{day:number}){
- const{progress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});
+ const{progress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});const personal=useRef<{review?:Item[];dictation?:Item[]}>({});
  // Fetch narration for today's practice only once the day is open.
  useEffect(()=>{if(open&&d)void Promise.resolve().then(()=>prewarmUrduAudio(d.activities.flatMap(a=>'items' in a?a.items.map(it=>it.main):a.kind==='story'?storyCheckSentences(a.id).map(s=>s.urdu):[]))).catch(()=>{});},[open,d]);
  if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  const back=()=>setView({kind:'overview'});
  const items=(kind:'review'|'dictation'|'check')=>{const a=d?.activities.find(x=>x.kind===kind);return a&&'items' in a?a.items:undefined;};
- // Fixed once the activity opens, so answering (which updates the records) does not reshuffle it.
- const[personal]=useState(()=>({review:personalize('review',items('review')??[],progress.skills,localDate()),dictation:personalize('dictation',items('dictation')??[],progress.skills,localDate())}));
- if(view.kind==='review'&&items('review'))return <ReviewView day={day} items={personal.review} onDone={back}/>;
- if(view.kind==='dictation'&&items('dictation'))return <DictationView day={day} items={personal.dictation} onDone={back}/>;
+// Chosen from the saved records when the activity opens, then fixed, so answering does not reshuffle it.
+ const pick=(kind:'review'|'dictation')=>personal.current[kind]??=personalize(kind,items(kind)??[],progress.skills,localDate());
+ if(view.kind==='review'&&items('review'))return <ReviewView day={day} items={pick('review')} onDone={back}/>;
+ if(view.kind==='dictation'&&items('dictation'))return <DictationView day={day} items={pick('dictation')} onDone={back}/>;
  if(view.kind==='check'){const it=items('check');if(it)return <CheckView title={planCopy.check} task={dayTask(day,'check')} amount={xp.check} sentences={it.map(toSentence)} onDone={back}/>;}
  if(view.kind==='story')return <CheckView title={planCopy.storyCheck} task={dayTask(day,'story')} amount={xp.story} sentences={storyCheckSentences(view.id)} onDone={back}/>;
  return <Overview d={d} onOpen={setView}/>;
