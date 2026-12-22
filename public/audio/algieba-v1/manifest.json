@@ -7593,6 +7593,13 @@
    "voice": "ur-IN-Chirp3-HD-Charon",
    "file": "9fbcd1b99a27f5ba5a2bf923867899b45f1426e764ea58ef541e1112ac1edec6.mp3",
    "bytes": 3936
+  },
+  {
+   "key": "کیا → کِیا",
+   "say": "کِیا",
+   "voice": "ur-IN-Chirp3-HD-Charon",
+   "file": "2bec42bdd59a4737ffa1a93383735f90d065c80c83511ed9510f2a5c381e924e.mp3",
+   "bytes": 3744
   }
  ]
 }
