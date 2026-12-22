@@ -1,0 +1,21 @@
+{
+ "method": "Google STT v1 ur-PK, words packed with 1 s gaps; score = edit distance of heard vs written (marks ignored), 0 = match",
+ "validation": {
+  "words": 72,
+  "rules": [
+   {
+    "min": 0,
+    "caught": 1,
+    "falseAlarms": 1
+   },
+   {
+    "min": 0.34,
+    "caught": 1,
+    "falseAlarms": 1
+   }
+  ],
+  "useful": false
+ },
+ "requests": 12,
+ "suspects": []
+}
