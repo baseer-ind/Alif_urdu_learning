@@ -1,16 +1,20 @@
 import {defaultUrduVoice, seededAudioTexts, type UrduVoice} from './urdu-tts-content';
+import {libraryFile, textOf} from './pronunciation';
+import {audioLibrary} from './audio-library';
+import {accessHeaders} from './review';
 import {isUrduAudioSource} from './urdu-audio-source';
 
 type CachedAudio = {url:string; expires:number};
 const urls = new Map<string, CachedAudio>();
 const pending = new Map<string, Promise<string | undefined>>();
 const failures = new Map<string, number>();
+const reasons = new Map<string, number>(); // HTTP status of the last failure, 0 for network or bad data
 const listeners = new Set<() => void>();
 let revision = 0;
 const cacheLifetime = 6 * 24 * 60 * 60 * 1000;
 const retryDelay = 30000;
-const cachePrefix = 'alif-urdu-audio-v1:';
-const cacheKey = (text:string, voice:UrduVoice) => `${cachePrefix}${voice}:${text}`;
+const cachePrefix = 'alif-urdu-audio-v2:'; // v2: Algieba voice and new speaking rates; older entries are pruned
+const cacheKey = (text:string, voice:UrduVoice, slow = false) => `${cachePrefix}${voice}${slow ? '@slow' : ''}:${text}`;
 // A signed link is a few hundred characters. Anything far larger is an inline MP3
 // saved by an older version, which crowds learner progress out of localStorage.
 const maxStoredEntry = 4096;
@@ -25,13 +29,13 @@ const removeStored = (key:string) => {try {localStorage.removeItem(key);} catch 
 // or removed. With all=true it drops every narration entry (they are only a cache).
 export function pruneNarrationCache(storage:Storage, {all = false, now = Date.now()}:{all?:boolean; now?:number} = {}):number {
   let keys:string[];
-  try {keys = Array.from({length:storage.length}, (_, i) => storage.key(i)).filter((key):key is string => !!key && key.startsWith(cachePrefix));}
+  try {keys = Array.from({length:storage.length}, (_, i) => storage.key(i)).filter((key):key is string => !!key && key.startsWith('alif-urdu-audio-'));}
   catch {return 0;}
   let removed = 0;
   for (const key of keys) {
     try {
       const raw = storage.getItem(key);
-      let keep = !all && raw !== null && raw.length <= maxStoredEntry;
+      let keep = !all && key.startsWith(cachePrefix) && raw !== null && raw.length <= maxStoredEntry;
       if (keep) {
         const stored = JSON.parse(raw as string) as {url?:unknown; expires?:unknown} | null;
         keep = !!stored && typeof stored.url === 'string' && persistable(stored.url) && isUrduAudioSource(stored.url)
@@ -49,8 +53,8 @@ export const subscribeCloudAudio = (listener:() => void) => {listeners.add(liste
 export const getCloudAudioRevision = () => revision;
 export const getServerCloudAudioRevision = () => 0;
 
-export function getCachedUrduUrl(text:string, voice:UrduVoice = defaultUrduVoice) {
-  const key = cacheKey(text, voice);
+export function getCachedUrduUrl(text:string, voice:UrduVoice = defaultUrduVoice, slow = false) {
+  const key = cacheKey(text, voice, slow);
   let cached = urls.get(key);
   if (!cached && typeof window !== 'undefined') {
     try {
@@ -67,28 +71,41 @@ export function getCachedUrduUrl(text:string, voice:UrduVoice = defaultUrduVoice
   return cached.url;
 }
 export const isCloudAudioLoading = (text:string) => pending.has(cacheKey(text, defaultUrduVoice));
+// After the tester code is accepted, earlier refusals must not keep audio off.
+export const clearCloudAudioFailures = () => {failures.clear(); reasons.clear(); changed();};
+export const cloudAudioReason = (text:string, slow = false) => reasons.get(cacheKey(text, defaultUrduVoice, slow));
 export const cloudAudioFailed = (text:string) => (failures.get(cacheKey(text, defaultUrduVoice)) ?? 0) > Date.now();
 
 // This optional service never rejects, including when called without a catch.
-export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice):Promise<string | undefined> {
-  const cached = getCachedUrduUrl(text, voice);
+export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice, slow = false):Promise<string | undefined> {
+  const cached = getCachedUrduUrl(text, voice, slow);
   if (cached) return Promise.resolve(cached);
-  const key = cacheKey(text, voice);
+  const key = cacheKey(text, voice, slow);
   const existing = pending.get(key);
   if (existing) return existing;
   if ((failures.get(key) ?? 0) > Date.now()) return Promise.resolve(undefined);
   // Defer execution until pending is registered, including synchronous API failures.
   const request = Promise.resolve().then(async () => {
     try {
-      const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text, voice}), signal:AbortSignal.timeout(25000)});
-      if (!response.ok) throw new Error('Narration request failed');
+      // The deployed library comes first: no synthesis, no quota, cached for offline use.
+      if (voice === defaultUrduVoice) {
+        const file = `${location.origin}${audioLibrary}/${await libraryFile(text, slow)}`;
+        const stored = await fetch(file).catch(() => undefined);
+        if (stored?.ok && stored.headers.get('content-type')?.startsWith('audio/')) {
+          urls.set(key, {url:file, expires:Date.now() + cacheLifetime}); failures.delete(key); reasons.delete(key);
+          return file;
+        }
+      }
+      const response = await fetch('/api/public/urdu-tts', {method:'POST', headers:{'Content-Type':'application/json',...accessHeaders()}, body:JSON.stringify(slow ? {text:textOf(text), voice, slow} : {text:textOf(text), voice}), signal:AbortSignal.timeout(25000)});
+      if (!response.ok) {reasons.set(key, response.status); throw new Error('Narration request failed');}
+      reasons.delete(key);
       const result = await response.json();
       if (!result || !isUrduAudioSource(result.url)) throw new Error('Invalid narration URL');
       const record = {url:result.url, expires:Date.now() + cacheLifetime};
-      urls.set(key, record); failures.delete(key);
+      urls.set(key, record); failures.delete(key); reasons.delete(key);
       if (persistable(record.url)) {try {localStorage.setItem(key, JSON.stringify(record));} catch { /* Memory cache still works. */ }}
       return record.url;
-    } catch {failures.set(key, Date.now() + retryDelay); return undefined;}
+    } catch {if (!reasons.has(key)) reasons.set(key, 0); failures.set(key, Date.now() + retryDelay); return undefined;}
     finally {pending.delete(key); changed();}
   });
   pending.set(key, request); changed();

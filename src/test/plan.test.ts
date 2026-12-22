@@ -3,6 +3,9 @@ import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partC
 import {initialProgress,totalLessons,challengeLessons,certificateTask,type Progress} from '@/lib/learning';
 import {seededAudioTexts} from '@/lib/urdu-tts-content';
 import {storyTask,stories} from '@/lib/stories';
+import {planDay,personalize,wordSkill} from '@/lib/plan';
+import {curriculum,type Item} from '@/lib/curriculum';
+import {recordAttempt} from '@/lib/mastery';
 
 const learner = (patch:Partial<Progress>={}):Progress => ({...initialProgress,language:'en',placement:'beginner',...patch});
 const lessonsOf = (d:typeof plan[number]) => d.activities.flatMap(a=>a.kind==='lesson'?[a.lesson]:[]);
@@ -99,4 +102,20 @@ describe('3-month plan',()=>{
  it('fades Roman letters out over the three parts',()=>{
   expect(romanMode(20)).toBe('show');expect(romanMode(36)).toBe('show');expect(romanMode(37)).toBe('tap');expect(romanMode(55)).toBe('tap');expect(romanMode(56)).toBe('hide');
  });
+});
+
+describe('personal revision', () => {
+  const practiceDay = Array.from({length: 90}, (_, k) => planDay(k + 1)!).find(d => d.activities.some(a => a.kind === 'dictation'))!;
+  const planned = (kind: 'review' | 'dictation') => (practiceDay.activities.find(a => a.kind === kind) as {items: Item[]}).items;
+  it('keeps the planned items when the learner has no records', () => {
+    expect(personalize('dictation', planned('dictation'), undefined, '2026-12-22')).toEqual(planned('dictation'));
+  });
+  it('brings a word answered wrongly back first, keeping the activity length', () => {
+    const missed = curriculum.flatMap(d => d.kind === 'letters' ? [] : d.items).find(it => it.main === 'بازار')!;
+    const skills = recordAttempt(undefined, wordSkill(missed), {kind: 'recall', wrong: 1, hints: 0}, '2026-12-21');
+    const out = personalize('dictation', planned('dictation'), skills, '2026-12-22');
+    expect(out[0]!.main).toBe('بازار');
+    expect(out).toHaveLength(planned('dictation').length);
+    expect(personalize('dictation', planned('dictation'), recordAttempt(undefined, wordSkill(missed), {kind: 'recall', wrong: 0, hints: 0}, '2026-12-21'), '2026-12-22')[0]!.main).not.toBe('بازار'); // right first time: due in 2 days, not yet
+  });
 });

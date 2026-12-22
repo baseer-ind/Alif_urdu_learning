@@ -4,32 +4,42 @@
 // capped here; the real bill guard is a per-day quota set on the API key in
 // Google Cloud (budget alerts only warn, they don't stop spend).
 import {safeProviderMessage} from './safe-log';
+import {audioSeconds} from './audio-duration';
+import {previewDenied, previewMaxBase64, previewOverLimit} from './preview-access.server';
 
 const MAX_BASE64 = 1_400_000; // ~1 MB of Opus audio ≈ 15s of speech
 
 type Body = {audio?: unknown; encoding?: unknown};
 
 export async function handleUrduStt(request: Request): Promise<Response> {
+  const denied = previewDenied(request); if (denied) return denied;
+  const max = process.env['PREVIEW_ACCESS_CODE'] ? previewMaxBase64 : MAX_BASE64; // tester preview: 15 s recordings
   const declared = Number(request.headers.get('content-length') ?? 0);
-  if (declared > MAX_BASE64 + 4096) return Response.json({error: 'Recording is too large.'}, {status: 413});
+  if (declared > max + 4096) return Response.json({error: 'Recording is too large.'}, {status: 413});
   let body: Body;
   try {
     const raw = await request.text();
-    if (raw.length > MAX_BASE64 + 4096) return Response.json({error: 'Recording is too large.'}, {status: 413});
+    if (raw.length > max + 4096) return Response.json({error: 'Recording is too large.'}, {status: 413});
     body = JSON.parse(raw) as Body;
   } catch {
     return Response.json({error: 'Send a JSON body with base64 audio.'}, {status: 400});
   }
   const audio = body.audio;
-  if (typeof audio !== 'string' || audio.length < 100 || audio.length > MAX_BASE64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio)) {
+  if (typeof audio !== 'string' || audio.length < 100 || audio.length > max || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio)) {
     return Response.json({error: 'Provide a short base64 audio recording.'}, {status: 400});
   }
   const encoding = body.encoding === 'OGG_OPUS' ? 'OGG_OPUS' : 'WEBM_OPUS';
+  if (process.env['PREVIEW_ACCESS_CODE']) { // tester preview: length read from the audio itself
+    const seconds = audioSeconds(Uint8Array.from(atob(audio), c => c.charCodeAt(0)));
+    if (seconds === undefined) return Response.json({error: 'Send a WebM or Ogg Opus recording.'}, {status: 400});
+    if (seconds > 15.5) return Response.json({error: 'Recordings can be at most 15 seconds.'}, {status: 413});
+  }
 
   // A dedicated STT key is preferred (restrict it to Speech-to-Text and set a
   // daily quota); the TTS key is accepted as a fallback for single-key setups.
   const key = process.env['GOOGLE_STT_API_KEY'] ?? process.env['GOOGLE_TTS_API_KEY'];
   if (!key) return Response.json({error: 'Speech checking is not available yet.'}, {status: 503});
+  const over = await previewOverLimit('stt'); if (over) return over;
 
   let response: Response;
   try {

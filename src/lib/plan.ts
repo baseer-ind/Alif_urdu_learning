@@ -1,6 +1,7 @@
 import {text,award,localDate,unlocked,challengeComplete,challengeLessons,totalLessons,type Progress,type Text} from './learning';
 import {curriculum,dayPlan,dayInfo,type Item} from './curriculum';
 import {stories,storyTask,type StorySentence} from './stories';
+import {isDue,levelOf,type Skill} from './mastery';
 
 // The 3-month plan. Part 1 (days 1-30) is the 30-day basics challenge, lessons
 // 1-36. Part 2 (days 31-60) is reading: lessons 37-55 with practice days spread
@@ -42,6 +43,18 @@ function practice(lastLesson:number,day:number):Activity[] {
  const review=[...spread(recent,5,day),...spread(older,3,day)];
  const words=range(14,lastLesson).flatMap(itemsOf).filter(isWord);
  return [{kind:'review',items:review},{kind:'dictation',items:spread(words,5,day)}];
+}
+// Personal revision: on a practice day, up to half the slots go to this learner's own due or weak
+// words (wrong answers come back the next day, then at growing intervals); the rest stay as planned.
+export const wordSkill = (it:Item) => `word:${it.main}`;
+export const recordable = (it:Item) => wordSkill(it).length<=40; // the saved-progress limit for record names
+export function personalize(kind:'review'|'dictation',planned:Item[],skills:Record<string,Skill>|undefined,today:string):Item[] {
+ if(!skills)return planned;
+ const fits=kind==='dictation'?isWord:isReviewable;
+ const pool=[...new Map(curriculum.flatMap(d=>d.kind==='letters'?[]:d.items).map(it=>[it.main,it])).values()];
+ const weak=pool.filter(it=>fits(it)&&recordable(it)).map(it=>({it,s:skills[wordSkill(it)]})).filter(({s})=>s&&(isDue(s,today)||(s.wrong>0&&levelOf(s)<=1)))
+  .sort((a,b)=>Number(isDue(b.s,today))-Number(isDue(a.s,today))||a.s!.due.localeCompare(b.s!.due)||levelOf(a.s)-levelOf(b.s)).map(x=>x.it).slice(0,Math.ceil(planned.length/2));
+ return [...weak,...planned.filter(it=>!weak.some(w=>w.main===it.main))].slice(0,planned.length);
 }
 const check = (lessons:number[],day:number):Activity => ({kind:'check',items:spread(lessons.flatMap(itemsOf).filter(isShortSentence),3,day)});
 

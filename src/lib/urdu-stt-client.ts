@@ -3,6 +3,8 @@
 // onUnavailable/onError (with a short reason, for diagnostics) so the caller can
 // fall back to the browser recognizer. Nothing throws out of startCloudRecognition.
 
+import {accessHeaders, reviewBuild} from './review';
+
 let cloudUnconfigured = false; // once the server answers 503, stop trying this session.
 // After a quota (429), server (5xx) or network failure, skip the cloud for a while so
 // the next attempt goes straight to the browser recognizer instead of paying to fail again.
@@ -121,7 +123,7 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
     stream = s;
     if (stopped) {cleanup(); if (!cancelled) settle(() => h.onError('stopped-before-recording')); return;}
     if (h.onPace) startPace(s);
-    try {recorder = new MediaRecorder(s, {mimeType: picked.mime});}
+    try {recorder = new MediaRecorder(s, {mimeType: picked.mime, ...(reviewBuild ? {audioBitsPerSecond: 32000} : {})});}
     catch {cleanup(); unavailable('recorder-init'); return;}
     recorder.ondataavailable = e => {if (e.data.size) chunks.push(e.data);};
     recorder.onerror = () => {cleanup(); settle(() => h.onError('recorder-error'));};
@@ -138,12 +140,13 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
         try {
           res = await fetch('/api/public/urdu-stt', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', ...accessHeaders()},
             body: JSON.stringify({audio: base64, encoding: picked.encoding}),
             signal: AbortSignal.timeout(uploadTimeout),
           });
         } catch {unavailable('cloud-network', outageCooldown); return;}
         if (res.status === 503) {cloudUnconfigured = true; unavailable('cloud-503'); return;}
+        if (res.status === 401) {unavailable('cloud-401'); return;} // preview without the tester access code
         if (res.status === 429) {unavailable('cloud-429', quotaCooldown); return;}
         if (res.status >= 500) {unavailable(`cloud-${res.status}`, outageCooldown); return;}
         if (!res.ok) {settle(() => h.onError(`cloud-http-${res.status}`)); return;}
@@ -155,7 +158,7 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
       settle(() => h.onTranscript(transcript));
     };
     recorder.start();
-    timer = setTimeout(stop, h.maxMs ?? 8000);
+    timer = setTimeout(stop, Math.min(h.maxMs ?? 8000, 15000)); // never longer than 15 s
   }).catch(() => {cleanup(); settle(() => h.onError('mic-permission'));}); // permission denied or no microphone
   return {stop, cancel};
 }

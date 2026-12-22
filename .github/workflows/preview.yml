@@ -1,20 +1,21 @@
 # Isolated review preview for a pull request.
 # Deploys the PR build to its OWN Worker (alif-preview-pr-<number>), never to the production
-# Worker, and syncs NO secrets: narration and speech checking fall back to the browser, so the
-# preview cannot make paid Google calls. The preview Worker is deleted when the PR closes.
+# Worker. Google speech keys are installed only with a tester access code (see the last step);
+# without it narration and speech checking fall back to the browser. The preview Worker is
+# deleted, with its secrets, when the PR closes.
 # Only PRs from branches in this repository run it (forks never receive the token).
 name: PR preview
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, closed, labeled]
 concurrency:
-  group: preview-${{ github.event.pull_request.number }}
+  group: preview-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   preview:
-    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.action != 'closed' && github.event.action != 'labeled' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,10 +25,192 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test
       - run: bun run build
+        env:
+          VITE_ALIF_REVIEW: '1' # provisional lessons exist only in this review build
+      # Daily tester limits for the paid speech routes live in one small D1 table shared by all
+      # previews (needs D1 Edit on the token; a preview-only PREVIEW_CLOUDFLARE_API_TOKEN is used when set).
+      # previews. The Worker refuses paid calls (fail closed) when this binding is missing, and
+      # the Google keys below are installed only when this step succeeded.
+      - name: Prepare preview usage limits
+        id: usage
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          HAS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE != '' }}
+        run: |
+          set -euo pipefail
+          [ "$HAS_CODE" = true ] || { echo "No tester access code: no usage database needed."; exit 0; }
+          db=alif-preview-usage
+          find_id() { bunx wrangler d1 list --json | jq -r --arg n "$db" '.[] | select(.name == $n) | .uuid'; }
+          id=$(find_id)
+          if [ -z "$id" ]; then bunx wrangler d1 create "$db" > /dev/null; id=$(find_id); fi
+          [ -n "$id" ]
+          jq --arg id "$id" --arg n "$db" '.d1_databases = [{binding: "PREVIEW_USAGE", database_name: $n, database_id: $id}]' \
+            .output/server/wrangler.json > wrangler.tmp && mv wrangler.tmp .output/server/wrangler.json
+          bunx wrangler d1 execute "$db" --remote --config .output/server/wrangler.json \
+            --command "CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind))" > /dev/null
+          echo "Usage database bound as PREVIEW_USAGE"
       - name: Deploy isolated preview Worker
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json --name "alif-preview-pr-${{ github.event.pull_request.number }}"
+      # Cloud narration and speech checking for testers. The Google keys are installed only together
+      # with PREVIEW_ACCESS_CODE, which the Worker checks on every speech request, and with the usage
+      # database, so the paid routes are never open to the public or unlimited. Separate PREVIEW_GOOGLE_* keys are used when present.
+      - name: Enable cloud speech for testers
+        if: steps.usage.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIEW_ACCESS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_TTS_API_KEY || secrets.GOOGLE_TTS_API_KEY }}
+          GOOGLE_STT_API_KEY: ${{ secrets.PREVIEW_GOOGLE_STT_API_KEY || secrets.GOOGLE_STT_API_KEY }}
+          WORKER: alif-preview-pr-${{ github.event.pull_request.number }}
+        run: |
+          if [ "${#PREVIEW_ACCESS_CODE}" -lt 12 ]; then
+            echo "PREVIEW_ACCESS_CODE missing or shorter than 12 characters: cloud speech stays off in this preview."
+            exit 0
+          fi
+          for name in PREVIEW_ACCESS_CODE GOOGLE_TTS_API_KEY GOOGLE_STT_API_KEY; do
+            if [ -n "${!name}" ]; then
+              printf '%s' "${!name}" | bunx wrangler secret put "$name" --name "$WORKER" > /dev/null
+              echo "$name installed"
+            else
+              echo "$name not set; skipping"
+            fi
+          done
+      # Live check of the paid speech path with the tester code (never printed). Prints only
+      # statuses, audio length and loudness, the transcript, usage counts and the Worker's own
+      # (key-redacted) error lines, so a silent preview shows why. Costs 1 narration + 1 check.
+      - name: Smoke-test cloud speech
+        if: steps.usage.outcome == 'success'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIEW_ACCESS_CODE: ${{ secrets.PREVIEW_ACCESS_CODE }}
+          WORKER: alif-preview-pr-${{ github.event.pull_request.number }}
+        run: |
+          [ "${#PREVIEW_ACCESS_CODE}" -ge 12 ] || exit 0
+          url="https://$WORKER.ataulnadeem.workers.dev/api/public"
+          command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          bunx wrangler tail "$WORKER" --format json > tail.log 2>/dev/null & tail_pid=$!
+          sleep 15
+          code=$(curl -s -o tts.json -w '%{http_code}' -X POST "$url/urdu-tts" -H 'content-type: application/json' \
+            -H "x-alif-access-key: $PREVIEW_ACCESS_CODE" -d '{"text":"پانی"}')
+          echo "TTS HTTP $code"; jq -c 'if .url then {url: (.url[0:30] + "…")} else . end' tts.json || head -c 300 tts.json
+          src=$(jq -r '.url // empty' tts.json)
+          if [[ "$src" == data:audio/* ]]; then printf '%s' "${src#*,}" | base64 -d > tts.mp3; elif [ -n "$src" ]; then curl -s -o tts.mp3 "$src"; fi
+          if [ -s tts.mp3 ]; then
+            echo "MP3 bytes $(stat -c %s tts.mp3), seconds $(ffprobe -v error -show_entries format=duration -of csv=p=0 tts.mp3)"
+            ffmpeg -hide_banner -i tts.mp3 -af volumedetect -f null - 2>&1 | grep -o 'mean_volume.*\|max_volume.*'
+            ffmpeg -loglevel error -y -i tts.mp3 -ar 48000 -ac 1 -c:a libopus -b:a 32k stt.webm
+            printf '{"audio":"%s","encoding":"WEBM_OPUS"}' "$(base64 -w0 stt.webm)" > stt.json
+            code=$(curl -s -o stt.out -w '%{http_code}' -X POST "$url/urdu-stt" -H 'content-type: application/json' \
+              -H "x-alif-access-key: $PREVIEW_ACCESS_CODE" --data-binary @stt.json)
+            echo "STT HTTP $code: $(head -c 300 stt.out)"
+          fi
+          sleep 5; kill $tail_pid 2>/dev/null || true
+          echo "Worker errors:"; jq -r '.logs[]?.message[]? // empty, .exceptions[]?.message // empty' tail.log 2>/dev/null \
+            | sed -E 's/AIza[0-9A-Za-z_-]{20,}/[key]/g; s/[0-9]{6,}/[n]/g' | head -20
+          echo "Usage today:"; bunx wrangler d1 execute alif-preview-usage --remote --config .output/server/wrangler.json --json \
+            --command "SELECT day, kind, n FROM usage ORDER BY day DESC LIMIT 4" | jq -c '.[0].results'
+  # Human listening comparison of Google's Urdu voices: add the "voice-samples" label to the PR,
+  # then download the voice-samples artifact from the run. About 2,000 characters per voice.
+  voice-samples:
+    if: github.event.action == 'labeled' && github.event.label.name == 'voice-samples' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/voice-samples.ts
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_TTS_API_KEY || secrets.GOOGLE_TTS_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: voice-samples/
+          retention-days: 14
+  # Builds the permanent narration library (scripts/build-audio.ts) and commits it to the PR
+  # branch: add the "audio-library" label. Only missing recordings are synthesised.
+  audio-library:
+    if: github.event.action == 'labeled' && github.event.label.name == 'audio-library' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/build-audio.ts
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.PREVIEW_GOOGLE_TTS_API_KEY || secrets.GOOGLE_TTS_API_KEY }}
+      - name: Flag recordings whose length does not fit their text
+        run: |
+          jq -r '.items[] | "\(.file) \(.text | length) \(.rate)"' public/audio/algieba-v1/manifest.json | while read -r f n r; do
+            s=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "public/audio/algieba-v1/$f")
+            awk -v s="$s" -v n="$n" -v f="$f" 'BEGIN { if (s < 0.25 || (n > 8 && s / n < 0.035) || s / n > 0.6) print "check:", f, n " chars", s " s" }'
+          done | head -40
+      - name: Commit the library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/audio
+          git diff --cached --quiet && { echo "No new recordings"; exit 0; }
+          git commit -q -m "Narration library: Algieba recordings for the curriculum"
+          git push origin HEAD:${{ github.head_ref }}
+  # Speech-recognition screening of the narration library (scripts/screen-audio.ts): add the
+  # "audio-screen" label. Ranks suspects for human review; never changes a recording. Stays within the
+  # free 60 minutes: refuses to run past 50 worst-case billed minutes this month, counted in D1.
+  audio-screen:
+    if: github.event.action == 'labeled' && github.event.label.name == 'audio-screen' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.PREVIEW_CLOUDFLARE_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - run: command -v ffmpeg > /dev/null || { sudo timeout 300 apt-get update -qq && sudo timeout 300 apt-get install -y -qq ffmpeg > /dev/null; }
+      - name: Count this month's preview speech requests
+        id: prior
+        run: |
+          id=$(bunx wrangler d1 list --json | jq -r '.[] | select(.name == "alif-preview-usage") | .uuid')
+          [ -n "$id" ]
+          jq -n --arg id "$id" '{name: "alif-screen", compatibility_date: "2025-01-01", d1_databases: [{binding: "DB", database_name: "alif-preview-usage", database_id: $id}]}' > d1.json
+          n=$(bunx wrangler d1 execute alif-preview-usage --remote --config d1.json --json \
+            --command "SELECT COALESCE(SUM(n), 0) AS n FROM usage WHERE kind IN ('stt', 'stt-screen') AND day >= strftime('%Y-%m-01', 'now')" | jq -r '.[0].results[0].n')
+          echo "Preview speech requests this month: $n"; echo "n=$n" >> "$GITHUB_OUTPUT"
+      - run: bun scripts/screen-audio.ts
+        env:
+          GOOGLE_STT_API_KEY: ${{ secrets.PREVIEW_GOOGLE_STT_API_KEY || secrets.GOOGLE_STT_API_KEY }}
+          PRIOR_STT_REQUESTS: ${{ steps.prior.outputs.n }}
+      - name: Record the screening requests
+        if: always()
+        run: |
+          n=$(cat screen-tmp/requests 2>/dev/null || echo 0); [ "$n" -gt 0 ] || exit 0
+          bunx wrangler d1 execute alif-preview-usage --remote --config d1.json \
+            --command "INSERT INTO usage (day, kind, n) VALUES (date('now'), 'stt-screen', $n) ON CONFLICT (day, kind) DO UPDATE SET n = n + $n" > /dev/null
+          echo "Recorded $n screening requests"
+      - name: Commit the screening result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/pronunciation-screen.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Pronunciation screening result (speech recognition, for human review)"
+          git push origin HEAD:${{ github.head_ref }}
   cleanup:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
-import {useEffect,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Lock,Mic,NotebookPen,PenLine,RotateCcw,Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
@@ -8,29 +8,34 @@ import {ParentGate} from '@/components/alif/parent-gate';
 import {Mascot,PageTitle} from '@/components/alif/shell';
 import {useProgress,celebrate} from '@/lib/progress';
 import {prewarmUrduAudio} from '@/lib/urdu-tts-client';
-import {copy,type Text} from '@/lib/learning';
+import {copy,localDate,type Text} from '@/lib/learning';
+import {recordAttempt,type ExerciseKind} from '@/lib/mastery';
 import {dayInfo,type Item} from '@/lib/curriculum';
 import {stories,type StorySentence} from '@/lib/stories';
-import {awardDayTask,planDay,planDays,dayUnlocked,dayComplete,activityDone,dayTask,dayTitle,parentNote,partInfo,planCopy,lessonOpen,dictationChoices,storyCheckSentences,type Activity,type PlanDay} from '@/lib/plan';
+import {awardDayTask,planDay,planDays,dayUnlocked,dayComplete,activityDone,dayTask,dayTitle,parentNote,partInfo,planCopy,lessonOpen,dictationChoices,storyCheckSentences,personalize,recordable,wordSkill,type Activity,type PlanDay} from '@/lib/plan';
 
 import {FeedbackPanel} from '@/components/alif/learning-ui';
 export const Route=createFileRoute('/day/$n')({head:({params})=>({meta:[{title:`Day ${params.n} — Learn Urdu with Alif`},{name:'description',content:`Day ${params.n} of the Alif 3-month Urdu course.`},{property:'og:title',content:`Day ${params.n} — Learn Urdu with Alif`},{property:'og:description',content:'A short lesson, review, dictation and notebook work, one day at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:DayPage});
 
 const xp = {review:30,dictation:40,check:60,paper:10,story:20} as const;
 type View = {kind:'overview'}|{kind:'review'|'dictation'|'check'}|{kind:'story';id:string};
+// First answer per word per session goes into its mastery record (and so into personal revision).
+const useRecord = (kind:ExerciseKind) => {const{setProgress}=useProgress();const seen=useRef(new Set<string>());return (it:Item,ok:boolean)=>{if(!recordable(it)||seen.current.has(it.main))return;seen.current.add(it.main);setProgress(p=>({...p,skills:recordAttempt(p.skills,wordSkill(it),{kind,wrong:ok?0:1,hints:0},localDate())}));};};
 const useDayReward = () => {const{setProgress}=useProgress();return (task:string,n:number)=>setProgress(p=>awardDayTask(p,task,n));};
 const toSentence = (it:Item):StorySentence => ({urdu:it.main,roman:it.sub,meaning:it.gloss});
 
 function DayPage(){const{n}=Route.useParams();return <DaySwitch key={n} day={Number(n)}/>;}
 function DaySwitch({day}:{day:number}){
- const{progress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});
+ const{progress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});const personal=useRef<{review?:Item[];dictation?:Item[]}>({});
  // Fetch narration for today's practice only once the day is open.
  useEffect(()=>{if(open&&d)void Promise.resolve().then(()=>prewarmUrduAudio(d.activities.flatMap(a=>'items' in a?a.items.map(it=>it.main):a.kind==='story'?storyCheckSentences(a.id).map(s=>s.urdu):[]))).catch(()=>{});},[open,d]);
  if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
  const back=()=>setView({kind:'overview'});
- const items=(kind:'review'|'dictation'|'check')=>{const a=d.activities.find(x=>x.kind===kind);return a&&'items' in a?a.items:undefined;};
- if(view.kind==='review'){const it=items('review');if(it)return <ReviewView day={day} items={it} onDone={back}/>;}
- if(view.kind==='dictation'){const it=items('dictation');if(it)return <DictationView day={day} items={it} onDone={back}/>;}
+ const items=(kind:'review'|'dictation'|'check')=>{const a=d?.activities.find(x=>x.kind===kind);return a&&'items' in a?a.items:undefined;};
+// Chosen from the saved records when the activity opens, then fixed, so answering does not reshuffle it.
+ const pick=(kind:'review'|'dictation')=>personal.current[kind]??=personalize(kind,items(kind)??[],progress.skills,localDate());
+ if(view.kind==='review'&&items('review'))return <ReviewView day={day} items={pick('review')} onDone={back}/>;
+ if(view.kind==='dictation'&&items('dictation'))return <DictationView day={day} items={pick('dictation')} onDone={back}/>;
  if(view.kind==='check'){const it=items('check');if(it)return <CheckView title={planCopy.check} task={dayTask(day,'check')} amount={xp.check} sentences={it.map(toSentence)} onDone={back}/>;}
  if(view.kind==='story')return <CheckView title={planCopy.storyCheck} task={dayTask(day,'story')} amount={xp.story} sentences={storyCheckSentences(view.id)} onDone={back}/>;
  return <Overview d={d} onOpen={setView}/>;
@@ -69,7 +74,7 @@ function useQueue<T>(items:T[]){const[queue,setQueue]=useState(items);const[righ
 
 // Review: read the word, then pick its meaning. A wrong pick shows the answer and brings the word back later.
 function ReviewView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}){
- const{t}=useProgress();const reward=useDayReward();const q=useQueue(items);const[picked,setPicked]=useState<number|null>(null);
+ const{t}=useProgress();const reward=useDayReward();const record=useRecord('match');const q=useQueue(items);const[picked,setPicked]=useState<number|null>(null);
  const item=q.current;
  if(!item)return <Finished title={t(planCopy.review)} xp={xp.review} onDone={()=>{reward(dayTask(day,'review'),xp.review);onDone();}}/>;
  const k=items.indexOf(item);const others=items.filter(x=>x!==item&&x.gloss.en!==item.gloss.en);
@@ -77,18 +82,18 @@ function ReviewView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}
  const ok=picked!==null&&options[picked]===item;
  return <div className="lesson-container"><Top step={q.right} total={q.total} onBack={onDone}/><PageTitle title={t(planCopy.review)} subtitle={t(planCopy.reviewSub)}/>
   <div className="question-card"><div lang="ur" className={`item-quiz-main urdu ${/\s/.test(item.main)?'sentence':''}`}>{item.main}</div><ListenButton text={item.main} variant="ghost" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
-   <div className="answers answers-stack">{options.map((o,i)=><Button key={i} variant="outline" disabled={picked!==null} className={`answer-button answer-text ${picked===i?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&o===item?'answer-correct':''}`} onClick={()=>setPicked(i)}>{t(o.gloss)}</Button>)}</div>
+   <div className="answers answers-stack">{options.map((o,i)=><Button key={i} variant="outline" disabled={picked!==null} className={`answer-button answer-text ${picked===i?(ok?'answer-correct':'answer-wrong'):''} ${picked!==null&&!ok&&o===item?'answer-correct':''}`} onClick={()=>{setPicked(i);record(item,options[i]===item);}}>{t(o.gloss)}</Button>)}</div>
    {picked!==null&&<FeedbackPanel good={ok}>{t(ok?copy.correct:planCopy.comesBack)}</FeedbackPanel>}</div>
   <div className="lesson-actions"><span/>{picked!==null&&<Button variant="learn" onClick={()=>{q.answer(ok);setPicked(null);}}>{t(copy.next)}<ArrowRight/></Button>}</div></div>;
 }
 
 // Dictation: hear the word, write it on paper, then pick the spelling you wrote. A grown-up checks the page at the end.
 function DictationView({day,items,onDone}:{day:number;items:Item[];onDone:()=>void}){
- const{t}=useProgress();const reward=useDayReward();const q=useQueue(items);const[written,setWritten]=useState(false);const[picked,setPicked]=useState<string|null>(null);const[missed,setMissed]=useState<string[]>([]);
+ const{t}=useProgress();const reward=useDayReward();const record=useRecord('recall');const q=useQueue(items);const[written,setWritten]=useState(false);const[picked,setPicked]=useState<string|null>(null);const[missed,setMissed]=useState<string[]>([]);
  const item=q.current;
  if(!item)return <div className="onboarding"><Mascot/><PageTitle title={`${t(planCopy.dictation)} · ${t(planCopy.score(items.length-missed.length,items.length))}`} subtitle={t(planCopy.notebookCheck)}/><div lang="ur" className="dictation-review urdu" dir="rtl">{items.map(it=><span key={it.main} className={missed.includes(it.main)?'missed':''}>{it.main}</span>)}</div><ParentGate label={planCopy.checkedPage} onPass={()=>{reward(dayTask(day,'dictation'),xp.dictation);void celebrate();onDone();}}/><Button variant="ghost" onClick={onDone}>{t(planCopy.backToDay)}</Button></div>;
  const choices=dictationChoices(item.main,day+items.indexOf(item));const ok=picked===item.main;
- const next=()=>{if(!ok&&!missed.includes(item.main))setMissed(m=>[...m,item.main]);q.answer(ok);setPicked(null);setWritten(false);};
+ const next=()=>{record(item,ok);if(!ok&&!missed.includes(item.main))setMissed(m=>[...m,item.main]);q.answer(ok);setPicked(null);setWritten(false);};
  return <div className="lesson-container"><Top step={q.right} total={q.total} onBack={onDone}/><PageTitle title={t(planCopy.dictation)} subtitle={t(planCopy.dictationSub)}/>
   <div className="item-stage dictation-stage"><ListenButton text={item.main} variant="learn" size="lg" className="dictation-play" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
    {!written?<><PenLine className="dictation-pen" size={34}/><p className="dictation-hint">{t(planCopy.writeIt)}</p><Button variant="secondary" onClick={()=>setWritten(true)}><Check/>{t(planCopy.iWroteIt)}</Button></>:<>
