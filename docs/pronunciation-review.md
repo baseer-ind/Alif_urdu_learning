@@ -18,6 +18,21 @@ reviewer picks it in `/review/audio` (tester code required) and the exported fil
   مرہون) are never played: learners always hear their marked forms. They were generated only because
   an earlier allowlist included vowel-stripped copies.
 
+## Round 1 result and round 2 (December 2026)
+
+- Applied: the reviewer's 35 approved candidates (`pronunciation-overrides.json`, unchanged export).
+  Kept as is: 259 recordings marked correct, and ح ط where the original was preferred.
+- Review progress is committed in `src/lib/pronunciation-review.json` and loads under each device's
+  own newer marks, so it survives new devices, cleared storage and deployments.
+- Errors concentrate in short words spoken alone: 31% of 2-letter and 25% of 3-letter words were
+  marked wrong, against about 11% of longer words (small sample). Even marked forms (اُس) failed with
+  Algieba, so round 2 uses another voice (Charon) for the 74 items marked wrong or Neither, with marks
+  only where the curriculum's reading is clear. Flagged: ہ (may say "hai"), کیا (kyā/kiyā), سیر, منت, ابیض, بیت.
+- Not given candidates: words never played (ابا، اٹھ، ادھر، منڈیر), and unreviewed longer words
+  (mostly correct so far); they stay pending. Testers flag any that sound wrong with the Report button.
+- Report pronunciation: in the preview, after any narration, a small flag (bottom left) marks it
+  incorrect in the same review store. Reports are corrected in the next batch, not one by one.
+
 ## How a choice takes effect
 
 1. In the panel (filter "With a candidate"), play Original and Candidate, pick the better one, or
