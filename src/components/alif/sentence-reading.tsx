@@ -15,8 +15,9 @@ import {ListenButton} from '@/components/alif/listen-button';
 import {ActionBar,Guide,autoKey,lessonCopy,readAuto,useAutoAdvance} from '@/components/alif/letter-lesson';
 import {StoryArt} from '@/lib/story-art';
 import {useProgress,useSpeech} from '@/lib/progress';
-import {copy,text,type Text} from '@/lib/learning';
-import {stories} from '@/lib/stories';
+import {copy,text,localDate,personaOf,type Text} from '@/lib/learning';
+import {stories,storyParts} from '@/lib/stories';
+import {recordAttempt} from '@/lib/mastery';
 import {choicesFor,chunksOf,independent,meaningFor,needsReview,orderFor,planReading,romanWords,wordsOf,type ReadResult,type ReadTask} from '@/lib/reading';
 
 const T={
@@ -51,19 +52,19 @@ const T={
 };
 
 // Any story of the course. Word-by-word transliteration shows only on lines checked by hand (romanWords); others show the whole line's.
-// shortcut: the first 8 lines of a long story, so reading and ordering stay one sitting; split long stories into parts if learners want them whole.
-type Reading={story:(typeof stories)[number];lines:(typeof stories)[number]['sentences'];arts:(string|undefined)[]};
-const readingOf=(id:string):Reading=>{const story=stories.find(s=>s.id===id)??stories.find(s=>s.id==='grapes-are-sour')!;return {story,lines:story.sentences.slice(0,8),arts:story.sentences.slice(0,8).map((_,k)=>story.book?.[k]?.art)};};
+// A long story is read in parts of up to 8 lines (storyParts), so reading and ordering stay one sitting and the whole story is covered.
+type Reading={story:(typeof stories)[number];lines:(typeof stories)[number]['sentences'];arts:(string|undefined)[];from:number};
+const readingOf=(id:string,part=0):Reading=>{const story=stories.find(s=>s.id===id)??stories.find(s=>s.id==='grapes-are-sour')!;const [a,b]=storyParts(story.sentences.length)[part]??[0,story.sentences.length];return {story,from:a,lines:story.sentences.slice(a,b),arts:story.sentences.slice(a,b).map((_,k)=>story.book?.[a+k]?.art)};};
 const ReadingCtx=createContext<Reading>(readingOf('grapes-are-sour'));const useReading=()=>useContext(ReadingCtx);
 const delayFor=(child:boolean)=>child?1800:1200;
 
-export function SentenceReading({storyId='grapes-are-sour',exit}:{storyId?:string;exit?:((finished:boolean)=>void)|undefined}={}){
- const reading=useMemo(()=>readingOf(storyId),[storyId]);
+export function SentenceReading({storyId='grapes-are-sour',part=0,exit}:{storyId?:string;part?:number;exit?:((finished:boolean)=>void)|undefined}={}){
+ const reading=useMemo(()=>readingOf(storyId,part),[storyId,part]);
  return <ReadingCtx.Provider value={reading}><ReadingSteps exit={exit}/></ReadingCtx.Provider>;
 }
 function ReadingSteps({exit}:{exit?:((finished:boolean)=>void)|undefined}){
- const{story,lines}=useReading();
- const{progress,t}=useProgress();const child=progress.learner!=='adult';
+ const{story,lines,from}=useReading();const{setProgress}=useProgress();
+ const{progress,t}=useProgress();const child=personaOf(progress.learner).child;
  const[results,setResults]=useState<ReadResult[]>([]);const[auto,setAuto]=useState(true);const stepRef=useRef<HTMLDivElement>(null);
  // A fresh seed per visit, set after hydration so server and browser render the same; each exercise attempt derives its own order from it.
  const[seed,setSeed]=useState<number|null>(null);const newSeed=()=>setSeed(crypto.getRandomValues(new Uint32Array(1))[0]!);
@@ -73,7 +74,9 @@ function ReadingSteps({exit}:{exit?:((finished:boolean)=>void)|undefined}){
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  const total=lines.length+new Set(results.filter(r=>r.kind==='read'&&needsReview(r)).map(r=>r.line)).size+1;
  if(!task)return <ReadingDone results={results} exit={exit} onAgain={()=>{setResults([]);newSeed();}}/>;
- const done=(r:Omit<ReadResult,'kind'|'line'>)=>setResults(x=>[...x,{kind:task.kind,line:task.line,...r}]);
+ // Each line's meaning check is evidence about that line: it joins the learner's records and comes back in revision.
+ const done=(r:Omit<ReadResult,'kind'|'line'>)=>{setResults(x=>[...x,{kind:task.kind,line:task.line,...r}]);
+  if(task.kind!=='order')setProgress(p=>({...p,skills:recordAttempt(p.skills,`line:${story.id}:${from+task.line}`,{kind:task.kind==='read'?'match':'find',wrong:r.wrong,hints:r.romanised?1:0},localDate())}));};
  const attempt=seed===null?null:(seed+results.length*7919)>>>0;
  return <div className={`lesson-container il sr ${child?'il-child':'il-adult'}`}>
   <div className="lesson-top">{exit?<Button variant="ghost" size="icon" aria-label={t(T.back)} onClick={()=>exit(false)}><ArrowLeft/></Button>:<Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>}

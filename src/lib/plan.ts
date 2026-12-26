@@ -1,6 +1,6 @@
 import {letters,type Letter,text,award,localDate,unlocked,challengeComplete,challengeLessons,totalLessons,type Progress,type Text} from './learning';
 import {curriculum,dayPlan,dayInfo,type Item} from './curriculum';
-import {stories,storyTask,type StorySentence} from './stories';
+import {stories,storyTask,storyParts,type StorySentence} from './stories';
 import {isDue,levelOf,type Skill} from './mastery';
 import {buildPool} from './joining';
 import {withheld} from './pronunciation';
@@ -19,7 +19,7 @@ export type Activity =
  | {kind:'dictation'; items:Item[]}
  | {kind:'check'; items:Item[]}
  | {kind:'build'; words:string[]}     // join letters into words, guided then from memory
- | {kind:'understand'; id:string}
+ | {kind:'understand'; id:string; part:number}
  | {kind:'trace'; glyphs:string[]};     // write over each new letter   // read a story's lines for meaning, then put it in order
 export type PlanDay = {day:number; part:Part; activities:Activity[]; paper:Text};
 
@@ -58,20 +58,49 @@ function practice(lastLesson:number,day:number):Activity[] {
 const allSame = (s:string) => text(s,s,s,s,s,s);
 export const letterItem = (l:Letter):Item => ({main:l.glyph,sub:l.name,gloss:allSame(`${l.name} · ${l.sound}`)});
 export const isLetter = (it:Item) => letters.some(l=>l.glyph===it.main);
-export const skillOf = (it:Item) => `${isLetter(it)?'letter':'word'}:${it.main}`;
+export const skillOf = (it:Item) => isLetter(it)?`letter:${it.main}`:lineKeys.get(it.main)??`word:${it.main}`;
 export const recordable = (it:Item) => skillOf(it).length<=40; // the saved-progress limit for record names
 // Wrong choices for a letter: its neighbours in the alphabet, which are mostly its look-alikes (ب پ ت ٹ ث).
 export function letterChoices(it:Item):Item[] {
  const i=letters.findIndex(l=>l.glyph===it.main);
  return [letters[i+1]??letters[i-2],letters[i-1]??letters[i+2]].filter((l):l is Letter=>Boolean(l)).map(letterItem);
 }
+// One record per thing learned: letter:<glyph>, word:<word>, line:<story>:<n>. Any record turns back into a question.
+const lineKeys=new Map(stories.flatMap(st=>st.sentences.map((x,k)=>[x.urdu,`line:${st.id}:${k}`] as const)));
+const wordItems=new Map([...letters.flatMap(l=>l.word?[{main:l.word,sub:l.roman,gloss:l.meaning} as Item]:[]),...curriculum.flatMap(d=>d.kind==='letters'?[]:d.items)].map(it=>[it.main,it]));
+export function itemOfSkill(id:string):Item|undefined {
+ const [kind,...rest]=id.split(':');const key=rest.join(':');
+ if(kind==='letter'){const l=letters.find(x=>x.glyph===key);return l&&letterItem(l);}
+ if(kind==='word')return wordItems.get(key);
+ if(kind==='line'){const [sid,n]=[rest.slice(0,-1).join(':'),Number(rest.at(-1))];const x=stories.find(st=>st.id===sid)?.sentences[n];return x&&{main:x.urdu,sub:x.roman,gloss:x.meaning};}
+ return undefined;
+}
+// What to revise, most urgent first: due records (oldest first; a mastered item comes back only when its interval is up),
+// then weak ones (mistakes and not yet familiar). Mastered items that are not due never come back early.
+export function revisionQueue(skills:Record<string,Skill>|undefined,today:string):{id:string;item:Item;s:Skill}[] {
+ return Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&(isDue(s,today)||(s.wrong>0&&levelOf(s)<=1))?[{id,item,s}]:[];})
+  .sort((a,b)=>Number(isDue(b.s,today))-Number(isDue(a.s,today))||a.s.due.localeCompare(b.s.due)||levelOf(a.s)-levelOf(b.s)||b.s.wrong/b.s.n-a.s.wrong/a.s.n);
+}
+// The learner's weak spots: missed more than once in a while and still not familiar.
+export const weaknesses = (skills:Record<string,Skill>|undefined) => Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&s.wrong>0&&levelOf(s)<=1?[{id,item,s}]:[];}).sort((a,b)=>b.s.wrong/b.s.n-a.s.wrong/a.s.n).slice(0,5);
+// Two wrong choices of the same kind: look-alike letters, other lines of the same story, or other words.
+export function choicesFor(item:Item,items:Item[]):Item[] {
+ if(isLetter(item))return letterChoices(item);
+ const key=lineKeys.get(item.main);
+ if(key){const sid=key.split(':').slice(1,-1).join(':');const n=Number(key.split(':').at(-1));const lines=stories.find(st=>st.id===sid)!.sentences;
+  return [lines[n+1]??lines[n-2],lines[n-1]??lines[n+2]].filter((x):x is StorySentence=>Boolean(x)).map(x=>({main:x.urdu,sub:x.roman,gloss:x.meaning}));}
+ const words=[...items,...wordItems.values()].filter(x=>x.main!==item.main&&!isLetter(x)&&!lineKeys.has(x.main)&&x.gloss.en!==item.gloss.en);
+ const k=[...item.main].reduce((h,c)=>h*31+c.charCodeAt(0),7)>>>0;
+ return [...new Set([words[k%words.length],words[(k+3)%words.length]])].filter((x):x is Item=>Boolean(x));
+}
 export function personalize(kind:'review'|'dictation',planned:Item[],skills:Record<string,Skill>|undefined,today:string):Item[] {
  if(!skills)return planned;
  const fits=kind==='dictation'?isWord:(it:Item)=>isReviewable(it)||isLetter(it);
- const pool=[...new Map([...curriculum.flatMap(d=>d.kind==='letters'?[]:d.items),...(kind==='review'?letters.map(letterItem):[])].map(it=>[it.main,it])).values()];
- const weak=pool.filter(it=>fits(it)&&recordable(it)).map(it=>({it,s:skills[skillOf(it)]})).filter(({s})=>s&&(isDue(s,today)||(s.wrong>0&&levelOf(s)<=1)))
-  .sort((a,b)=>Number(isDue(b.s,today))-Number(isDue(a.s,today))||a.s!.due.localeCompare(b.s!.due)||levelOf(a.s)-levelOf(b.s)).map(x=>x.it).slice(0,Math.ceil(planned.length/2));
- return [...weak,...planned.filter(it=>!weak.some(w=>w.main===it.main))].slice(0,planned.length);
+ const weak=revisionQueue(skills,today).filter(x=>fits(x.item)&&recordable(x.item)).map(x=>x.item).slice(0,Math.ceil(planned.length/2));
+ const settled=(it:Item)=>{const s=skills[skillOf(it)];return levelOf(s)===3&&!isDue(s,today);}; // mastered and not due: skip
+ const rest=planned.filter(it=>!weak.some(w=>w.main===it.main));
+ const fresh=rest.filter(it=>!settled(it));const out=[...weak,...fresh];
+ return [...out,...rest.filter(settled)].slice(0,Math.max(Math.min(3,planned.length),Math.min(out.length,planned.length)));
 }
 const check = (lessons:number[],day:number):Activity => ({kind:'check',items:spread(lessons.flatMap(itemsOf).filter(isShortSentence),3,day)});
 
@@ -99,7 +128,7 @@ function build():PlanDay[] {
    if(item===undefined){days.push({day,part:partOf(day),activities:practice(last,day),paper:paper.dictation});continue;}
    next++;
    if(typeof item==='number'){last=item;days.push({day,part:partOf(day),activities:[{kind:'lesson',lesson:item}],paper:paper.sentences});}
-   else days.push({day,part:partOf(day),activities:[{kind:'story',id:item},{kind:'understand',id:item}],paper:paper.story});
+   else days.push({day,part:partOf(day),activities:[{kind:'story',id:item},...storyParts(stories.find(s=>s.id===item)!.sentences.length).map((_,part)=>({kind:'understand' as const,id:item,part}))],paper:paper.story});
   }
   if(next!==content.length)throw new Error(`plan: ${content.length-next} items did not fit in days ${first}-${first+28}`);
   const end=first+29;days.push({day:end,part:partOf(end),activities:[practice(last,end)[0]!,check(checkLessons,end)],paper:paper.check});
@@ -124,11 +153,14 @@ export const plan:PlanDay[] = build();
 export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand'|'trace') => `day-${day}:${kind}`;
 // Day tasks count toward the streak like lessons do.
 export function awardDayTask(p:Progress,task:string,xp:number,date=localDate()):Progress {const next=award(p,task,xp);return next.dates.includes(date)?next:{...next,dates:[...next.dates,date]};}
+// Part 1 keeps the original task name, so progress saved before stories had parts still counts.
+export const understandTask = (day:number,part:number) => `${dayTask(day,'understand')}${part?`-${part+1}`:''}`;
 export const planDay = (day:number):PlanDay|undefined => plan[day-1];
 export function activityDone(a:Activity,day:number,p:Progress):boolean {
  switch(a.kind){
   case 'lesson': return p.completed.includes(a.lesson);
   case 'story': return p.tasks.includes(storyTask(a.id))||p.tasks.includes(dayTask(day,'story'));
+  case 'understand': return p.tasks.includes(understandTask(day,a.part));
   default: return p.tasks.includes(dayTask(day,a.kind));
  }
 }
@@ -183,6 +215,7 @@ export const planCopy = {
  practiceDay:text('Practice: review and dictation','अभ्यास: दोहराई और इमला','تدريب: مراجعة وإملاء','অনুশীলন: পুনরালোচনা ও শ্রুতলিপি','Práctica: repaso y dictado','مشق: دہرائی اور املا'),
  checkDay:text('Reading check','पढ़ने की जाँच','اختبار القراءة','পড়ার পরীক্ষা','Prueba de lectura','پڑھائی کی جانچ'),
  review:text('Review','दोहराई','مراجعة','পুনরালোচনা','Repaso','دہرائی'),
+ firstTry:text('right first time','पहली बार में सही','صحيحة من أول مرة','প্রথমবারেই ঠিক','bien a la primera','پہلی بار میں درست'),
  build:text('Build words','शब्द बनाएँ','ركّب الكلمات','শব্দ গড়ো','Forma palabras','الفاظ بنائیں'),
  buildSub:text('Join letters into words: first with help, then from memory.','अक्षर जोड़कर शब्द बनाएँ: पहले मदद से, फिर याद से।','صِل الحروف لتكوّن كلمات: أولًا بمساعدة، ثم من الذاكرة.','অক্ষর জুড়ে শব্দ বানাও: আগে সাহায্য নিয়ে, পরে মনে রেখে।','Une letras para formar palabras: primero con ayuda, luego de memoria.','حروف جوڑ کر الفاظ بنائیں: پہلے مدد سے، پھر یاد سے۔'),
  trace:text('Trace the letters','अक्षरों पर लिखें','تتبّع الحروف','অক্ষরের ওপর লেখো','Repasa las letras','حروف پر لکھیں'),
@@ -222,6 +255,13 @@ export function parentNote(d:PlanDay):Text {
 }
 
 // One-line summary of a day for the path.
+// The activity a learner should do next on a day, named for the Continue button.
+export function nextActivity(day:number,p:Progress):Text|undefined {
+ const a=planDay(day)?.activities.find(x=>!activityDone(x,day,p));if(!a)return undefined;
+ if(a.kind==='lesson')return dayInfo(a.lesson).title;
+ if(a.kind==='story')return stories.find(x=>x.id===a.id)?.title;
+ return {review:planCopy.review,dictation:planCopy.dictation,check:planCopy.check,build:planCopy.build,understand:planCopy.understand,trace:planCopy.trace}[a.kind];
+}
 export function dayTitle(d:PlanDay):Text {
  const first=d.activities[0];
  if(first?.kind==='lesson')return dayInfo(first.lesson).title;

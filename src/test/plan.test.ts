@@ -162,3 +162,27 @@ describe('withheld recordings in the plan', () => {
     for (const d of plan) for (const a of d.activities) if (a.kind === 'dictation') for (const it of a.items) expect(withheld(it.main), it.main).toBe(false);
   });
 });
+
+describe('unified revision engine', () => {
+  it('turns a missed story line into a revision question with other lines of the story as choices', async () => {
+    const {revisionQueue, choicesFor, skillOf} = await import('@/lib/plan');
+    const skills = recordAttempt(undefined, 'line:thirsty-crow:2', {kind: 'match', wrong: 1, hints: 0}, '2026-12-21');
+    const [first] = revisionQueue(skills, '2026-12-22');
+    const crow = stories.find(s => s.id === 'thirsty-crow')!;
+    expect(first!.item.main).toBe(crow.sentences[2]!.urdu);
+    expect(skillOf(first!.item)).toBe('line:thirsty-crow:2');
+    expect(choicesFor(first!.item, []).map(c => c.main)).toEqual([crow.sentences[3]!.urdu, crow.sentences[1]!.urdu]);
+  });
+  it('does not bring back a mastered word before it is due', () => {
+    const d = plan.find(x => x.activities.some(a => a.kind === 'review'))!;
+    const planned = (d.activities.find(a => a.kind === 'review') as {items: Item[]}).items;
+    const w = planned[0]!; let skills;
+    for (const [day, kind] of [['2026-12-01', 'match'], ['2026-12-03', 'recall'], ['2026-12-07', 'match']] as const) skills = recordAttempt(skills, skillOf(w), {kind, wrong: 0, hints: 0}, day);
+    expect(personalize('review', planned, skills, '2026-12-08').some(it => it.main === w.main)).toBe(false);
+    expect(personalize('review', planned, skills, '2027-01-30').some(it => it.main === w.main)).toBe(true); // interval up: retention check
+  });
+  it('splits every story into parts of at most 8 lines covering all of it', async () => {
+    const {storyParts} = await import('@/lib/stories');
+    for (const s of stories) {const parts = storyParts(s.sentences.length); expect(parts.flat().at(-1)).toBe(s.sentences.length); for (const [a, b] of parts) expect(b - a).toBeLessThanOrEqual(8);}
+  });
+});

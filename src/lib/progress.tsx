@@ -91,4 +91,6 @@ export function useSpeech(){
   return {speak,isAudioLoading:isCloudAudioLoading,audioUnavailable,audioTitle:(value:string)=>audioUnavailable(value)?unavailableMessage:undefined};
 }
 const heldCopy=text('This recording is being checked by a native Urdu speaker. Read it from the letters for now.','यह रिकॉर्डिंग एक उर्दू भाषी जाँच रहे हैं। अभी इसे अक्षरों से पढ़ें।','يراجع متحدث أصلي للأردية هذا التسجيل. اقرأه من الحروف الآن.','এই রেকর্ডিংটি একজন উর্দুভাষী যাচাই করছেন। এখন অক্ষর দেখে পড়ো।','Un hablante nativo de urdu está revisando esta grabación. Por ahora, léela por sus letras.','یہ ریکارڈنگ ایک اہلِ زبان جانچ رہے ہیں۔ ابھی اسے حروف سے پڑھیں۔');
-export async function celebrate(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const {default:confetti}=await import('canvas-confetti');confetti({particleCount:90,spread:80,origin:{y:.65}});}
+// Children get full confetti, teens a quick burst; adults a quiet finish (the completion screen's own check animation).
+export async function celebrate(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const who=document.querySelector('.app-shell')?.getAttribute('data-learner');if(who==='adult')return;
+ const {default:confetti}=await import('canvas-confetti');confetti(who==='teen'?{particleCount:45,spread:55,startVelocity:38,ticks:120,origin:{y:.7}}:{particleCount:90,spread:80,origin:{y:.65}});}

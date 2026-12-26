@@ -615,3 +615,35 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .trace-canvas.good{border-style:solid;border-color:var(--primary);box-shadow:0 0 0 6px color-mix(in oklab,var(--primary) 15%,transparent)}
 .trace-skip{display:block;margin:.25rem auto 0}
 .backup-actions{display:flex;flex-wrap:wrap;gap:.5rem}.backup-actions label{cursor:pointer}
+
+/* ---------- Personas: one curriculum, three ways of being taught ---------- */
+/* Feedback motion: children bounce, teens snap, adults only change colour. */
+.answer-correct{animation:il-right .45s var(--ease-spring)}
+.answer-wrong{animation:il-shake .4s var(--ease-out)}
+[data-learner=teen] .answer-correct{animation:teen-snap .25s var(--ease-out)}
+[data-learner=adult] .answer-correct,[data-learner=adult] .answer-wrong{animation:none}
+@keyframes teen-snap{0%{transform:scale(.97)}100%{transform:none}}
+/* Teens: no mascot chatter, crisper shapes, denser type. */
+[data-learner=teen] .hero-welcome .mascot,[data-learner=teen] .hero-spark,[data-learner=teen] .sidebar-friend .friend-bubble{display:none}
+[data-learner=teen] .hero-welcome{min-height:0}
+[data-learner=teen] :is(.question-card,.answer-button,.plan-activity,.hub-card,.trace-canvas){border-radius:12px}
+[data-learner=teen] .page-title h1{letter-spacing:-.02em}
+[data-learner=teen] .answer-button.answer-text{min-height:54px;font-size:15px}
+/* Adults: quieter surface, more breathing room, no decorative motion. */
+[data-learner=adult] :is(.question-card,.answer-button,.plan-activity,.trace-canvas){border-radius:14px}
+[data-learner=adult] .answer-button.answer-text{min-height:56px;font-weight:600}
+[data-learner=adult] .finished .mascot{display:none}
+/* Children: bigger targets. */
+[data-learner=child] .answer-button.answer-text{min-height:68px;font-size:17px}
+
+/* Streak of right answers (teens) */
+.streak-chip{display:inline-flex;align-items:center;gap:4px;margin:0 auto 6px;padding:3px 10px;border-radius:999px;background:var(--yellow-soft);color:var(--yellow-ink);font-weight:800;font-size:13px;animation:pop var(--t-med) var(--ease-spring)}
+/* Each question arrives with a short slide, so the session reads as one flow without Next buttons. */
+.review-session .question-card{animation:il-in .28s var(--ease-out)}
+.app-shell[dir=rtl] .review-session .question-card{animation-name:il-in-rtl}
+/* Completion: the check draws itself, for every persona. */
+.finished .result-xp{animation:pop var(--t-med) var(--ease-spring)}
+@media (prefers-reduced-motion:reduce){.answer-correct,.answer-wrong,.review-session .question-card,.streak-chip,.finished .result-xp{animation:none!important}}
+.revise-link{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--background);border:1px solid var(--border);color:var(--foreground);text-decoration:none;max-width:420px;transition:border-color var(--t-fast),transform var(--t-fast)}
+.revise-link:hover{border-color:var(--primary);transform:translateY(-1px)}
+.revise-link span{display:grid;gap:2px;flex:1;min-width:0}.revise-link small{color:var(--muted-foreground);font-size:13px}.revise-link .urdu{font-size:16px;line-height:1.9}

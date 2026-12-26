@@ -9,7 +9,7 @@ import {ArrowLeft,Eraser,Eye,EyeOff,Play,Undo2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
-import {getLetter,letters,text,type Text} from '@/lib/learning';
+import {getLetter,letters,text,personaOf,type Text} from '@/lib/learning';
 import {formOf,positionText,positionsOf,type Position} from '@/lib/joining';
 import {demoStrokes,feedSegment,inkPath,parseAssist,nextAssist,penDown,placeholderNote,replay,startTrace,traced,type Assist,type LetterModel,type Pt,type Trace} from '@/lib/handwriting';
 
@@ -73,7 +73,7 @@ const readAssist=():Record<string,Assist>=>{try{return parseAssist(localStorage.
 const reduced=()=>typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function WritingLesson(){
- const{progress,t}=useProgress();const child=progress.learner!=='adult';const journey=useContext(JourneyContext);
+ const{progress,t}=useProgress();const child=personaOf(progress.learner).child;const journey=useContext(JourneyContext);
  // The journey offers only its own letters that have a (demonstration) stroke path.
  const models=journey?demoStrokes.filter(m=>journey.letters.includes(m.glyph)):demoStrokes;
  const[li,setLi]=useState(journey?0:1);const[target,setTarget]=useState<Target>('letter');const[mode,setMode]=useState<Mode>('watch');

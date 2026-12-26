@@ -12,7 +12,7 @@ import {ListenButton} from '@/components/alif/listen-button';
 import {Mascot,PageTitle} from '@/components/alif/shell';
 import {FeedbackPanel} from '@/components/alif/learning-ui';
 import {useProgress,useSpeech} from '@/lib/progress';
-import {copy,getLetter,localDate,text,type Text} from '@/lib/learning';
+import {copy,getLetter,localDate,text,personaOf,type Text} from '@/lib/learning';
 import {planDayOfLesson,planCopy} from '@/lib/plan';
 import {acceptsLetter,letterQuestion,seedOf} from '@/lib/quiz';
 import {explainMistake,findOptions,markOf,markText} from '@/lib/letter-marks';
@@ -62,7 +62,7 @@ const mayAutoplay=()=>typeof navigator!=='undefined'&&Boolean((navigator as Navi
 
 export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  const{progress,setProgress,t}=useProgress();const{finish}=useFinish(day);const journey=useContext(JourneyContext);
- const child=progress.learner!=='adult';
+ const child=personaOf(progress.learner).child;
  const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},...(withheld(getLetter(l).glyph)?[]:[{type:'listen',letter:l}])] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
  const[at,setAt]=useState(0);const[done,setDone]=useState<number|null>(null);const[auto,setAuto]=useState(readAuto);
  const missed=useRef(new Set<number>());const finished=useRef(false);const stepRef=useRef<HTMLDivElement>(null);

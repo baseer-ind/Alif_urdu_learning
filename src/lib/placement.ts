@@ -1,6 +1,6 @@
 import {text,type Progress,type Text} from './learning';
 import {curriculum,type Item} from './curriculum';
-import {plan,planDays,planDayOfLesson,dayTask,dayComplete,currentDay} from './plan';
+import {plan,planDays,planDayOfLesson,dayTask,dayComplete,currentDay,understandTask} from './plan';
 
 // Level test and learner profiles. The test has three reading steps (letters, words,
 // sentences) and stops at the first step with fewer than two right answers. Learners who
@@ -59,7 +59,7 @@ export function applyProfile(p:Progress,profile:Profile):Progress {
  const start=Math.max(profileStart[profile],p.completed.length?currentDay(p):1);
  const before=plan.filter(d=>d.day<start);
  const lessons=before.flatMap(d=>d.activities.flatMap(a=>a.kind==='lesson'?[a.lesson]:[]));
- const tasks=before.flatMap(d=>d.activities.flatMap(a=>a.kind==='lesson'?[`lesson-${a.lesson}`]:[dayTask(d.day,a.kind==='story'?'story':a.kind)]));
+ const tasks=before.flatMap(d=>d.activities.flatMap(a=>a.kind==='lesson'?[`lesson-${a.lesson}`]:[a.kind==='understand'?understandTask(d.day,a.part):dayTask(d.day,a.kind==='story'?'story':a.kind)]));
  // Mark the days skipped by the test, so the path can show them as known rather than studied.
  const skipped=before.filter(d=>!dayComplete(d.day,p)).map(d=>testedOutTask(d.day));
  return {...p,placement:profile,planStart:start,completed:[...new Set([...p.completed,...lessons])],tasks:[...new Set([...p.tasks,...tasks,...skipped])]};

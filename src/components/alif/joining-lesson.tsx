@@ -12,7 +12,7 @@ import {Mascot,PageTitle} from '@/components/alif/shell';
 import {FeedbackPanel} from '@/components/alif/learning-ui';
 import {ActionBar,Guide,autoKey,lessonCopy,readAuto,useAutoAdvance} from '@/components/alif/letter-lesson';
 import {useProgress} from '@/lib/progress';
-import {letters,localDate,text,type Text} from '@/lib/learning';
+import {letters,localDate,text,personaOf,type Text} from '@/lib/learning';
 import {explainMistake,familyOf} from '@/lib/letter-marks';
 import {recordAttempt,type Skill} from '@/lib/mastery';
 import {buildWords,checkNext,checkNextRecall,describeStep,formOf,joinsForward,maxBuilds,nonJoining,outcomeOf,piecesOf,planNext,planPhase,positionIn,positionText,wordLevelOf,type BuildResult,type BuildTask,type BuildMode,type BuildWord,type Outcome,type Position} from '@/lib/joining';
@@ -74,7 +74,7 @@ function Marked({word,at,className=''}:{word:string;at:number;className?:string}
  return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{c.slice(0,at).join('')}<span className="jl-mark">{c[at]}</span>{c.slice(at+1).join('')}</span>;}
 
 export function JoiningLesson({phase,words:given,exit}:{phase?:BuildMode;words?:BuildWord[];exit?:(finished:boolean)=>void}={}){
- const{progress,t}=useProgress();const child=progress.learner!=='adult';const journey=useContext(JourneyContext);
+ const{progress,t}=useProgress();const child=personaOf(progress.learner).child;const journey=useContext(JourneyContext);
  const words=journey?.words??given??buildWords;
  // Plans use the record as it was when building began (progress has loaded by then), so this lesson's own builds cannot skip its teaching.
  const[saved,setSaved]=useState<Record<string,Skill>|undefined>();

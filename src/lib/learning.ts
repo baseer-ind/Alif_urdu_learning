@@ -84,7 +84,10 @@ export const sentences = [
 ];
 export type Progress = {language:Language|null;placement:'beginner'|'intermediate'|'expert'|null;planStart?:number;xp:number;completed:number[];tasks:string[];dates:string[];avatar?:AvatarId;name?:string;challengeDate?:string;curriculumVersion?:number;learner?:Learner;skills?:Record<string,Skill>;};
 // Who is learning: a child gets the playful guide, an adult a calmer, denser layout. Unset means child.
-export type Learner='child'|'adult';
+export type Learner='child'|'teen'|'adult';
+// One curriculum, three ways of being taught. Children: the mascot guides, slower pace, big celebrations.
+// Teens: no mascot chatter, quicker pace, streaks of right answers, harder distractors sooner. Adults: calm, quick, no confetti.
+export const personaOf=(l:Learner|undefined)=>{const k=l??'child';return {kind:k,child:k==='child',delay:k==='child'?2200:k==='teen'?1100:1500,pace:k==='child'?1100:k==='teen'?550:700,session:k==='child'?6:k==='teen'?10:8,challenge:k==='teen'};};
 export const initialProgress:Progress = {language:null,placement:null,xp:0,completed:[],tasks:[],dates:[],curriculumVersion};
 // Moves 30-day challenge progress onto the staged course: completed days and their
 // lesson-N tasks follow v1LessonMap, and a finished challenge keeps its certificate.
@@ -112,7 +115,7 @@ export function normalizeProgress(value:unknown):Progress {
  const avatar=validAvatar(p.avatar);
  const name=typeof p.name==='string'&&p.name.trim()?p.name.trim().slice(0,60):undefined;
  const planStart=typeof p.planStart==='number'&&Number.isInteger(p.planStart)&&p.planStart>=1&&p.planStart<=90?p.planStart:undefined;
- const learner=p.learner==='child'||p.learner==='adult'?p.learner:undefined;
+ const learner=p.learner==='child'||p.learner==='teen'||p.learner==='adult'?p.learner:undefined;
  const skills=normalizeSkills(p.skills);
  const challengeDate=typeof p.challengeDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.challengeDate)&&localDate(new Date(`${p.challengeDate}T12:00:00`))===p.challengeDate?p.challengeDate:undefined;
  return {language,placement,xp,completed:[...new Set(completed)],tasks:[...new Set(tasks)],dates:[...new Set(dates)],...(avatar?{avatar}:{}),...(name?{name}:{}),...(challengeDate?{challengeDate}:{}),...(planStart?{planStart}:{}),...(learner?{learner}:{}),...(skills?{skills}:{}),curriculumVersion};

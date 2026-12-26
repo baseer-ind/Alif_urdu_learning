@@ -16,6 +16,7 @@ import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReadRouteImport } from './routes/read'
+import { Route as ReviseRouteImport } from './routes/revise'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as WelcomeRouteImport } from './routes/welcome'
@@ -65,6 +66,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const ReadRoute = ReadRouteImport.update({
   id: '/read',
   path: '/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviseRoute = ReviseRouteImport.update({
+  id: '/revise',
+  path: '/revise',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RewardsRoute = RewardsRouteImport.update({
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
+  '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
+  '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
+  '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/read'
+    | '/revise'
     | '/rewards'
     | '/stories'
     | '/welcome'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/read'
+    | '/revise'
     | '/rewards'
     | '/stories'
     | '/welcome'
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/profile'
     | '/read'
+    | '/revise'
     | '/rewards'
     | '/stories'
     | '/welcome'
@@ -299,6 +311,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ReadRoute: typeof ReadRoute
+  ReviseRoute: typeof ReviseRoute
   RewardsRoute: typeof RewardsRoute
   StoriesRoute: typeof StoriesRoute
   WelcomeRoute: typeof WelcomeRoute
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/read'
       fullPath: '/read'
       preLoaderRoute: typeof ReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revise': {
+      id: '/revise'
+      path: '/revise'
+      fullPath: '/revise'
+      preLoaderRoute: typeof ReviseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rewards': {
@@ -483,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ReadRoute: ReadRoute,
+  ReviseRoute: ReviseRoute,
   RewardsRoute: RewardsRoute,
   StoriesRoute: StoriesRoute,
   WelcomeRoute: WelcomeRoute,
