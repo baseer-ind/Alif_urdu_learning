@@ -128,3 +128,18 @@ describe('planPhase (letters journey)',()=>{
   expect(run('recall',[[0,0],[0,1],[0,0],[0,0]])).toEqual({seen:['0r','1r','1g','2r'],next:null});
  });
 });
+
+describe('spot the shape', () => {
+  it('asks only for shapes that change, with one right word and two words without the letter', async () => {
+    const {buildPool, formQuestions, positionIn} = await import('@/lib/joining');
+    const qs = formQuestions(buildPool, 5, 3);
+    expect(qs).toHaveLength(5);
+    for (const q of qs) {
+      expect(q.position).not.toBe('alone');
+      const w = buildPool.find(x => x.glyph === q.answer)!;
+      expect(w.letters.some((c, i) => c === q.glyph && positionIn(w.letters, i) === q.position)).toBe(true);
+      expect(q.options.filter(o => o !== q.answer).every(o => ![...o].includes(q.glyph))).toBe(true);
+      expect(new Set(q.options).size).toBe(3);
+    }
+  });
+});

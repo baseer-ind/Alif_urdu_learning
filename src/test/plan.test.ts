@@ -126,7 +126,7 @@ describe('word building and understanding in the plan', () => {
     const builds = plan.flatMap(d => d.activities.flatMap(a => a.kind === 'build' ? [a.words] : []));
     expect(builds.length).toBeGreaterThan(15);
     for (const w of builds) expect(w).toHaveLength(4);
-    expect(new Set(builds.flat()).size).toBeGreaterThanOrEqual(36); // nearly the whole letter-word pool
+    expect(new Set(builds.flat()).size).toBeGreaterThan(38); // beyond the letter words, into lesson vocabulary
   });
   it('follows every story with reading for meaning', () => {
     for (const d of plan) {const s = d.activities.find(a => a.kind === 'story'); if (s) expect(d.activities.some(a => a.kind === 'understand' && a.id === (s as {id: string}).id)).toBe(true);}

@@ -20,7 +20,9 @@ export type Activity =
  | {kind:'check'; items:Item[]}
  | {kind:'build'; words:string[]}     // join letters into words, guided then from memory
  | {kind:'understand'; id:string; part:number}
- | {kind:'trace'; glyphs:string[]};     // write over each new letter   // read a story's lines for meaning, then put it in order
+ | {kind:'trace'; glyphs:string[]}
+ | {kind:'forms'; words:string[]}     // spot a letter's joined shape inside words
+ | {kind:'compose'; items:Item[]};   // put a sentence's words in order from its meaning     // write over each new letter   // read a story's lines for meaning, then put it in order
 export type PlanDay = {day:number; part:Part; activities:Activity[]; paper:Text};
 
 export const planDays = 90;
@@ -48,9 +50,12 @@ function practice(lastLesson:number,day:number):Activity[] {
  const older=range(14,Math.max(14,lastLesson-6)).flatMap(itemsOf).filter(isReviewable);
  const review=[...spread(recent,5,day),...spread(older,3,day)];
  const words=range(14,lastLesson).flatMap(itemsOf).filter(isWord);
- // Word building moves through the letter words from easiest to hardest over days 31-89.
- const at=Math.round((day-31)/58*(buildPool.length-4));
- return [{kind:'review',items:review},{kind:'build',words:buildPool.slice(at,at+4).map(w=>w.glyph)},{kind:'dictation',items:spread(words,5,day)}];
+ // Word building: words from lessons learned so far, easiest first, moving through them over days 31-89.
+ const known=buildPool.filter(w=>w.lesson<=lastLesson);const at=Math.round((day-31)/58*Math.max(0,known.length-4));
+ // One more kind of practice, alternating: letter shapes inside words, or building a sentence from its meaning.
+ const sentences=range(34,lastLesson).flatMap(itemsOf).filter(it=>isShortSentence(it)&&it.main.trim().split(/\s+/).length<=7);
+ const extra:Activity=day%2&&sentences.length>=3?{kind:'compose',items:spread(sentences,3,day)}:{kind:'forms',words:known.map(w=>w.glyph)};
+ return [{kind:'review',items:review},{kind:'build',words:known.slice(at,at+4).map(w=>w.glyph)},extra,{kind:'dictation',items:spread(words,5,day)}];
 }
 // Personal revision: on a practice day, up to half the slots go to this learner's own due or weak
 // words (wrong answers come back the next day, then at growing intervals); the rest stay as planned.
@@ -112,10 +117,15 @@ const paper = {
  check:text('Write the three check sentences neatly in your notebook.','जाँच वाले तीनों वाक्य साफ़-साफ़ अपनी कॉपी में लिखें।','اكتب جمل الاختبار الثلاث بخط مرتّب في دفترك.','পরীক্ষার তিনটি বাক্য খাতায় সুন্দর করে লেখো।','Escribe con buena letra las tres frases de la prueba en tu cuaderno.','جانچ کے تینوں جملے صاف صاف اپنی کاپی میں لکھیں۔'),
 };
 
+// Writing practice: a letter lesson's new letters, or three of a lesson's own words (base letters only, from the build pool).
+function traceFor(lessons:number[]):string[] {
+ const ls=lessons.flatMap(l=>{const d=curriculum[l-1];return d?.kind==='letters'?d.letters.map(i=>letters[i]!.glyph):[];});
+ return ls.length?ls:buildPool.filter(w=>lessons.includes(w.lesson)).slice(0,3).map(w=>w.glyph);
+}
 function build():PlanDay[] {
  const days:PlanDay[]=[];
  dayPlan.forEach((lessons,k)=>{const day=k+1;const acts:Activity[]=lessons.map(lesson=>({kind:'lesson',lesson}));
-  const glyphs=lessons.flatMap(l=>{const d=curriculum[l-1];return d?.kind==='letters'?d.letters.map(i=>letters[i]!.glyph):[];});if(glyphs.length)acts.push({kind:'trace',glyphs});if(day===30)acts.push(check([34,35,36],day));
+  const glyphs=traceFor(lessons);if(glyphs.length)acts.push({kind:'trace',glyphs});if(day===30)acts.push(check([34,35,36],day));
   days.push({day,part:1,activities:acts,paper:day===30?paper.check:lessons.every(l=>l<=22)?paper.letters:paper.sentences});});
  // Parts 2 and 3: content on two days of every three, practice on the third.
  const fill=(first:number,content:(number|string)[],checkLessons:number[]):void=>{
@@ -127,7 +137,7 @@ function build():PlanDay[] {
    const item=isPractice?undefined:content[next];
    if(item===undefined){days.push({day,part:partOf(day),activities:practice(last,day),paper:paper.dictation});continue;}
    next++;
-   if(typeof item==='number'){last=item;days.push({day,part:partOf(day),activities:[{kind:'lesson',lesson:item}],paper:paper.sentences});}
+   if(typeof item==='number'){last=item;const glyphs=traceFor([item]);days.push({day,part:partOf(day),activities:[{kind:'lesson',lesson:item},...(glyphs.length?[{kind:'trace' as const,glyphs}]:[])],paper:paper.sentences});}
    else days.push({day,part:partOf(day),activities:[{kind:'story',id:item},...storyParts(stories.find(s=>s.id===item)!.sentences.length).map((_,part)=>({kind:'understand' as const,id:item,part}))],paper:paper.story});
   }
   if(next!==content.length)throw new Error(`plan: ${content.length-next} items did not fit in days ${first}-${first+28}`);
@@ -150,7 +160,7 @@ export const plan:PlanDay[] = build();
  }
 }
 
-export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand'|'trace') => `day-${day}:${kind}`;
+export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand'|'trace'|'forms'|'compose') => `day-${day}:${kind}`;
 // Day tasks count toward the streak like lessons do.
 export function awardDayTask(p:Progress,task:string,xp:number,date=localDate()):Progress {const next=award(p,task,xp);return next.dates.includes(date)?next:{...next,dates:[...next.dates,date]};}
 // Part 1 keeps the original task name, so progress saved before stories had parts still counts.
@@ -167,7 +177,7 @@ export function activityDone(a:Activity,day:number,p:Progress):boolean {
 // The notebook task is encouraged but never blocks the next day.
 // Word building and story understanding joined the plan later: a day finished before then (its other
 // activities done and the learner already working on a later day) stays finished, so no later day relocks.
-const added = (a:Activity) => a.kind==='build'||a.kind==='understand'||a.kind==='trace';
+const added = (a:Activity) => a.kind==='build'||a.kind==='understand'||a.kind==='trace'||a.kind==='forms'||a.kind==='compose';
 // Stories can be read early from the Stories tab, so only lessons and practice show the learner had moved on.
 const movedOn = (day:number,p:Progress) => plan.some(e=>e.day>day&&e.activities.some(a=>!added(a)&&a.kind!=='story'&&activityDone(a,e.day,p)));
 export const dayComplete = (day:number,p:Progress) => {const d=planDay(day);if(!d)return false;
@@ -218,8 +228,10 @@ export const planCopy = {
  firstTry:text('right first time','पहली बार में सही','صحيحة من أول مرة','প্রথমবারেই ঠিক','bien a la primera','پہلی بار میں درست'),
  build:text('Build words','शब्द बनाएँ','ركّب الكلمات','শব্দ গড়ো','Forma palabras','الفاظ بنائیں'),
  buildSub:text('Join letters into words: first with help, then from memory.','अक्षर जोड़कर शब्द बनाएँ: पहले मदद से, फिर याद से।','صِل الحروف لتكوّن كلمات: أولًا بمساعدة، ثم من الذاكرة.','অক্ষর জুড়ে শব্দ বানাও: আগে সাহায্য নিয়ে, পরে মনে রেখে।','Une letras para formar palabras: primero con ayuda, luego de memoria.','حروف جوڑ کر الفاظ بنائیں: پہلے مدد سے، پھر یاد سے۔'),
- trace:text('Trace the letters','अक्षरों पर लिखें','تتبّع الحروف','অক্ষরের ওপর লেখো','Repasa las letras','حروف پر لکھیں'),
- traceSub:text('Write over each new letter with your finger.','हर नए अक्षर के ऊपर उंगली से लिखें।','اكتب فوق كل حرف جديد بإصبعك.','প্রতিটি নতুন অক্ষরের ওপর আঙুল দিয়ে লেখো।','Escribe con el dedo sobre cada letra nueva.','ہر نئے حرف کے اوپر انگلی سے لکھیں۔'),
+ forms:text('Spot the shape','आकार पहचानें','اكتشف الشكل','আকার চেনো','Encuentra la forma','شکل پہچانیں'),
+ compose:text('Build the sentence','वाक्य बनाएँ','ركّب الجملة','বাক্য গড়ো','Forma la frase','جملہ بنائیں'),
+ trace:text('Writing practice','लिखने का अभ्यास','تمرين الكتابة','লেখার অনুশীলন','Práctica de escritura','لکھنے کی مشق'),
+ traceSub:text('Write over each new letter or word with your finger.','हर नए अक्षर या शब्द के ऊपर उंगली से लिखें।','اكتب فوق كل حرف أو كلمة جديدة بإصبعك.','প্রতিটি নতুন অক্ষর বা শব্দের ওপর আঙুল দিয়ে লেখো।','Escribe con el dedo sobre cada letra o palabra nueva.','ہر نئے حرف یا لفظ کے اوپر انگلی سے لکھیں۔'),
  understand:text('Read and understand','पढ़ें और समझें','اقرأ وافهم','পড়ো ও বোঝো','Lee y comprende','پڑھیں اور سمجھیں'),
  understandSub:text('Read each line for its meaning, then put the story in order.','हर पंक्ति का अर्थ समझें, फिर कहानी को क्रम में लगाएँ।','اقرأ كل سطر لتفهم معناه، ثم رتّب القصة.','প্রতিটি লাইনের অর্থ বোঝো, তারপর গল্প সাজাও।','Lee cada línea por su significado y luego ordena el cuento.','ہر سطر کا مطلب سمجھیں، پھر کہانی ترتیب میں لگائیں۔'),
  reviewSub:text('Read the word, then choose what it means.','शब्द पढ़ें, फिर उसका अर्थ चुनें।','اقرأ الكلمة ثم اختر معناها.','শব্দটি পড়ো, তারপর তার অর্থ বেছে নাও।','Lee la palabra y elige qué significa.','لفظ پڑھیں، پھر اس کا معنی چنیں۔'),
@@ -260,7 +272,7 @@ export function nextActivity(day:number,p:Progress):Text|undefined {
  const a=planDay(day)?.activities.find(x=>!activityDone(x,day,p));if(!a)return undefined;
  if(a.kind==='lesson')return dayInfo(a.lesson).title;
  if(a.kind==='story')return stories.find(x=>x.id===a.id)?.title;
- return {review:planCopy.review,dictation:planCopy.dictation,check:planCopy.check,build:planCopy.build,understand:planCopy.understand,trace:planCopy.trace}[a.kind];
+ return {review:planCopy.review,dictation:planCopy.dictation,check:planCopy.check,build:planCopy.build,understand:planCopy.understand,trace:planCopy.trace,forms:planCopy.forms,compose:planCopy.compose}[a.kind];
 }
 export function dayTitle(d:PlanDay):Text {
  const first=d.activities[0];

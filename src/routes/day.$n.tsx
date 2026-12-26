@@ -1,6 +1,6 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Link2,Lock,PenTool,Mic,NotebookPen,PenLine,RotateCcw,Users} from 'lucide-react';
+import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Link2,Lock,PenTool,Shapes,Puzzle,Mic,NotebookPen,PenLine,RotateCcw,Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
 import {ReadAloudPractice} from '@/components/alif/read-aloud-practice';
@@ -19,11 +19,12 @@ import {JoiningLesson} from '@/components/alif/joining-lesson';
 import {Finished,ReviewSession,Top,useQueue,useRecord} from '@/components/alif/review-session';
 import {SentenceReading} from '@/components/alif/sentence-reading';
 import {LetterTrace} from '@/components/alif/letter-trace';
+import {ComposeGame,FormsGame,gamesCopy} from '@/components/alif/practice-games';
 import {buildPool} from '@/lib/joining';
 export const Route=createFileRoute('/day/$n')({head:({params})=>({meta:[{title:`Day ${params.n} — Learn Urdu with Alif`},{name:'description',content:`Day ${params.n} of the Alif 3-month Urdu course.`},{property:'og:title',content:`Day ${params.n} — Learn Urdu with Alif`},{property:'og:description',content:'A short lesson, review, dictation and notebook work, one day at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:DayPage});
 
-const xp = {review:30,dictation:40,check:60,paper:10,story:20,build:30,understand:30,trace:20} as const;
-type View = {kind:'overview'}|{kind:'review'|'dictation'|'check'|'build'|'trace'}|{kind:'story';id:string}|{kind:'understand';id:string;part:number};
+const xp = {review:30,dictation:40,check:60,paper:10,story:20,build:30,understand:30,trace:20,forms:25,compose:25} as const;
+type View = {kind:'overview'}|{kind:'review'|'dictation'|'check'|'build'|'trace'|'forms'|'compose'}|{kind:'story';id:string}|{kind:'understand';id:string;part:number};
 const useDayReward = () => {const{setProgress}=useProgress();return (task:string,n:number)=>setProgress(p=>awardDayTask(p,task,n));};
 const toSentence = (it:Item):StorySentence => ({urdu:it.main,roman:it.sub,meaning:it.gloss});
 
@@ -37,9 +38,11 @@ function DaySwitch({day}:{day:number}){
  const items=(kind:'review'|'dictation'|'check')=>{const a=d?.activities.find(x=>x.kind===kind);return a&&'items' in a?a.items:undefined;};
 // Chosen from the saved records when the activity opens, then fixed, so answering does not reshuffle it.
  const pick=(kind:'review'|'dictation')=>personal.current[kind]??=personalize(kind,items(kind)??[],progress.skills,localDate());
- const finish=(task:'build'|'trace')=>(finished:boolean)=>{if(finished)reward(dayTask(day,task),xp[task]);back();};
+ const finish=(task:'build'|'trace'|'forms'|'compose')=>(finished:boolean)=>{if(finished)reward(dayTask(day,task),xp[task]);back();};
  if(view.kind==='build'){const a=d.activities.find(x=>x.kind==='build');if(a&&'words' in a)return <JoiningLesson words={a.words.map(w=>buildPool.find(b=>b.glyph===w)!)} exit={finish('build')}/>;}
  if(view.kind==='trace'){const a=d.activities.find(x=>x.kind==='trace');if(a&&'glyphs' in a)return <LetterTrace glyphs={a.glyphs} exit={finish('trace')}/>;}
+ if(view.kind==='forms'){const a=d.activities.find(x=>x.kind==='forms');if(a&&'words' in a)return <FormsGame words={a.words} seed={day} exit={finish('forms')}/>;}
+ if(view.kind==='compose'){const a=d.activities.find(x=>x.kind==='compose');if(a&&'items' in a)return <ComposeGame items={a.items} seed={day} exit={finish('compose')}/>;}
  if(view.kind==='understand'){const{id,part}=view;return <SentenceReading storyId={id} part={part} exit={f=>{if(f)reward(understandTask(day,part),xp.understand);back();}}/>;}
  if(view.kind==='review'&&items('review'))return <ReviewSession items={pick('review')} title={planCopy.review} subtitle={planCopy.reviewSub} onExit={back} finished={(n,first)=><Finished title={`${t(planCopy.review)} · ${t(planCopy.done)}`} detail={`${first} / ${n} ${t(planCopy.firstTry)} · +${xp.review} XP`} action={t(planCopy.backToDay)} onDone={()=>{reward(dayTask(day,'review'),xp.review);back();}}/>}/>;
  if(view.kind==='dictation'&&items('dictation'))return <DictationView day={day} items={pick('dictation')} onDone={back}/>;
@@ -74,6 +77,7 @@ function ActivityRow({a,d,onOpen}:{a:Activity;d:PlanDay;onOpen:(v:View)=>void}){
   const parts=d.activities.filter(x=>x.kind==='understand').length;
   return row(<BookOpen size={20}/>,`${t(planCopy.understand)}${parts>1?` · ${a.part+1}/${parts}`:''}`,t(planCopy.understandSub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:'understand',id:s.id,part:a.part})}>{t(done?planCopy.open:planCopy.start)}</Button>);}
  if(a.kind==='trace')return row(<PenTool size={20}/>,`${t(planCopy.trace)} · ${a.glyphs.length}`,t(planCopy.traceSub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:'trace'})}>{t(done?planCopy.open:planCopy.start)}</Button>);
+ if(a.kind==='forms'||a.kind==='compose'){const k=a.kind;return row(k==='forms'?<Shapes size={20}/>:<Puzzle size={20}/>,t(planCopy[k]),t(k==='forms'?gamesCopy.formsSub:gamesCopy.composeSub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:k})}>{t(done?planCopy.open:planCopy.start)}</Button>);}
  if(a.kind==='build')return row(<Link2 size={20}/>,`${t(planCopy.build)} · ${a.words.length}`,t(planCopy.buildSub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:'build'})}>{t(done?planCopy.open:planCopy.start)}</Button>);
  const meta={review:{icon:<RotateCcw size={20}/>,title:planCopy.review,sub:planCopy.reviewSub},dictation:{icon:<PenLine size={20}/>,title:planCopy.dictation,sub:planCopy.dictationSub},check:{icon:<GraduationCap size={20}/>,title:planCopy.check,sub:planCopy.checkSub}}[a.kind];
  return row(meta.icon,`${t(meta.title)} · ${a.items.length}`,t(meta.sub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:a.kind})}>{t(done?planCopy.open:planCopy.start)}</Button>);

@@ -647,3 +647,16 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .revise-link{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--background);border:1px solid var(--border);color:var(--foreground);text-decoration:none;max-width:420px;transition:border-color var(--t-fast),transform var(--t-fast)}
 .revise-link:hover{border-color:var(--primary);transform:translateY(-1px)}
 .revise-link span{display:grid;gap:2px;flex:1;min-width:0}.revise-link small{color:var(--muted-foreground);font-size:13px}.revise-link .urdu{font-size:16px;line-height:1.9}
+/* Spot the shape */
+.form-glyph{font-size:88px;line-height:1.6;color:var(--primary)}
+.form-position{margin:-6px 0 12px;color:var(--muted-foreground);font-size:14px;font-weight:700;text-transform:lowercase}
+/* Build the sentence: the line fills right to left as words are placed */
+.compose-meaning{font-size:17px;font-weight:700;margin:0 0 14px}
+.compose-line{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:76px;padding:10px;margin-bottom:14px;border-bottom:2px dashed var(--border-strong);font-size:30px;line-height:2}
+.compose-line span{animation:jl-pop .25s var(--ease-spring)}
+.compose-line.done{border-bottom-color:var(--success);color:var(--success)}
+.compose-gap{display:inline-block;width:48px;border-bottom:3px solid var(--primary);animation:fade-in 1s ease-in-out infinite alternate!important}
+.compose-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.compose-tile{font-size:24px;min-height:58px;padding:0 16px;line-height:2}
+.compose-tile:disabled{opacity:.25}
+@media (prefers-reduced-motion:reduce){.compose-line span,.compose-gap{animation:none!important}}

@@ -4,6 +4,8 @@
 // against that font with HarfBuzz: these letters keep their separate shape before a following ب.
 import {letters,text,type Text} from './learning';
 import type {Skill} from './mastery';
+import {curriculum} from './curriculum';
+import {withheld} from './pronunciation';
 
 export const nonJoining = new Set(['ا','د','ڈ','ذ','ر','ڑ','ز','ژ','و','ے']);
 export const joinsForward = (g:string):boolean => !nonJoining.has(g);
@@ -42,7 +44,15 @@ export const buildWordOf = (word:string):BuildWord => {
 };
 export const buildWords:BuildWord[] = ['پانی','چاند','کتاب','روٹی','انار'].map(buildWordOf).map((w,i)=>({...w,level:i}));
 // Every letter's example word, easiest first (fewer letters, then fewer pieces): the pool the 90-day plan builds from.
-export const buildPool:BuildWord[] = [...new Set(letters.flatMap(l=>l.word?[l.word]:[]))].map(buildWordOf)
+// Plus the course's own single words made only of base letters (no vowel marks), each from the lesson that teaches it.
+// Words whose recording is withheld are left out, since building ends by hearing the word.
+export type PoolWord = BuildWord & {lesson:number};
+const baseLetters=new Set(letters.map(l=>l.glyph));
+export const buildPool:PoolWord[] = [...new Map<string,PoolWord>([
+ ...letters.flatMap(l=>l.word?[[l.word,{...buildWordOf(l.word),lesson:0}] as [string,PoolWord]]:[]),
+ ...curriculum.flatMap((d,i)=>d.kind==='letters'?[]:d.items.flatMap(it=>{const w=it.main.trim(),ch=[...w];
+  return /\s/.test(w)||ch.length<3||ch.length>6||!ch.every(c=>baseLetters.has(c))||withheld(w)||!it.sub||!it.gloss.en?[]:[[w,{glyph:w,letters:ch,roman:it.sub,meaning:it.gloss,level:0,lesson:i+1}] as [string,PoolWord]];})),
+].reverse()).values()].reverse()
  .sort((a,b)=>a.letters.length-b.letters.length||piecesOf(a.letters).length-piecesOf(b.letters).length).map((w,i)=>({...w,level:i}));
 
 export type Arrangement = {kind:'ok'|'later'|'notInWord';text:Text};
@@ -139,4 +149,20 @@ export function planPhase(count:number,phase:BuildMode,results:BuildResult[]):Bu
  if(last&&!clean(last)&&(last.mode==='recall'||results.filter(r=>r.word===last.word&&r.mode==='guided').length<2))return {word:last.word,mode:'guided',distractors};
  const word=[...Array(count).keys()].find(i=>!results.some(r=>r.word===i&&r.mode===phase));
  return word===undefined?null:{word,mode:phase,distractors};
+}
+
+// Spot the shape: a letter drawn in one joined position; the answer is the word where it sits in that position,
+// the other choices are words without that letter. Only joining letters in start/middle/end (their shape changes).
+export type FormQuestion = {glyph:string;position:Position;form:string;answer:string;options:string[]};
+export function formQuestions(words:BuildWord[],n:number,seed:number):FormQuestion[] {
+ const out:FormQuestion[]=[];
+ for(let k=0;out.length<n&&k<words.length*3;k++){
+  const w=words[(seed*7+k*5)%words.length]!;const i=(seed+k)%w.letters.length;const g=w.letters[i]!;const position=positionIn(w.letters,i);
+  if(position==='alone'||out.some(q=>q.glyph===g))continue;
+  const others=words.filter(x=>!x.letters.includes(g));if(others.length<2)continue;
+  const a=others[(seed+k)%others.length]!.glyph,b=others[(seed+k+3)%others.length]!.glyph;if(a===b)continue;
+  const options=[a,b];options.splice((seed+k)%3,0,w.glyph);
+  out.push({glyph:g,position,form:formOf(g,position),answer:w.glyph,options});
+ }
+ return out;
 }
