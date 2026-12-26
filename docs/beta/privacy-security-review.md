@@ -1,6 +1,6 @@
 # Privacy, children, content and security review (beta)
 
-This review is based on the code and configuration in PR 20 (`v1-beta.1`). **It is not legal advice and does not establish compliance.** The decisions you need to make are marked **DECISION**.
+This review is based on the code and configuration in PR 20 (checkpoint `c57bace`). **It is not legal advice and does not establish compliance.** The decisions you need to make are marked **DECISION**.
 
 ## Data handling (from the code)
 | Data | Where it lives | Leaves the device? |

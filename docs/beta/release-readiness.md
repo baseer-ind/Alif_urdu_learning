@@ -1,7 +1,7 @@
 # Alif Version 1 beta: release readiness
 
 - **Beta link (authorised testers only):** https://alif-preview-pr-20.ataulnadeem.workers.dev
-- **Checkpoint:** tag `v1-beta.1` on `release/phase-2-rc` (PR 20). See `checkpoint-and-rollback.md`.
+- **Checkpoint:** commit `c57bace` on `release/phase-2-rc` (PR 20), to be tagged `v1-beta.1`. See `checkpoint-and-rollback.md`.
 - **Production:** unchanged (`main` at `a13cf37`). Not merged.
 - **Feature freeze:** from here on, changes come from tester feedback in `release-backlog.md`.
 

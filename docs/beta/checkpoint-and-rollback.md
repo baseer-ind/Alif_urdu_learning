@@ -1,6 +1,6 @@
 # Version 1 beta checkpoint and rollback
 
-**Checkpoint:** git tag `v1-beta.1` on branch `release/phase-2-rc` (PR 20). This is the build that testers use at https://alif-preview-pr-20.ataulnadeem.workers.dev.
+**Checkpoint:** commit `c57bace` on branch `release/phase-2-rc` (PR 20). This session could not push a git tag (only branch pushes are allowed). To add one yourself: `git tag -a v1-beta.1 c57bace -m "Alif V1 beta" && git push origin v1-beta.1`, or create a GitHub release on that commit. This is the build that testers use at https://alif-preview-pr-20.ataulnadeem.workers.dev.
 
 **Production is not affected.** `main` stays at `a13cf37` until you approve a merge.
 
@@ -12,8 +12,9 @@ Use this when a later push breaks the beta. The branch is shared with Lovable, s
 
 ```bash
 git fetch origin release/phase-2-rc && git checkout release/phase-2-rc
-git revert --no-edit v1-beta.1..HEAD   # undo every commit made after the checkpoint
-git push origin release/phase-2-rc     # CI redeploys the preview in about 4 minutes
+git checkout c57bace -- . ':!docs'      # restore the checkpoint's app code; keep later docs
+git commit -m "Roll the beta back to the V1 checkpoint c57bace"
+git push origin release/phase-2-rc       # CI redeploys the preview in about 4 minutes
 ```
 Then confirm both CI jobs are green on the new commit, and open `/`, `/day/1` and `/story/thirsty-crow` on the preview.
 
