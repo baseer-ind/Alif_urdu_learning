@@ -31,6 +31,10 @@ export function recordAttempt(skills:Record<string,Skill>|undefined,id:string,a:
 // Mastery comes from demonstrated ability, not age: first-try answers, on different days,
 // in at least two kinds of exercise, and still right the last time. Only first-try successes count:
 // merely attempting an exercise type (s.kinds) is not evidence of mastery.
+// The learning stage a record is at; help is withdrawn stage by stage. Application (using words in sentences)
+// happens in the sentence exercises on practice days.
+export type Stage='recognise'|'guided'|'recall'|'retain';
+export const stageOf=(s:Skill|undefined):Stage=>(['recognise','guided','recall','retain'] as const)[levelOf(s)];
 export function levelOf(s:Skill|undefined):Level {
  if(!s||s.n===0)return 0;
  const entries=s.log.map(e=>e.split('|'));const firstTries=entries.filter(e=>e[2]==='1');

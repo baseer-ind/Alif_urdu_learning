@@ -72,6 +72,8 @@ describe('testing out of one day', () => {
     expect(day).toBeDefined();
     expect(passedTestOut(7, 8)).toBe(true); expect(passedTestOut(6, 8)).toBe(false); expect(passedTestOut(3, 3)).toBe(false);
     const after = testOutDay(p, day);
-    expect(dayComplete(day, after)).toBe(true); expect(after.xp).toBe(p.xp);
+    const {plan, activityDone} = await import('@/lib/plan');
+    for (const a of plan[day-1]!.activities) expect(activityDone(a, day, after)).toBe(a.kind !== 'trace' && a.kind !== 'dictation');
+    expect(dayComplete(day, after)).toBe(!plan[day-1]!.activities.some(a => a.kind === 'trace' || a.kind === 'dictation')); expect(after.xp).toBe(p.xp);
   });
 });

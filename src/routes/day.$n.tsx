@@ -14,7 +14,7 @@ import {copy,localDate,type Text} from '@/lib/learning';
 import {recordAttempt,type ExerciseKind} from '@/lib/mastery';
 import {dayInfo,type Item} from '@/lib/curriculum';
 import {stories,type StorySentence} from '@/lib/stories';
-import {awardDayTask,planDay,planDays,dayUnlocked,dayComplete,activityDone,dayTask,dayTitle,parentNote,partInfo,planCopy,lessonOpen,dictationChoices,storyCheckSentences,understandTask,personalize,recordable,skillOf,isLetter,letterChoices,type Activity,type PlanDay} from '@/lib/plan';
+import {awardDayTask,currentDay,planDay,planDays,dayUnlocked,dayComplete,activityDone,dayTask,dayTitle,parentNote,partInfo,planCopy,lessonOpen,dictationChoices,storyCheckSentences,understandTask,personalize,recordable,skillOf,isLetter,letterChoices,type Activity,type PlanDay} from '@/lib/plan';
 
 import {FeedbackPanel} from '@/components/alif/learning-ui';
 import {JoiningLesson} from '@/components/alif/joining-lesson';
@@ -35,8 +35,11 @@ function DaySwitch({day}:{day:number}){
  const{progress,setProgress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});const personal=useRef<{review?:Item[];dictation?:Item[]}>({});const reward=useDayReward();
  // Fetch narration for today's practice only once the day is open.
  useEffect(()=>{if(open&&d)void Promise.resolve().then(()=>prewarmUrduAudio(d.activities.flatMap(a=>'items' in a?a.items.map(it=>it.main):a.kind==='story'?storyCheckSentences(a.id).map(s=>s.urdu):[]))).catch(()=>{});},[open,d]);
- if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
- const back=()=>setView({kind:'overview'});
+ useEffect(()=>{const pop=()=>setView({kind:'overview'});window.addEventListener('popstate',pop);return ()=>window.removeEventListener('popstate',pop);},[]);
+ if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/>{progress.language&&d?<Button asChild variant="learn"><Link to="/day/$n" params={{n:String(currentDay(progress))}}>{t(planCopy.dayOf(currentDay(progress)))}<ArrowRight/></Link></Button>:<Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button>}</div>;
+ // Each activity sits on its own history entry: the browser or phone back button returns to the day, not past it.
+ const openView=(v:View)=>{window.history.pushState({...window.history.state,alifActivity:true},'');setView(v);};
+ const back=()=>{if(window.history.state?.alifActivity)window.history.back();else setView({kind:'overview'});};
  const items=(kind:'review'|'dictation'|'check')=>{const a=d?.activities.find(x=>x.kind===kind);return a&&'items' in a?a.items:undefined;};
 // Chosen from the saved records when the activity opens, then fixed, so answering does not reshuffle it.
  const pick=(kind:'review'|'dictation')=>personal.current[kind]??=personalize(kind,items(kind)??[],progress.skills,localDate());
@@ -50,13 +53,13 @@ function DaySwitch({day}:{day:number}){
  if(view.kind==='compose'){const a=d.activities.find(x=>x.kind==='compose');if(a&&'items' in a)return <ComposeGame items={a.items} seed={day} exit={finish('compose')} complete={earn('compose')}/>;}
  for(const [k,G] of [['pairs',PairsGame],['cloze',ClozeGame],['mistake',MistakeGame]] as const)if(view.kind===k){const a=d.activities.find(x=>x.kind===k);if(a&&'items' in a)return <G items={a.items} seed={day} exit={finish(k)} complete={earn(k)}/>;}
  if(view.kind==='understand'){const{id,part}=view;return <SentenceReading storyId={id} part={part} exit={f=>{if(f)reward(understandTask(day,part),xp.understand);back();}} complete={()=>reward(understandTask(day,part),xp.understand)}/>;}
- if(view.kind==='testout')return <ReviewSession items={testOutItems(day)} title={planCopy.testOut} subtitle={planCopy.testOutSub} onExit={back} finished={(n,first)=>{const ok=passedTestOut(first,n);
+ if(view.kind==='testout')return <ReviewSession test items={testOutItems(day)} title={planCopy.testOut} subtitle={planCopy.testOutSub} onExit={back} finished={(n,first)=>{const ok=passedTestOut(first,n);
   return <Finished title={t(ok?planCopy.testOutPassed:planCopy.testOutNot)} detail={`${first} / ${n} ${t(planCopy.firstTry)}`} action={t(planCopy.backToDay)} earn={()=>{if(ok)setProgress(p=>testOutDay(p,day));}} onDone={back}/>;}}/>;
  if(view.kind==='review'&&items('review'))return <ReviewSession items={pick('review')} title={planCopy.review} subtitle={planCopy.reviewSub} onExit={back} finished={(n,first)=><Finished title={`${t(planCopy.review)} · ${t(planCopy.done)}`} detail={`${first} / ${n} ${t(planCopy.firstTry)} · +${xp.review} XP`} action={t(planCopy.backToDay)} earn={()=>reward(dayTask(day,'review'),xp.review)} onDone={()=>{reward(dayTask(day,'review'),xp.review);back();}}/>}/>;
  if(view.kind==='dictation'&&items('dictation'))return <DictationView day={day} items={pick('dictation')} onDone={back}/>;
  if(view.kind==='check'){const it=items('check');if(it)return <CheckView title={planCopy.check} task={dayTask(day,'check')} amount={xp.check} sentences={it.map(toSentence)} onDone={back}/>;}
  if(view.kind==='story')return <CheckView title={planCopy.storyCheck} task={dayTask(day,'story')} amount={xp.story} sentences={storyCheckSentences(view.id)} onDone={back}/>;
- return <Overview d={d} onOpen={setView}/>;
+ return <Overview d={d} onOpen={openView}/>;
 }
 
 function Overview({d,onOpen}:{d:PlanDay;onOpen:(v:View)=>void}){

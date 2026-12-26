@@ -754,3 +754,44 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .book-topbar{flex-wrap:wrap;gap:8px}
 .lab-legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted-foreground);margin:0 0 8px}
 .lab-legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--foreground)}.lab-legend .dot.stop{background:var(--coral)}
+/* Text-first story pages (no illustration): one wide reading column, a quiet page mark. */
+.book-spread.text-first{grid-template-columns:1fr;max-width:680px;margin-inline:auto}
+.book-spread.text-first .book-lines.ur{font-size:1.12em}
+.book-page-mark{margin:0 0 6px;text-align:center;font-size:13px;font-weight:700;color:var(--muted-foreground);letter-spacing:.08em}
+.book-page-mark::before,.book-page-mark::after{content:'';display:inline-block;width:36px;height:1px;background:var(--border-strong);vertical-align:middle;margin:0 10px}
+/* Learning stages: a small label says how much help this question gives. */
+.stage-chip{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em;background:var(--secondary);color:var(--muted-foreground)}
+.stage-chip.stage-recall,.stage-chip.stage-retain{background:color-mix(in oklab,var(--primary) 12%,var(--background));color:var(--primary)}
+.item-quiz-meaning{font-size:22px;font-weight:800;margin:6px 0 14px;line-height:1.3}
+.item-quiz-roman{margin:-4px 0 8px;color:var(--muted-foreground);font-style:italic}
+.hint-button{color:var(--muted-foreground)}
+.answer-button.answer-urdu{font-size:26px;line-height:2;min-height:64px}
+/* Offline downloads */
+.offline-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.offline-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);min-height:56px}
+.offline-row.is-done{border-color:color-mix(in oklab,var(--primary) 35%,var(--border))}
+.offline-info{flex:1;min-width:0;display:grid;gap:2px}.offline-info span{font-size:13px;color:var(--muted-foreground);display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.offline-row.is-done .offline-info span{color:var(--primary)}
+.offline-bar{height:6px;border-radius:99px;background:var(--secondary);overflow:hidden;margin-top:6px}.offline-bar span{display:block;height:100%;background:var(--primary);transition:width .2s}
+.offline-row .button,.offline-row button{min-height:44px}
+.offline-used{margin:10px 0 0;font-size:13px;color:var(--muted-foreground)}
+/* Design review fixes */
+/* Every activity (they all show the progress header) gets focus mode, not only lesson pages. */
+@media (max-width:760px){
+ .app-shell:has(.lesson-top) .bottom-nav{transform:translateY(110%);visibility:hidden}
+ .app-shell:has(.lesson-top) .page-footer{display:none}
+ .app-shell:has(.lesson-top) .page-content{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+.progress-track{background:var(--border-strong)}
+.book-aid{font-family:var(--font-sans);direction:ltr}
+.hint-button,.question-card>.listen-pill{min-height:44px;padding:0 14px;border-radius:999px;background:var(--muted);color:var(--foreground)}
+.lab-chip{min-height:54px;line-height:2.3}
+.lab-letter small{font-size:13px}
+.letter-choice.selected{box-shadow:0 0 0 2px var(--primary)}
+.milestones-section h2{font-weight:800}
+/* Small targets found at 320px: page dots get a 44px hit area, the footer link a taller line. */
+.book-dot{position:relative}.book-dot::after{content:'';position:absolute;inset:-17px -8px}
+.page-footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.review-session .question-card{text-align:center}
+.review-session .item-quiz-main{text-align:center}.review-session .item-quiz-main:not(.sentence){font-size:clamp(44px,14vw,72px)}
+.review-session .question-card>.listen-pill,.review-session .hint-button{margin:0 4px 12px}

@@ -15,7 +15,7 @@ import {curriculum} from '@/lib/curriculum';
 import {recordAttempt} from '@/lib/mastery';
 import {shuffled} from '@/lib/reading';
 import {sourceLabel} from '@/lib/curriculum';
-import {storyCopy,storyTask,bookPageTask,type Story} from '@/lib/stories';
+import {stories,storyCopy,storyTask,bookPageTask,sentenceTask,type Story,type BookPage} from '@/lib/stories';
 
 type ReadLang = 'ur' | 'en';
 // Word meanings only where the course itself teaches the word; other words rely on the line's meaning.
@@ -44,9 +44,11 @@ function speakEnglish(text:string) {
   } catch {/* speech is optional */}
 }
 
+// Stories without illustrated pages are read in the same reader: their sentences in pages of three, text first.
+const pagesOf=(story:Story,t:(x:Story['sentences'][number]['meaning'])=>string):BookPage[]=>story.book??Array.from({length:Math.ceil(story.sentences.length/3)},(_,i)=>({art:'',lines:story.sentences.slice(i*3,i*3+3).map(s=>({ur:s.urdu,roman:s.roman,en:t(s.meaning)}))}));
 export function BookReader({story}:{story:Story}) {
-  const book=story.book!;
   const {progress,setProgress,t}=useProgress();
+  const book=useMemo(()=>pagesOf(story,t),[story,t]);
   const {speak}=useSpeech();
   const [lang,setLang]=useState<ReadLang>('ur');
   const [page,setPage]=useState(0);
@@ -61,7 +63,10 @@ export function BookReader({story}:{story:Story}) {
   const persona=personaOf(progress.learner);
   // null = the learner type's default, read live so it is right once saved progress has loaded.
   const [romanSet,setShowRoman]=useState<boolean|null>(null);const [meaningSet,setShowMeaning]=useState<boolean|null>(null);
-  const showRoman=romanSet??persona.child,showMeaning=meaningSet??persona.child;
+  // Assistance fades with reading experience, not age: on until a learner has finished a few stories
+  // (more for children), then off by default and one tap away.
+  const storiesRead=stories.filter(s=>progress.tasks.includes(storyTask(s.id))).length;const assisted=storiesRead<(persona.child?6:3);
+  const showRoman=romanSet??assisted,showMeaning=meaningSet??assisted;
   const [focus,setFocus]=useState(false);const [gloss,setGloss]=useState<{i:number;text:string}|null>(null);
   const [ask,setAsk]=useState<null|{line:number;options:string[];wrong?:string}>(null);const [dir,setDir]=useState(1);
   useEffect(()=>{document.documentElement.toggleAttribute('data-focus-reading',focus);return ()=>document.documentElement.removeAttribute('data-focus-reading');},[focus]);
@@ -79,7 +84,9 @@ export function BookReader({story}:{story:Story}) {
   useEffect(()=>{if(lang==='ur')void prewarmUrduAudio(current.lines.map(l=>l.ur)).catch(()=>{});},[current,lang]);
 
   const completePage=(idx:number)=>setProgress(p=>{
-    let next=award(p,bookPageTask(story.id,idx),20);
+    const first=book.slice(0,idx).reduce((n,pg)=>n+pg.lines.length,0);
+    // The page's lines count as read sentences too (no XP), so story progress is the same everywhere.
+    let next=book[idx]!.lines.reduce((q,_,k)=>award(q,sentenceTask(story.id,first+k),0),award(p,bookPageTask(story.id,idx),20));
     const allDone=book.every((_,i)=>next.tasks.includes(bookPageTask(story.id,i)));
     if (allDone && !next.tasks.includes(storyTask(story.id))) {
       const date=localDate();
@@ -211,9 +218,9 @@ export function BookReader({story}:{story:Story}) {
       <div className="book-topbar">
         <Button asChild variant="ghost" className="story-back"><Link to="/stories"><ArrowLeft/>{t(storyCopy.back)}</Link></Button>
         <div className="book-aids" role="group" aria-label="Reading aids">
-          <Button size="sm" variant={showRoman?'default':'ghost'} aria-pressed={showRoman} onClick={()=>setShowRoman(!showRoman)}><Type size={15}/>{t(R.roman)}</Button>
-          <Button size="sm" variant={showMeaning?'default':'ghost'} aria-pressed={showMeaning} onClick={()=>setShowMeaning(!showMeaning)}><Languages size={15}/>{t(R.meaning)}</Button>
-          <Button size="sm" variant={focus?'default':'ghost'} aria-pressed={focus} onClick={()=>setFocus(v=>!v)} aria-label={t(R.focus)}>{focus?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</Button>
+          <Button size="sm" variant={showRoman?'default':'outline'} aria-pressed={showRoman} onClick={()=>setShowRoman(!showRoman)}><Type size={15}/>{t(R.roman)}</Button>
+          <Button size="sm" variant={showMeaning?'default':'outline'} aria-pressed={showMeaning} onClick={()=>setShowMeaning(!showMeaning)}><Languages size={15}/>{t(R.meaning)}</Button>
+          <Button size="sm" variant={focus?'default':'outline'} aria-pressed={focus} onClick={()=>setFocus(v=>!v)}>{focus?<Minimize2 size={15}/>:<Maximize2 size={15}/>}{t(R.focus)}</Button>
         </div>
         <div className="book-langtoggle" role="group" aria-label="Reading language">
           <Button size="sm" variant={lang==='ur'?'default':'ghost'} aria-pressed={lang==='ur'} className="urdu" onClick={()=>setLang('ur')}>اردو</Button>
@@ -224,8 +231,8 @@ export function BookReader({story}:{story:Story}) {
       <div className="book-heading"><h1 className="urdu" lang="ur">{story.titleUrdu}</h1><p>{t(story.title)}</p>{story.source&&<p className="lesson-source">{sourceLabel(story.source)}</p>}</div>
 
       <div className="book-progress" aria-hidden="true"><span style={{width:`${(book.filter((_,i)=>progress.tasks.includes(bookPageTask(story.id,i))).length/book.length)*100}%`}}/></div>
-      <div className={`book-spread ${dir>0?'turn-next':'turn-back'}`} key={page}>
-        <div className="book-art"><span className="book-page-chip">📖 {page+1} / {book.length}</span><StoryArt art={current.art} className="book-art-svg"/></div>
+      <div className={`book-spread ${current.art?'':'text-first'} ${dir>0?'turn-next':'turn-back'}`} key={page}>
+        {current.art?<div className="book-art"><span className="book-page-chip">📖 {page+1} / {book.length}</span><StoryArt art={current.art} className="book-art-svg"/></div>:<p className="book-page-mark" aria-hidden="true">{page+1} / {book.length}</p>}
         <div className="book-read">
           <div className={`book-lines ${lang==='en'?'en':'ur'}`} lang={lang} dir={lang==='ur'?'rtl':'ltr'}>
             {(()=>{let at=0;return current.lines.map((l,li)=>{const ws=(lang==='ur'?l.ur:l.en).split(/\s+/).filter(Boolean);const start=at;at+=ws.length;const on=cur>=start&&cur<at;

@@ -67,15 +67,17 @@ export function applyProfile(p:Progress,profile:Profile):Progress {
 export const testedOutTask = (day:number) => `day-${day}:tested-out`;
 // Every task of a day, as placement marks them for days a learner already knows.
 export const dayTasks = (day:number) => (plan[day-1]?.activities??[]).map(a=>a.kind==='lesson'?`lesson-${a.lesson}`:a.kind==='understand'?understandTask(day,a.part):dayTask(day,a.kind==='story'?'story':a.kind));
-// Testing out of one day: its own items, nearly all right first time. The day counts as known, with no XP,
-// so skipping ahead is possible but never pays more than learning.
+// Testing out of one day: its own items asked from memory (meaning given, choose the Urdu; no hints), nearly all
+// right first time. It completes what it assessed, with no XP; writing (tracing, dictation) cannot be judged by
+// choosing, so those stay to do.
 export const testOutItems = (day:number):Item[] => {const d=plan[day-1];if(!d||d.activities.some(a=>a.kind==='story'))return [];
  const l=d.activities.find(a=>a.kind==='lesson');const c=l&&curriculum[l.lesson-1];
  const items=c?(c.kind==='letters'?c.letters.map(i=>letterItem(letters[i]!)):c.items.filter(it=>it.main.length<=60)):d.activities.flatMap(a=>a.kind==='review'?a.items:[]);
  return items.slice(0,8);};
 export const passedTestOut = (first:number,n:number) => n>=4&&first>=n-1;
 export function testOutDay(p:Progress,day:number):Progress {const lessons=(plan[day-1]?.activities??[]).flatMap(a=>a.kind==='lesson'?[a.lesson]:[]);
- return {...p,completed:[...new Set([...p.completed,...lessons])],tasks:[...new Set([...p.tasks,...dayTasks(day),testedOutTask(day)])]};}
+ const writing=(plan[day-1]?.activities??[]).filter(a=>a.kind==='trace'||a.kind==='dictation').map(a=>dayTask(day,a.kind));
+ return {...p,completed:[...new Set([...p.completed,...lessons])],tasks:[...new Set([...p.tasks,...dayTasks(day).filter(x=>!writing.includes(x)),testedOutTask(day)])]};}
 export const testedOut = (day:number,p:Progress) => p.tasks.includes(testedOutTask(day));
 
 export const profileInfo:Record<Profile,{name:Text; canDo:Text; goal:Text}> = {

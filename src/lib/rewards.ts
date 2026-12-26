@@ -22,7 +22,7 @@ export function milestones(p:Progress) {
   {id:'certificate',title:copy.challengeDone,earned:challengeComplete(p),current:challengeComplete(p)?challengeLessons:p.completed.filter(d=>d<=challengeLessons).length,target:challengeLessons},
   // Skill badges: earned only by mastery (first-try answers on different days, in different exercises) or independent recall.
   ...skillBadges(p),
-  ...[1,2,3].map(level=>({id:`level-${level}`,title:text(`Level ${level}`,`स्तर ${level}`,`المستوى ${level}`,`স্তর ${level}`,`Nivel ${level}`,`سطح ${level}`),earned:levelComplete(p,level),current:stories.filter(b=>b.readingLevel===level&&p.tasks.includes(storyTask(b.id))).length,target:stories.filter(b=>b.readingLevel===level).length})),
+  // Reading-level milestones return once stories carry a reading level; none do today, so they could never be earned.
  ];
 }
 function skillBadges(p:Progress) {
