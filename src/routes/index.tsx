@@ -7,15 +7,18 @@ import {useProgress} from '@/lib/progress';
 import {copy,challengeComplete,totalLessons,text,localDate} from '@/lib/learning';
 import {masterySummary} from '@/lib/mastery';
 import {profileInfo,profileWindow,placementCopy,testedOut} from '@/lib/placement';
-import {plan,planDays,partDays,partInfo,partOf,planCopy,currentDay,daysDone,dayComplete,dayUnlocked,dayTitle,dayGlyph,partComplete,nextActivity,revisionQueue,weaknesses} from '@/lib/plan';
+import {plan,planDays,partDays,partInfo,partOf,planCopy,currentDay,daysDone,dayComplete,dayUnlocked,dayTitle,dayGlyph,partComplete,nextActivity,revisionQueue,weaknesses,dailyGoal} from '@/lib/plan';
 export const Route=createFileRoute('/')({head:()=>({meta:[{title:'Alif — Learn Urdu, one lesson at a time'},{name:'description',content:'A playful 3-month Urdu reading and writing course with Alif.'},{property:'og:title',content:'Alif — Your Urdu learning journey'},{property:'og:description',content:'Learn Urdu letters, read aloud, and practice writing with your friendly buddy Alif.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Home});
 // What the learner can do, from their own answers: mastered items and items due for revision.
 const masteryCopy=(m:number,d:number)=>text(`${m} letters and words mastered · ${d} due for revision`,`${m} अक्षर और शब्द पक्के · ${d} दोहराने हैं`,`أتقنت ${m} من الحروف والكلمات · ${d} للمراجعة`,`${m}টি অক্ষর ও শব্দ আয়ত্ত · ${d}টি ঝালাই বাকি`,`${m} letras y palabras dominadas · ${d} por repasar`);
 // Revision recommendation: how many things are due or shaky, and the learner's weakest items, one tap from a session.
 const reviseCopy={due:(n:number)=>text(`Revise ${n} · about ${Math.max(1,Math.round(n/3))} min`,`${n} दोहराएँ · लगभग ${Math.max(1,Math.round(n/3))} मिनट`,`راجع ${n} · نحو ${Math.max(1,Math.round(n/3))} دقيقة`,`${n}টি ঝালাই · প্রায় ${Math.max(1,Math.round(n/3))} মিনিট`,`Repasa ${n} · unos ${Math.max(1,Math.round(n/3))} min`,`${n} دہرائیں · تقریباً ${Math.max(1,Math.round(n/3))} منٹ`),
+ goal:text('Today’s goal','आज का लक्ष्य','هدف اليوم','আজকের লক্ষ্য','Meta de hoy','آج کا ہدف'),
  focus:text('Your focus','आपका ध्यान','تركيزك','তোমার মনোযোগ','Tu enfoque','آپ کی توجہ')};
-function ReviseLink(){const{progress,t}=useProgress();const due=revisionQueue(progress.skills,localDate()).length;const weak=weaknesses(progress.skills);if(!due)return null;
- return <Link to="/revise" className="revise-link"><RotateCcw size={16} aria-hidden="true"/><span><strong>{t(reviseCopy.due(due))}</strong>{weak.length>0&&<small>{t(reviseCopy.focus)}: <bdi lang="ur" className="urdu">{weak.map(w=>w.item.main.split(' ')[0]).join(' · ')}</bdi></small>}</span><ArrowRight size={16} aria-hidden="true"/></Link>;}
+function ReviseLink(){const{progress,t}=useProgress();const due=revisionQueue(progress.skills,localDate()).length;const weak=weaknesses(progress.skills);const g=dailyGoal(currentDay(progress),progress,localDate());
+ const goal=<p className="daily-goal"><meter min={0} max={g.total} value={g.done} aria-label={t(reviseCopy.goal)}/>{t(reviseCopy.goal)} · {g.done}/{g.total}</p>;
+ if(!due)return goal;
+ return <>{goal}<Link to="/revise" className="revise-link"><RotateCcw size={16} aria-hidden="true"/><span><strong>{t(reviseCopy.due(due))}</strong>{weak.length>0&&<small>{t(reviseCopy.focus)}: <bdi lang="ur" className="urdu">{weak.map(w=>w.item.main.split(' ')[0]).join(' · ')}</bdi></small>}</span><ArrowRight size={16} aria-hidden="true"/></Link></>;}
 // The path shows the days around today; the full 90-day plan is one tap away.
 const pathCopy={all:text('Show the full 90-day plan','पूरी 90 दिन की योजना दिखाएँ','اعرض خطة الأيام التسعين كاملة','পুরো ৯০ দিনের পরিকল্পনা দেখাও','Ver el plan completo de 90 días','پورا 90 دن کا منصوبہ دکھائیں'),less:text('Show fewer days','कम दिन दिखाएँ','اعرض أيامًا أقل','কম দিন দেখাও','Ver menos días','کم دن دکھائیں')};
 function Home(){const{progress,t}=useProgress();const today=currentDay(progress);const[showAll,setShowAll]=useState(false);const windowStart=Math.max(1,today-2),windowEnd=Math.min(planDays,windowStart+6);const cert=challengeComplete(progress);const destination=progress.language?(progress.placement?'/day/$n':'/placement'):'/welcome';const done=daysDone(progress);return <>

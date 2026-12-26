@@ -52,7 +52,7 @@ export const buildPool:PoolWord[] = [...new Map<string,PoolWord>([
  ...letters.flatMap(l=>l.word?[[l.word,{...buildWordOf(l.word),lesson:0}] as [string,PoolWord]]:[]),
  ...curriculum.flatMap((d,i)=>d.kind==='letters'?[]:d.items.flatMap(it=>{const w=it.main.trim(),ch=[...w];
   return /\s/.test(w)||ch.length<3||ch.length>6||!ch.every(c=>baseLetters.has(c))||withheld(w)||!it.sub||!it.gloss.en?[]:[[w,{glyph:w,letters:ch,roman:it.sub,meaning:it.gloss,level:0,lesson:i+1}] as [string,PoolWord]];})),
-].reverse()).values()].reverse()
+].reverse()).values()].reverse().filter(w=>!withheld(w.glyph))
  .sort((a,b)=>a.letters.length-b.letters.length||piecesOf(a.letters).length-piecesOf(b.letters).length).map((w,i)=>({...w,level:i}));
 
 export type Arrangement = {kind:'ok'|'later'|'notInWord';text:Text};

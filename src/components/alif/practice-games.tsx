@@ -4,7 +4,7 @@ import {PageTitle} from '@/components/alif/shell';
 import {FeedbackPanel} from '@/components/alif/learning-ui';
 import {ListenButton} from '@/components/alif/listen-button';
 import {Finished,Top,useQueue} from '@/components/alif/review-session';
-import {useProgress} from '@/lib/progress';
+import {useProgress,haptic} from '@/lib/progress';
 import {copy,localDate,personaOf,text} from '@/lib/learning';
 import {recordAttempt} from '@/lib/mastery';
 import {buildPool,formQuestions,positionText,type FormQuestion} from '@/lib/joining';
@@ -32,7 +32,7 @@ export function FormsGame({words,seed,exit}:{words:string[];seed:number;exit:Exi
  const q=useQueue(qs);const[picked,setPicked]=useState<string|null>(null);const[first,setFirst]=useState(0);const[missed]=useState(()=>new Set<FormQuestion>());
  const item=q.current;if(!item)return finishedScreen(t,gamesCopy.forms,first,qs.length,exit);
  const ok=picked===item.answer;
- const pick=(o:string)=>{setPicked(o);const right=o===item.answer;if(!missed.has(item)){if(right)setFirst(v=>v+1);setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${item.glyph}`,{kind:'find',wrong:right?0:1,hints:0},localDate())}));}if(!right)missed.add(item);
+ const pick=(o:string)=>{setPicked(o);const right=o===item.answer;haptic(right);if(!missed.has(item)){if(right)setFirst(v=>v+1);setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${item.glyph}`,{kind:'find',wrong:right?0:1,hints:0},localDate())}));}if(!right)missed.add(item);
   if(right)setTimeout(()=>{q.answer(true);setPicked(null);},personaOf(progress.learner).pace);};
  return <div className="lesson-container review-session"><Top step={q.right} total={q.total} onBack={()=>exit(false)}/><PageTitle title={t(gamesCopy.forms)} subtitle={t(gamesCopy.formsSub)}/>
   <div className="question-card" key={`${item.glyph}${item.position}`}><div lang="ur" className="item-quiz-main urdu form-glyph">{item.form}</div><p className="form-position">{t(positionText[item.position])}</p>
@@ -47,7 +47,7 @@ export function ComposeGame({items,seed,exit}:{items:Item[];seed:number;exit:Exi
  const item=items[k];const words=useMemo(()=>item?item.main.trim().split(/\s+/):[],[item]);const tiles=useMemo(()=>(o=>o.every((x,i)=>x===i)?o.reverse():o)(shuffled(words.map((_,i)=>i),seed+k)),[words,seed,k]);
  if(!item)return finishedScreen(t,gamesCopy.compose,clean,items.length,exit);
  const done=placed.length===words.length;
- const tap=(i:number)=>{if(words[i]===words[placed.length]){const next=[...placed,i];setPlaced(next);setMiss(null);if(next.length===words.length){if(!slip)setClean(v=>v+1);setTimeout(()=>{setK(v=>v+1);setPlaced([]);setSlip(false);},personaOf(progress.learner).pace+500);}}else{setMiss(i);setSlip(true);}};
+ const tap=(i:number)=>{haptic(words[i]===words[placed.length]);if(words[i]===words[placed.length]){const next=[...placed,i];setPlaced(next);setMiss(null);if(next.length===words.length){if(!slip)setClean(v=>v+1);setTimeout(()=>{setK(v=>v+1);setPlaced([]);setSlip(false);},personaOf(progress.learner).pace+500);}}else{setMiss(i);setSlip(true);}};
  return <div className="lesson-container review-session"><Top step={k} total={items.length} onBack={()=>exit(false)}/><PageTitle title={t(gamesCopy.compose)} subtitle={t(gamesCopy.composeSub)}/>
   <div className="question-card" key={k}><p className="compose-meaning">“{t(item.gloss)}”</p>
    <div lang="ur" dir="rtl" className={`compose-line urdu ${done?'done':''}`} aria-live="polite">{placed.map(i=><span key={i}>{words[i]}</span>)}{!done&&<span className="compose-gap" aria-hidden="true"/>}</div>

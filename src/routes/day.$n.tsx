@@ -59,16 +59,16 @@ function Overview({d,onOpen}:{d:PlanDay;onOpen:(v:View)=>void}){
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/"><ArrowLeft/></Link></Button><div className="progress-track"><span style={{width:`${Math.round(d.day/planDays*100)}%`}}/></div><strong>{d.day} / {planDays}</strong></div>
   <div className="plan-part-tag">{t(partInfo[d.part].title)}</div>
   <PageTitle title={t(planCopy.dayOf(d.day))} subtitle={t(dayTitle(d))}/>
-  <ol className="plan-activities">{d.activities.map((a,k)=><ActivityRow key={k} a={a} d={d} onOpen={onOpen}/>)}</ol>
+  <ol className="plan-activities">{(()=>{const next=d.activities.findIndex(a=>!activityDone(a,d.day,progress));return d.activities.map((a,k)=><ActivityRow key={k} a={a} d={d} next={k===next} onOpen={onOpen}/>);})()}</ol>
   <div className={`plan-paper ${paperDone?'done':''}`}><span className="plan-icon"><NotebookPen size={20}/></span><div><strong>{t(planCopy.notebook)}</strong><p>{t(d.paper)}</p>{!paperDone&&<ParentGate label={planCopy.sawNotebook} onPass={()=>reward(dayTask(d.day,'paper'),xp.paper)}/>}</div>{paperDone&&<span className="plan-check"><Check size={18}/></span>}</div>
   <div className="plan-note"><Users size={18}/><div><strong>{t(planCopy.parents)}</strong><p>{t(parentNote(d))}</p></div></div>
   {complete&&<div className="plan-complete"><CheckCircle2/><strong>{t(planCopy.dayDone)}</strong>{d.day<planDays?<Button asChild variant="learn"><Link to="/day/$n" params={{n:String(d.day+1)}}>{t(planCopy.nextDay)}<ArrowRight/></Link></Button>:<Button asChild variant="learn"><Link to="/certificate" search={{part:3}}>{t(copy.viewCertificate)}<ArrowRight/></Link></Button>}</div>}
  </div>;
 }
 
-function ActivityRow({a,d,onOpen}:{a:Activity;d:PlanDay;onOpen:(v:View)=>void}){
+function ActivityRow({a,d,next,onOpen}:{a:Activity;d:PlanDay;next:boolean;onOpen:(v:View)=>void}){
  const{progress,t}=useProgress();const done=activityDone(a,d.day,progress);
- const row=(icon:ReactNode,title:string,sub:string,action:ReactNode)=><li className={`plan-activity ${done?'done':''}`}><span className="plan-icon">{done?<Check size={20}/>:icon}</span><div><strong>{title}</strong><p>{sub}</p></div>{action}</li>;
+ const row=(icon:ReactNode,title:string,sub:string,action:ReactNode)=><li className={`plan-activity ${done?'done':''} ${next?'next':''}`} aria-current={next?'step':undefined}><span className="plan-icon">{done?<Check size={20}/>:icon}</span><div><strong>{title}</strong><p>{sub}</p></div>{action}</li>;
  if(a.kind==='lesson'){const info=dayInfo(a.lesson);const open=lessonOpen(a.lesson,progress);
   return row(<BookOpen size={20}/>,`${t(planCopy.lesson)} ${a.lesson}`,t(info.title),open?<Button asChild variant={done?'outline':'learn'} size="sm"><Link to="/lesson/$day" params={{day:String(a.lesson)}}>{t(done?planCopy.open:planCopy.start)}</Link></Button>:<Lock size={18}/>);}
  if(a.kind==='story'){const s=stories.find(x=>x.id===a.id);if(!s)return null;

@@ -86,6 +86,11 @@ export function revisionQueue(skills:Record<string,Skill>|undefined,today:string
  return Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&(isDue(s,today)||(s.wrong>0&&levelOf(s)<=1))?[{id,item,s}]:[];})
   .sort((a,b)=>Number(isDue(b.s,today))-Number(isDue(a.s,today))||a.s.due.localeCompare(b.s.due)||levelOf(a.s)-levelOf(b.s)||b.s.wrong/b.s.n-a.s.wrong/a.s.n);
 }
+// Skill challenge: things nearly mastered (level 2) and not yet due; answering them now proves them, so they move to mastered sooner.
+export const challengeQueue = (skills:Record<string,Skill>|undefined,today:string) => Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&levelOf(s)===2&&!isDue(s,today)?[{id,item,s}]:[];}).sort((a,b)=>a.s.due.localeCompare(b.s.due));
+// Today's goal: the day's activities, plus a revision session when something is due.
+export function dailyGoal(day:number,p:Progress,today:string){const acts=planDay(day)?.activities??[];const revise=revisionQueue(p.skills,today).length>0;
+ return {done:acts.filter(a=>activityDone(a,day,p)).length+Number(revise&&p.tasks.includes(`revise:${today}`)),total:acts.length+Number(revise||p.tasks.includes(`revise:${today}`))};}
 // The learner's weak spots: missed more than once in a while and still not familiar.
 export const weaknesses = (skills:Record<string,Skill>|undefined) => Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&s.wrong>0&&levelOf(s)<=1?[{id,item,s}]:[];}).sort((a,b)=>b.s.wrong/b.s.n-a.s.wrong/a.s.n).slice(0,5);
 // Two wrong choices of the same kind: look-alike letters, other lines of the same story, or other words.

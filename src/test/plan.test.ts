@@ -3,7 +3,9 @@ import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partC
 import {initialProgress,totalLessons,challengeLessons,certificateTask,type Progress} from '@/lib/learning';
 import {seededAudioTexts} from '@/lib/urdu-tts-content';
 import {storyTask,stories} from '@/lib/stories';
-import {planDay,personalize,skillOf} from '@/lib/plan';
+import {planDay,personalize,skillOf,understandTask,choicesFor} from '@/lib/plan';
+import {withheld} from '@/lib/pronunciation';
+import {buildPool,formQuestions} from '@/lib/joining';
 import {curriculum,type Item} from '@/lib/curriculum';
 import {recordAttempt} from '@/lib/mastery';
 
@@ -15,6 +17,7 @@ function finishDay(p:Progress,day:number):Progress {
  for(const a of d.activities){
   if(a.kind==='lesson')next={...next,completed:[...next.completed,a.lesson]};
   else if(a.kind==='story')next=awardDayTask(next,dayTask(day,'story'),20);
+  else if(a.kind==='understand')next=awardDayTask(next,understandTask(day,a.part),10);
   else next=awardDayTask(next,dayTask(day,a.kind),10);
  }
  return next;
@@ -184,5 +187,33 @@ describe('unified revision engine', () => {
   it('splits every story into parts of at most 8 lines covering all of it', async () => {
     const {storyParts} = await import('@/lib/stories');
     for (const s of stories) {const parts = storyParts(s.sentences.length); expect(parts.flat().at(-1)).toBe(s.sentences.length); for (const [a, b] of parts) expect(b - a).toBeLessThanOrEqual(8);}
+  });
+});
+
+describe('the whole 90-day journey', () => {
+  it('can be finished in order, every day strictly completing (no moved-on shortcut)', () => {
+    let p = learner();
+    for (const d of plan) {
+      expect(dayUnlocked(d.day, p)).toBe(true);
+      p = finishDay(p, d.day);
+      expect(d.activities.every(a => activityDone(a, d.day, p))).toBe(true);
+    }
+    expect(daysDone(p)).toBe(planDays);
+  });
+  it('never asks for something impossible: withheld recordings, empty games, questions without choices', () => {
+    for (const d of plan) for (const a of d.activities) {
+      if (a.kind === 'dictation') for (const it of a.items) expect(withheld(it.main), `day ${d.day} dictates ${it.main}`).toBe(false);
+      if (a.kind === 'build') {expect(a.words.length).toBeGreaterThan(0); for (const w of a.words) expect(withheld(w)).toBe(false);}
+      if (a.kind === 'trace') expect(a.glyphs.length).toBeGreaterThan(0);
+      if (a.kind === 'forms') expect(formQuestions(buildPool.filter(w => a.words.includes(w.glyph)).length >= 6 ? buildPool.filter(w => a.words.includes(w.glyph)) : buildPool.slice(0, 40), 4, d.day).length).toBeGreaterThan(0);
+      if (a.kind === 'compose') for (const it of a.items) expect(it.main.trim().split(/\s+/).length).toBeGreaterThan(1);
+      if (a.kind === 'review') for (const it of a.items) expect(choicesFor(it, a.items).length, `day ${d.day} ${it.main}`).toBe(2);
+    }
+  });
+  it('keeps progress saved before stories had parts: the old understand task still counts as part 1', () => {
+    const d = plan.find(x => x.activities.filter(a => a.kind === 'understand').length > 1)!;
+    expect(understandTask(d.day, 0)).toBe(dayTask(d.day, 'understand'));
+    const old = learner({tasks: [dayTask(d.day, 'understand')]});
+    expect(activityDone(d.activities.find(a => a.kind === 'understand' && a.part === 0)!, d.day, old)).toBe(true);
   });
 });

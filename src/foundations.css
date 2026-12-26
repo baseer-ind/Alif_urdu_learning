@@ -655,8 +655,19 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .compose-line{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:76px;padding:10px;margin-bottom:14px;border-bottom:2px dashed var(--border-strong);font-size:30px;line-height:2}
 .compose-line span{animation:jl-pop .25s var(--ease-spring)}
 .compose-line.done{border-bottom-color:var(--success);color:var(--success)}
-.compose-gap{display:inline-block;width:48px;border-bottom:3px solid var(--primary);animation:fade-in 1s ease-in-out infinite alternate!important}
+.compose-gap{display:inline-block;width:48px;border-bottom:3px solid var(--primary)}
 .compose-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .compose-tile{font-size:24px;min-height:58px;padding:0 16px;line-height:2}
 .compose-tile:disabled{opacity:.25}
-@media (prefers-reduced-motion:reduce){.compose-line span,.compose-gap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.compose-line span{animation:none!important}}
+/* The day's next activity stands out; finished ones step back. */
+.plan-activity.next{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 14%,transparent);background:var(--background)}
+.plan-activity.done{opacity:.72}
+/* Completion: a check that draws itself */
+.finish-check{width:64px;height:64px;margin:-8px auto 4px;fill:none;stroke:var(--primary);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.finish-check circle{stroke-dasharray:151;stroke-dashoffset:151;animation:hw-draw .5s var(--ease-out) forwards}
+.finish-check path{stroke-dasharray:36;stroke-dashoffset:36;animation:hw-draw .35s .4s var(--ease-out) forwards}
+[data-learner=child] .finish-check{display:none}
+@media (prefers-reduced-motion:reduce){.finish-check circle,.finish-check path{animation:none;stroke-dashoffset:0}}
+.daily-goal{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--muted-foreground)}
+.daily-goal meter{width:96px;height:8px}

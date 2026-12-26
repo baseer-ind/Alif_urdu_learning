@@ -4,7 +4,7 @@ import {Button} from '@/components/ui/button';
 import {Mascot,PageTitle} from '@/components/alif/shell';
 import {ListenButton} from '@/components/alif/listen-button';
 import {FeedbackPanel} from '@/components/alif/learning-ui';
-import {useProgress,celebrate} from '@/lib/progress';
+import {useProgress,celebrate,haptic} from '@/lib/progress';
 import {copy,localDate,personaOf,type Text} from '@/lib/learning';
 import {recordAttempt,type ExerciseKind} from '@/lib/mastery';
 import {choicesFor,planCopy,recordable,skillOf} from '@/lib/plan';
@@ -15,7 +15,7 @@ export const useRecord = (kind:ExerciseKind) => {const{setProgress}=useProgress(
 export function Top({step,total,onBack}:{step:number;total:number;onBack:()=>void}){const{t}=useProgress();return <div className="lesson-top"><Button variant="ghost" size="icon" aria-label={t(copy.back)} onClick={onBack}><ArrowLeft/></Button><div className="progress-track"><span style={{width:`${Math.round(step/total*100)}%`}}/></div><strong>{Math.min(step+1,total)} / {total}</strong></div>;}
 // Wrong answers go to the back of the queue, so every item must be answered right once.
 export function useQueue<T>(items:T[]){const[queue,setQueue]=useState(items);const[right,setRight]=useState(0);return{current:queue[0],right,total:items.length,answer:(ok:boolean)=>{if(ok)setRight(v=>v+1);setQueue(q=>ok?q.slice(1):[...q.slice(1),q[0]!]);}};}
-export function Finished({title,detail,action,onDone}:{title:string;detail?:string;action:string;onDone:()=>void}){useEffect(()=>{void celebrate();},[]);return <div className="onboarding finished"><Mascot/><PageTitle title={title}/>{detail&&<div className="result-xp">{detail}</div>}<Button variant="learn" size="lg" onClick={onDone}>{action}</Button></div>;}
+export function Finished({title,detail,action,onDone}:{title:string;detail?:string;action:string;onDone:()=>void}){useEffect(()=>{void celebrate();document.querySelector<HTMLElement>('.finished button')?.focus();},[]);return <div className="onboarding finished" role="status"><Mascot/><svg className="finish-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><PageTitle title={title}/>{detail&&<div className="result-xp">{detail}</div>}<Button variant="learn" size="lg" onClick={onDone}>{action}</Button></div>;}
 
 // Read the letter, word or story line, then pick its meaning (a letter: its name). A right answer moves on by itself;
 // a wrong one shows the answer, explains, and brings the item back later in the session.
@@ -25,7 +25,7 @@ export function ReviewSession({items,title,subtitle,finished,onExit}:{items:Item
  const pace=persona.pace;
  useEffect(()=>{if(!ok||!item)return;const id=setTimeout(()=>{q.answer(true);setPicked(null);},pace);return ()=>clearTimeout(id);},[ok,item]);// eslint-disable-line react-hooks/exhaustive-deps
  if(!item)return <>{finished(items.length,firstTry.current.size)}</>;
- const pick=(i:number)=>{setPicked(i);const right=options[i]===item;record(item,right);if(right&&!missed.current.has(item.main))firstTry.current.add(item.main);if(!right)missed.current.add(item.main);setStreak(v=>right?v+1:0);};
+ const pick=(i:number)=>{setPicked(i);const right=options[i]===item;record(item,right);haptic(right);if(right&&!missed.current.has(item.main))firstTry.current.add(item.main);if(!right)missed.current.add(item.main);setStreak(v=>right?v+1:0);};
  return <div className="lesson-container review-session"><Top step={q.right} total={q.total} onBack={onExit}/><PageTitle title={t(title)} {...(persona.child||streak<1?{subtitle:t(subtitle)}:{})}/>
   {persona.challenge&&streak>=3&&<span className="streak-chip" role="status"><Flame size={14} aria-hidden="true"/>{streak}</span>}
   <div className="question-card" key={item.main}><div lang="ur" className={`item-quiz-main urdu ${/\s/.test(item.main)?'sentence':''}`}>{item.main}</div><ListenButton text={item.main} variant="ghost" title={t(copy.listen)}>{t(planCopy.listenFirst)}</ListenButton>
