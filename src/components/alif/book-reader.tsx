@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Link} from '@tanstack/react-router';
-import {ArrowLeft,ArrowRight,Play,Square,Trophy,Volume2} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Play,Square,Trophy,Volume2,Maximize2,Minimize2,Languages,Type} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot} from '@/components/alif/shell';
 import {StoryArt} from '@/lib/story-art';
@@ -10,11 +10,23 @@ import {inContext} from '@/lib/pronunciation';
 import {noteSpoken} from '@/lib/pronunciation-report';
 import {requestUrduAudio,cloudAudioReason,prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {toast} from 'sonner';
-import {award,localDate,text} from '@/lib/learning';
+import {award,localDate,text,personaOf} from '@/lib/learning';
+import {curriculum} from '@/lib/curriculum';
+import {recordAttempt} from '@/lib/mastery';
+import {shuffled} from '@/lib/reading';
 import {sourceLabel} from '@/lib/curriculum';
 import {storyCopy,storyTask,bookPageTask,type Story} from '@/lib/stories';
 
 type ReadLang = 'ur' | 'en';
+// Word meanings only where the course itself teaches the word; other words rely on the line's meaning.
+const glossOf = new Map(curriculum.flatMap(d=>d.kind==='letters'?[]:d.items.filter(it=>!/\s/.test(it.main.trim())).map(it=>[it.main.trim(),it.gloss] as const)));
+const R = {
+  roman:text('Roman','रोमन','لاتيني','রোমান','Romano','رومن'),
+  meaning:text('Meaning','अर्थ','المعنى','অর্থ','Significado','مطلب'),
+  focus:text('Focus','फ़ोकस','تركيز','মনোযোগ','Enfoque','توجہ'),
+  check:text('What does this line mean?','इस पंक्ति का क्या अर्थ है?','ما معنى هذا السطر؟','এই লাইনের অর্থ কী?','¿Qué significa esta línea?','اس سطر کا کیا مطلب ہے؟'),
+  again:text('Not quite. Read the line again.','ठीक नहीं। पंक्ति फिर पढ़ें।','ليس تمامًا. اقرأ السطر مجددًا.','ঠিক নয়। লাইনটা আবার পড়ো।','No del todo. Vuelve a leer la línea.','ٹھیک نہیں۔ سطر دوبارہ پڑھیں۔'),
+};
 
 // Strip punctuation for speaking / loose matching.
 function clean(word:string, lang:ReadLang) {
@@ -45,6 +57,15 @@ export function BookReader({story}:{story:Story}) {
   const audioRef=useRef<HTMLAudioElement|null>(null);
   const [reading,setReading]=useState(false); // read-along walk in progress
   const [speed,setSpeed]=useState<'slow'|'normal'|'fast'>('normal');
+  // Reading aids: on for children, off for adults (one tap away for everyone). Focus hides the app chrome.
+  const persona=personaOf(progress.learner);
+  // null = the learner type's default, read live so it is right once saved progress has loaded.
+  const [romanSet,setShowRoman]=useState<boolean|null>(null);const [meaningSet,setShowMeaning]=useState<boolean|null>(null);
+  const showRoman=romanSet??persona.child,showMeaning=meaningSet??persona.child;
+  const [focus,setFocus]=useState(false);const [gloss,setGloss]=useState<{i:number;text:string}|null>(null);
+  const [ask,setAsk]=useState<null|{line:number;options:string[];wrong?:string}>(null);const [dir,setDir]=useState(1);
+  useEffect(()=>{document.documentElement.toggleAttribute('data-focus-reading',focus);return ()=>document.documentElement.removeAttribute('data-focus-reading');},[focus]);
+  useEffect(()=>{setGloss(null);setAsk(null);},[page,lang]);
   const readRef=useRef<ReturnType<typeof setInterval>|null>(null);
   const STEP={slow:950,normal:620,fast:300}; // ms per word
 
@@ -67,9 +88,20 @@ export function BookReader({story}:{story:Story}) {
     return next;
   });
 
+  // A page ends with one meaning check inside the story (when the page has two or more lines): the answer is
+  // recorded on that story line, so a misunderstood line comes back in revision.
+  const firstLine=book.slice(0,page).reduce((n,p)=>n+p.lines.length,0);
   const finishPage=()=>{
     setCur(words.length);
-    completePage(page);
+    if(lang==='ur'&&current.lines.length>=2&&!ask){const k=(page*3+story.id.length)%current.lines.length;
+      const others=current.lines.filter((_,i)=>i!==k).map(l=>l.en).slice(0,2);setAsk({line:k,options:shuffled([current.lines[k]!.en,...others],page+k)});return;}
+    turnPage();
+  };
+  const answer=(o:string)=>{if(!ask)return;const right=o===current.lines[ask.line]!.en;
+    if(!ask.wrong)setProgress(p=>({...p,skills:recordAttempt(p.skills,`line:${story.id}:${firstLine+ask.line}`,{kind:'match',wrong:right?0:1,hints:showMeaning?1:0},localDate())}));
+    if(right){setAsk(null);turnPage();}else setAsk({...ask,wrong:o});};
+  const turnPage=()=>{
+    completePage(page);setDir(1);
     if (page<book.length-1) setTimeout(()=>setPage(p=>p+1),800);
     else {void celebrate();setTimeout(()=>setFinished(true),600);}
   };
@@ -84,6 +116,7 @@ export function BookReader({story}:{story:Story}) {
   };
   const tapWord=(i:number)=>{
     say(words[i] ?? '',lang==='ur'?lineAt(i):'');
+    const g=lang==='ur'?glossOf.get(clean(words[i]??'','ur')):undefined;setGloss(g?{i,text:t(g)}:null);
     if (i!==cur) return;
     if (i+1>=words.length) finishPage(); else setCur(i+1);
   };
@@ -177,6 +210,11 @@ export function BookReader({story}:{story:Story}) {
     <>
       <div className="book-topbar">
         <Button asChild variant="ghost" className="story-back"><Link to="/stories"><ArrowLeft/>{t(storyCopy.back)}</Link></Button>
+        <div className="book-aids" role="group" aria-label="Reading aids">
+          <Button size="sm" variant={showRoman?'default':'ghost'} aria-pressed={showRoman} onClick={()=>setShowRoman(!showRoman)}><Type size={15}/>{t(R.roman)}</Button>
+          <Button size="sm" variant={showMeaning?'default':'ghost'} aria-pressed={showMeaning} onClick={()=>setShowMeaning(!showMeaning)}><Languages size={15}/>{t(R.meaning)}</Button>
+          <Button size="sm" variant={focus?'default':'ghost'} aria-pressed={focus} onClick={()=>setFocus(v=>!v)} aria-label={t(R.focus)}>{focus?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</Button>
+        </div>
         <div className="book-langtoggle" role="group" aria-label="Reading language">
           <Button size="sm" variant={lang==='ur'?'default':'ghost'} aria-pressed={lang==='ur'} className="urdu" onClick={()=>setLang('ur')}>اردو</Button>
           <Button size="sm" variant={lang==='en'?'default':'ghost'} aria-pressed={lang==='en'} onClick={()=>setLang('en')}>English</Button>
@@ -185,14 +223,24 @@ export function BookReader({story}:{story:Story}) {
 
       <div className="book-heading"><h1 className="urdu" lang="ur">{story.titleUrdu}</h1><p>{t(story.title)}</p>{story.source&&<p className="lesson-source">{sourceLabel(story.source)}</p>}</div>
 
-      <div className="book-spread">
+      <div className="book-progress" aria-hidden="true"><span style={{width:`${(book.filter((_,i)=>progress.tasks.includes(bookPageTask(story.id,i))).length/book.length)*100}%`}}/></div>
+      <div className={`book-spread ${dir>0?'turn-next':'turn-back'}`} key={page}>
         <div className="book-art"><span className="book-page-chip">📖 {page+1} / {book.length}</span><StoryArt art={current.art} className="book-art-svg"/></div>
         <div className="book-read">
           <div className={`book-lines ${lang==='en'?'en':'ur'}`} lang={lang} dir={lang==='ur'?'rtl':'ltr'}>
-            {words.map((w,i)=>(
-              <button type="button" key={`${page}-${lang}-${i}`} className={`book-word ${i<cur?'done':''} ${i===cur?'current':''}`} onClick={()=>tapWord(i)}>{w}</button>
-            ))}
+            {(()=>{let at=0;return current.lines.map((l,li)=>{const ws=(lang==='ur'?l.ur:l.en).split(/\s+/).filter(Boolean);const start=at;at+=ws.length;const on=cur>=start&&cur<at;
+              return <div key={`${page}-${lang}-${li}`} className={`book-line ${on?'line-current':''} ${cur>=at?'line-done':''}`}>
+                <div className="book-line-words">{ws.map((w,k)=>{const i=start+k;return <button type="button" key={i} className={`book-word ${i<cur?'done':''} ${i===cur?'current':''}`} onClick={()=>tapWord(i)}>{w}{gloss?.i===i&&<span className="word-gloss" role="status">{gloss.text}</span>}</button>;})}</div>
+                {lang==='ur'&&showRoman&&<p className="book-aid roman" dir="ltr" lang="ur-Latn">{l.roman}</p>}
+                {lang==='ur'&&showMeaning&&<p className="book-aid" dir="ltr" lang="en">{l.en}</p>}
+              </div>;});})()}
           </div>
+          {ask&&<div className="book-check" role="group" aria-label={t(R.check)}>
+            <p className="book-check-q"><strong>{t(R.check)}</strong></p>
+            <p className="urdu book-check-line" lang="ur" dir="rtl">{current.lines[ask.line]!.ur}</p>
+            <div className="book-check-options">{ask.options.map(o=><Button key={o} variant="outline" className={`answer-button ${ask.wrong===o?'answer-wrong il-shake':''}`} onClick={()=>answer(o)}>{o}</Button>)}</div>
+            {ask.wrong&&<p className="book-check-hint">{t(R.again)}</p>}
+          </div>}
           <div className="book-controls">
             <Button variant="outline" onClick={listenPage} aria-pressed={playing} aria-label="Listen to page">{playing?<Square size={17}/>:<Volume2 size={17}/>}{playing?'Stop':'Listen'}</Button>
             <Button variant="learn" onClick={readAlong} aria-pressed={reading} aria-label="Read along">{reading?<Square size={17}/>:<Play size={17}/>}{reading?'Stop':'Read along'}</Button>
@@ -205,11 +253,11 @@ export function BookReader({story}:{story:Story}) {
           </div>
           <p className="book-hint">Tap any word to hear it. Tap <strong>Read along</strong> and the words light up at your pace.</p>
           <div className="book-nav">
-            <Button variant="outline" aria-label={t(storyCopy.previous)} disabled={page===0} onClick={()=>setPage(p=>p-1)}><ArrowLeft/></Button>
+            <Button variant="outline" aria-label={t(storyCopy.previous)} disabled={page===0} onClick={()=>{setDir(-1);setPage(p=>p-1);}}><ArrowLeft/></Button>
             <div className="book-dots">{book.map((_,i)=>(
               <button key={i} className={`book-dot ${i===page?'on':''} ${progress.tasks.includes(bookPageTask(story.id,i))?'read':''}`} aria-label={`Page ${i+1}`} onClick={()=>setPage(i)}/>
             ))}</div>
-            <Button variant="outline" aria-label={t(storyCopy.next)} disabled={page===book.length-1} onClick={()=>setPage(p=>p+1)}><ArrowRight/></Button>
+            <Button variant="outline" aria-label={t(storyCopy.next)} disabled={page===book.length-1} onClick={()=>{setDir(1);setPage(p=>p+1);}}><ArrowRight/></Button>
           </div>
         </div>
       </div>

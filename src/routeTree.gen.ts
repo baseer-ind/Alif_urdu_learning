@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CertificateRouteImport } from './routes/certificate'
+import { Route as JoiningRouteImport } from './routes/joining'
 import { Route as PlacementRouteImport } from './routes/placement'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -41,6 +42,11 @@ const IndexRoute = IndexRouteImport.update({
 const CertificateRoute = CertificateRouteImport.update({
   id: '/certificate',
   path: '/certificate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoiningRoute = JoiningRouteImport.update({
+  id: '/joining',
+  path: '/joining',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlacementRoute = PlacementRouteImport.update({
@@ -152,6 +158,7 @@ const ApiPublicUrduTtsRoute = ApiPublicUrduTtsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
+  '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
   '/privacy': typeof PrivacyRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
+  '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
   '/privacy': typeof PrivacyRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
+  '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
   '/privacy': typeof PrivacyRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/certificate'
+    | '/joining'
     | '/placement'
     | '/practice'
     | '/privacy'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/certificate'
+    | '/joining'
     | '/placement'
     | '/practice'
     | '/privacy'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/certificate'
+    | '/joining'
     | '/placement'
     | '/practice'
     | '/privacy'
@@ -306,6 +318,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CertificateRoute: typeof CertificateRoute
+  JoiningRoute: typeof JoiningRoute
   PlacementRoute: typeof PlacementRoute
   PracticeRoute: typeof PracticeRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       path: '/certificate'
       fullPath: '/certificate'
       preLoaderRoute: typeof CertificateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/joining': {
+      id: '/joining'
+      path: '/joining'
+      fullPath: '/joining'
+      preLoaderRoute: typeof JoiningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/placement': {
@@ -498,6 +518,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CertificateRoute: CertificateRoute,
+  JoiningRoute: JoiningRoute,
   PlacementRoute: PlacementRoute,
   PracticeRoute: PracticeRoute,
   PrivacyRoute: PrivacyRoute,
