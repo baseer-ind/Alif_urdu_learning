@@ -61,3 +61,17 @@ describe('Learner profiles',()=>{
   expect(normalizeProgress({...learner(),planStart:'8',curriculumVersion:3}).planStart).toBeUndefined();
  });
 });
+
+describe('testing out of one day', () => {
+  it('completes that day with no XP, only after nearly all right first time', async () => {
+    const {testOutItems, passedTestOut, testOutDay} = await import('@/lib/placement');
+    const {dayComplete} = await import('@/lib/plan');
+    const {initialProgress} = await import('@/lib/learning');
+    const p = {...initialProgress, language: 'en' as const};
+    const day = Array.from({length: 90}, (_, k) => k + 1).find(d => testOutItems(d).length >= 4)!;
+    expect(day).toBeDefined();
+    expect(passedTestOut(7, 8)).toBe(true); expect(passedTestOut(6, 8)).toBe(false); expect(passedTestOut(3, 3)).toBe(false);
+    const after = testOutDay(p, day);
+    expect(dayComplete(day, after)).toBe(true); expect(after.xp).toBe(p.xp);
+  });
+});

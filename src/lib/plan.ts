@@ -22,7 +22,10 @@ export type Activity =
  | {kind:'understand'; id:string; part:number}
  | {kind:'trace'; glyphs:string[]}
  | {kind:'forms'; words:string[]}     // spot a letter's joined shape inside words
- | {kind:'compose'; items:Item[]};   // put a sentence's words in order from its meaning     // write over each new letter   // read a story's lines for meaning, then put it in order
+ | {kind:'compose'; items:Item[]}    // put a sentence's words in order from its meaning
+ | {kind:'pairs'; items:Item[]}      // connect words to their meanings
+ | {kind:'cloze'; items:Item[]}      // complete a sentence
+ | {kind:'mistake'; items:Item[]};   // find the word that does not belong     // write over each new letter   // read a story's lines for meaning, then put it in order
 export type PlanDay = {day:number; part:Part; activities:Activity[]; paper:Text};
 
 export const planDays = 90;
@@ -52,9 +55,11 @@ function practice(lastLesson:number,day:number):Activity[] {
  const words=range(14,lastLesson).flatMap(itemsOf).filter(isWord);
  // Word building: words from lessons learned so far, easiest first, moving through them over days 31-89.
  const known=buildPool.filter(w=>w.lesson<=lastLesson);const at=Math.round((day-31)/58*Math.max(0,known.length-4));
- // One more kind of practice, alternating: letter shapes inside words, or building a sentence from its meaning.
+ // One more kind of practice, rotating: letter shapes inside words, building a sentence, connecting words to meanings,
+ // completing a sentence, finding the wrong word. Sentence kinds need three sentences learned; otherwise letter shapes.
  const sentences=range(34,lastLesson).flatMap(itemsOf).filter(it=>isShortSentence(it)&&it.main.trim().split(/\s+/).length<=7);
- const extra:Activity=day%2&&sentences.length>=3?{kind:'compose',items:spread(sentences,3,day)}:{kind:'forms',words:known.map(w=>w.glyph)};
+ const kind=(['forms','compose','pairs','cloze','mistake'] as const)[day%5]!;const glossed=[...new Map(words.map(w=>[w.gloss.en,w])).values()];
+ const extra:Activity=kind==='pairs'&&glossed.length>=5?{kind,items:spread(glossed,5,day)}:(kind==='compose'||kind==='cloze'||kind==='mistake')&&sentences.length>=4?{kind,items:spread(sentences,kind==='compose'?3:4,day)}:{kind:'forms',words:known.map(w=>w.glyph)};
  return [{kind:'review',items:review},{kind:'build',words:known.slice(at,at+4).map(w=>w.glyph)},extra,{kind:'dictation',items:spread(words,5,day)}];
 }
 // Personal revision: on a practice day, up to half the slots go to this learner's own due or weak
@@ -66,9 +71,9 @@ export const isLetter = (it:Item) => letters.some(l=>l.glyph===it.main);
 export const skillOf = (it:Item) => isLetter(it)?`letter:${it.main}`:lineKeys.get(it.main)??`word:${it.main}`;
 export const recordable = (it:Item) => skillOf(it).length<=40; // the saved-progress limit for record names
 // Wrong choices for a letter: its neighbours in the alphabet, which are mostly its look-alikes (ب پ ت ٹ ث).
-export function letterChoices(it:Item):Item[] {
+export function letterChoices(it:Item,n=2):Item[] {
  const i=letters.findIndex(l=>l.glyph===it.main);
- return [letters[i+1]??letters[i-2],letters[i-1]??letters[i+2]].filter((l):l is Letter=>Boolean(l)).map(letterItem);
+ return [...new Set([letters[i+1]??letters[i-2],letters[i-1]??letters[i+2],letters[i+2]??letters[i-3]])].filter((l):l is Letter=>Boolean(l)).slice(0,n).map(letterItem);
 }
 // One record per thing learned: letter:<glyph>, word:<word>, line:<story>:<n>. Any record turns back into a question.
 const lineKeys=new Map(stories.flatMap(st=>st.sentences.map((x,k)=>[x.urdu,`line:${st.id}:${k}`] as const)));
@@ -94,14 +99,15 @@ export function dailyGoal(day:number,p:Progress,today:string){const acts=planDay
 // The learner's weak spots: missed more than once in a while and still not familiar.
 export const weaknesses = (skills:Record<string,Skill>|undefined) => Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&s.wrong>0&&levelOf(s)<=1?[{id,item,s}]:[];}).sort((a,b)=>b.s.wrong/b.s.n-a.s.wrong/a.s.n).slice(0,5);
 // Two wrong choices of the same kind: look-alike letters, other lines of the same story, or other words.
-export function choicesFor(item:Item,items:Item[]):Item[] {
- if(isLetter(item))return letterChoices(item);
+// n=3 for things the learner already knows: one more near miss, so harder questions follow demonstrated mastery, not age.
+export function choicesFor(item:Item,items:Item[],n=2):Item[] {
+ if(isLetter(item))return letterChoices(item,n);
  const key=lineKeys.get(item.main);
- if(key){const sid=key.split(':').slice(1,-1).join(':');const n=Number(key.split(':').at(-1));const lines=stories.find(st=>st.id===sid)!.sentences;
-  return [lines[n+1]??lines[n-2],lines[n-1]??lines[n+2]].filter((x):x is StorySentence=>Boolean(x)).map(x=>({main:x.urdu,sub:x.roman,gloss:x.meaning}));}
+ if(key){const sid=key.split(':').slice(1,-1).join(':');const at=Number(key.split(':').at(-1));const lines=stories.find(st=>st.id===sid)!.sentences;
+  return [...new Set([lines[at+1]??lines[at-2],lines[at-1]??lines[at+2],lines[at+2]??lines[at-3]])].filter((x):x is StorySentence=>Boolean(x)).slice(0,n).map(x=>({main:x.urdu,sub:x.roman,gloss:x.meaning}));}
  const words=[...items,...wordItems.values()].filter(x=>x.main!==item.main&&!isLetter(x)&&!lineKeys.has(x.main)&&x.gloss.en!==item.gloss.en);
  const k=[...item.main].reduce((h,c)=>h*31+c.charCodeAt(0),7)>>>0;
- return [...new Set([words[k%words.length],words[(k+3)%words.length]])].filter((x):x is Item=>Boolean(x));
+ return [...new Set([words[k%words.length],words[(k+3)%words.length],words[(k+7)%words.length]])].filter((x):x is Item=>Boolean(x)).slice(0,n);
 }
 export function personalize(kind:'review'|'dictation',planned:Item[],skills:Record<string,Skill>|undefined,today:string):Item[] {
  if(!skills)return planned;
@@ -165,7 +171,7 @@ export const plan:PlanDay[] = build();
  }
 }
 
-export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand'|'trace'|'forms'|'compose') => `day-${day}:${kind}`;
+export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand'|'trace'|'forms'|'compose'|'pairs'|'cloze'|'mistake') => `day-${day}:${kind}`;
 // Day tasks count toward the streak like lessons do.
 export function awardDayTask(p:Progress,task:string,xp:number,date=localDate()):Progress {const next=award(p,task,xp);return next.dates.includes(date)?next:{...next,dates:[...next.dates,date]};}
 // Part 1 keeps the original task name, so progress saved before stories had parts still counts.
@@ -182,7 +188,7 @@ export function activityDone(a:Activity,day:number,p:Progress):boolean {
 // The notebook task is encouraged but never blocks the next day.
 // Word building and story understanding joined the plan later: a day finished before then (its other
 // activities done and the learner already working on a later day) stays finished, so no later day relocks.
-const added = (a:Activity) => a.kind==='build'||a.kind==='understand'||a.kind==='trace'||a.kind==='forms'||a.kind==='compose';
+const added = (a:Activity) => ['build','understand','trace','forms','compose','pairs','cloze','mistake'].includes(a.kind);
 // Stories can be read early from the Stories tab, so only lessons and practice show the learner had moved on.
 const movedOn = (day:number,p:Progress) => plan.some(e=>e.day>day&&e.activities.some(a=>!added(a)&&a.kind!=='story'&&activityDone(a,e.day,p)));
 export const dayComplete = (day:number,p:Progress) => {const d=planDay(day);if(!d)return false;
@@ -235,6 +241,14 @@ export const planCopy = {
  buildSub:text('Join letters into words: first with help, then from memory.','अक्षर जोड़कर शब्द बनाएँ: पहले मदद से, फिर याद से।','صِل الحروف لتكوّن كلمات: أولًا بمساعدة، ثم من الذاكرة.','অক্ষর জুড়ে শব্দ বানাও: আগে সাহায্য নিয়ে, পরে মনে রেখে।','Une letras para formar palabras: primero con ayuda, luego de memoria.','حروف جوڑ کر الفاظ بنائیں: پہلے مدد سے، پھر یاد سے۔'),
  forms:text('Spot the shape','आकार पहचानें','اكتشف الشكل','আকার চেনো','Encuentra la forma','شکل پہچانیں'),
  compose:text('Build the sentence','वाक्य बनाएँ','ركّب الجملة','বাক্য গড়ো','Forma la frase','جملہ بنائیں'),
+ testOutCta:text('Already know this? Test out','पहले से आता है? परीक्षा देकर आगे बढ़ें','تعرف هذا؟ اختبر نفسك وتجاوز','আগে থেকেই জানো? পরীক্ষা দিয়ে এগোও','¿Ya lo sabes? Haz la prueba','پہلے سے آتا ہے؟ امتحان دے کر آگے بڑھیں'),
+ testOut:text('Test out','परीक्षा','اختبار التجاوز','পরীক্ষা','Prueba','امتحان'),
+ testOutSub:text('Get nearly all right first time and this day counts as known.','लगभग सब पहली बार सही करें, तो यह दिन पूरा माना जाएगा।','أجب عن معظمها صحيحًا من أول مرة فيُحسب هذا اليوم معروفًا.','প্রায় সবগুলো প্রথমবারেই ঠিক করলে দিনটি জানা ধরা হবে।','Acierta casi todo a la primera y este día contará como sabido.','تقریباً سب پہلی بار درست کریں تو یہ دن مکمل مانا جائے گا۔'),
+ testOutPassed:text('You know this day. It is marked as known.','यह दिन आपको आता है। इसे पूरा माना गया।','أنت تعرف هذا اليوم. تم احتسابه.','এই দিনটি তুমি জানো। জানা হিসেবে ধরা হলো।','Ya dominas este día. Queda marcado como sabido.','یہ دن آپ کو آتا ہے۔ اسے مکمل مانا گیا۔'),
+ testOutNot:text('Not yet. Work through the day; the missed ones will come back.','अभी नहीं। दिन के अभ्यास करें; छूटे हुए फिर आएँगे।','ليس بعد. أكمل أنشطة اليوم؛ ستعود الأخطاء لاحقًا.','এখনও না। দিনের কাজগুলো করো; ভুলগুলো আবার আসবে।','Todavía no. Haz las actividades del día; las falladas volverán.','ابھی نہیں۔ دن کی مشقیں کریں؛ غلط والے دوبارہ آئیں گے۔'),
+ pairs:text('Match the pairs','जोड़े मिलाएँ','طابق الأزواج','জোড়া মেলাও','Une las parejas','جوڑے ملائیں'),
+ cloze:text('Complete the sentence','वाक्य पूरा करें','أكمل الجملة','বাক্য পূর্ণ করো','Completa la frase','جملہ مکمل کریں'),
+ mistake:text('Find the mistake','गलती खोजें','اكتشف الخطأ','ভুল খোঁজো','Encuentra el error','غلطی ڈھونڈیں'),
  trace:text('Writing practice','लिखने का अभ्यास','تمرين الكتابة','লেখার অনুশীলন','Práctica de escritura','لکھنے کی مشق'),
  traceSub:text('Write over each new letter or word with your finger.','हर नए अक्षर या शब्द के ऊपर उंगली से लिखें।','اكتب فوق كل حرف أو كلمة جديدة بإصبعك.','প্রতিটি নতুন অক্ষর বা শব্দের ওপর আঙুল দিয়ে লেখো।','Escribe con el dedo sobre cada letra o palabra nueva.','ہر نئے حرف یا لفظ کے اوپر انگلی سے لکھیں۔'),
  understand:text('Read and understand','पढ़ें और समझें','اقرأ وافهم','পড়ো ও বোঝো','Lee y comprende','پڑھیں اور سمجھیں'),
@@ -277,7 +291,7 @@ export function nextActivity(day:number,p:Progress):Text|undefined {
  const a=planDay(day)?.activities.find(x=>!activityDone(x,day,p));if(!a)return undefined;
  if(a.kind==='lesson')return dayInfo(a.lesson).title;
  if(a.kind==='story')return stories.find(x=>x.id===a.id)?.title;
- return {review:planCopy.review,dictation:planCopy.dictation,check:planCopy.check,build:planCopy.build,understand:planCopy.understand,trace:planCopy.trace,forms:planCopy.forms,compose:planCopy.compose}[a.kind];
+ return {review:planCopy.review,dictation:planCopy.dictation,check:planCopy.check,build:planCopy.build,understand:planCopy.understand,trace:planCopy.trace,forms:planCopy.forms,compose:planCopy.compose,pairs:planCopy.pairs,cloze:planCopy.cloze,mistake:planCopy.mistake}[a.kind];
 }
 export function dayTitle(d:PlanDay):Text {
  const first=d.activities[0];

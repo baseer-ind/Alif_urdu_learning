@@ -73,7 +73,7 @@ function Marked({word,at,className=''}:{word:string;at:number;className?:string}
  if(at<0||at>=c.length)return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{word}</span>;
  return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{c.slice(0,at).join('')}<span className="jl-mark">{c[at]}</span>{c.slice(at+1).join('')}</span>;}
 
-export function JoiningLesson({phase,words:given,exit}:{phase?:BuildMode;words?:BuildWord[];exit?:(finished:boolean)=>void}={}){
+export function JoiningLesson({phase,words:given,exit,complete}:{phase?:BuildMode;words?:BuildWord[];exit?:(finished:boolean)=>void;complete?:()=>void}={}){
  const{progress,t}=useProgress();const child=personaOf(progress.learner).child;const journey=useContext(JourneyContext);
  const words=journey?.words??given??buildWords;
  // Plans use the record as it was when building began (progress has loaded by then), so this lesson's own builds cannot skip its teaching.
@@ -88,7 +88,7 @@ export function JoiningLesson({phase,words:given,exit}:{phase?:BuildMode;words?:
  const afterBuild=(r:BuildResult)=>{const all=[...results,r];setResults(all);if(plan(all))return;if(journey)journey.next.go();else setStep('done');};
  const builds=journey&&phase?words.length:maxBuilds,lead=phase==='recall'?0:2;
  const total=lead+builds,done=step==='watch'?0:step==='apart'?1:lead+Math.min(results.length,builds);
- if(step==='done'||(step==='build'&&!task))return <JoinSummary results={results} words={words} exit={exit}/>;
+ if(step==='done'||(step==='build'&&!task))return <JoinSummary results={results} words={words} exit={exit} complete={complete}/>;
  return <div className={`lesson-container il jl ${child?'il-child':'il-adult'}`}>
   <div className="lesson-top">{exit?<Button variant="ghost" size="icon" aria-label={t(T.back)} onClick={()=>exit(false)}><ArrowLeft/></Button>:<Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>}
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><span className="lesson-progress" style={{width:`${Math.round(done/total*100)}%`}}/></div>
@@ -215,7 +215,8 @@ function Build({child,auto,task,word,onDone}:{child:boolean;auto:boolean;task:Bu
  </>;
 }
 
-function JoinSummary({results,words,exit}:{results:BuildResult[];words:BuildWord[];exit?:((finished:boolean)=>void)|undefined}){
+function JoinSummary({results,words,exit,complete}:{results:BuildResult[];words:BuildWord[];exit?:((finished:boolean)=>void)|undefined;complete?:(()=>void)|undefined}){
+ useEffect(()=>{complete?.();},[]);// eslint-disable-line react-hooks/exhaustive-deps
  const{progress,t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} {...(exit?{}:{subtitle:t(T.prototype)})}/>

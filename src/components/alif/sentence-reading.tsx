@@ -58,11 +58,11 @@ const readingOf=(id:string,part=0):Reading=>{const story=stories.find(s=>s.id===
 const ReadingCtx=createContext<Reading>(readingOf('grapes-are-sour'));const useReading=()=>useContext(ReadingCtx);
 const delayFor=(child:boolean)=>child?1800:1200;
 
-export function SentenceReading({storyId='grapes-are-sour',part=0,exit}:{storyId?:string;part?:number;exit?:((finished:boolean)=>void)|undefined}={}){
+export function SentenceReading({storyId='grapes-are-sour',part=0,exit,complete}:{storyId?:string;part?:number;exit?:((finished:boolean)=>void)|undefined;complete?:()=>void}={}){
  const reading=useMemo(()=>readingOf(storyId,part),[storyId,part]);
- return <ReadingCtx.Provider value={reading}><ReadingSteps exit={exit}/></ReadingCtx.Provider>;
+ return <ReadingCtx.Provider value={reading}><ReadingSteps exit={exit} complete={complete}/></ReadingCtx.Provider>;
 }
-function ReadingSteps({exit}:{exit?:((finished:boolean)=>void)|undefined}){
+function ReadingSteps({exit,complete}:{exit?:((finished:boolean)=>void)|undefined;complete?:(()=>void)|undefined}){
  const{story,lines,from}=useReading();const{setProgress}=useProgress();
  const{progress,t}=useProgress();const child=personaOf(progress.learner).child;
  const[results,setResults]=useState<ReadResult[]>([]);const[auto,setAuto]=useState(true);const stepRef=useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ function ReadingSteps({exit}:{exit?:((finished:boolean)=>void)|undefined}){
  useEffect(()=>{if(results.length)stepRef.current?.querySelector<HTMLElement>('.il-prompt')?.focus();toast.dismiss();},[results.length]);
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  const total=lines.length+new Set(results.filter(r=>r.kind==='read'&&needsReview(r)).map(r=>r.line)).size+1;
- if(!task)return <ReadingDone results={results} exit={exit} onAgain={()=>{setResults([]);newSeed();}}/>;
+ if(!task)return <ReadingDone results={results} exit={exit} complete={complete} onAgain={()=>{setResults([]);newSeed();}}/>;
  // Each line's meaning check is evidence about that line: it joins the learner's records and comes back in revision.
  const done=(r:Omit<ReadResult,'kind'|'line'>)=>{setResults(x=>[...x,{kind:task.kind,line:task.line,...r}]);
   if(task.kind!=='order')setProgress(p=>({...p,skills:recordAttempt(p.skills,`line:${story.id}:${from+task.line}`,{kind:task.kind==='read'?'match':'find',wrong:r.wrong,hints:r.romanised?1:0},localDate())}));};
@@ -165,7 +165,8 @@ function Order({child,auto,seed,onDone}:{child:boolean;auto:boolean;seed:number;
  </>;
 }
 
-function ReadingDone({results,onAgain,exit}:{results:ReadResult[];onAgain:()=>void;exit?:((finished:boolean)=>void)|undefined}){
+function ReadingDone({results,onAgain,exit,complete}:{results:ReadResult[];onAgain:()=>void;exit?:((finished:boolean)=>void)|undefined;complete?:(()=>void)|undefined}){
+ useEffect(()=>{complete?.();},[]);// eslint-disable-line react-hooks/exhaustive-deps
  const{story,lines,arts}=useReading();
  const{t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);

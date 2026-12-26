@@ -3,6 +3,7 @@ import {ArrowLeft,ArrowRight,Eraser,Check} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Mascot,PageTitle} from '@/components/alif/shell';
 import {FeedbackPanel} from '@/components/alif/learning-ui';
+import {Finished} from '@/components/alif/review-session';
 import {useProgress,celebrate} from '@/lib/progress';
 import {text} from '@/lib/learning';
 import {fill,shapeScore,traceGood,type Pt} from '@/lib/handwriting';
@@ -32,7 +33,7 @@ function maskOf(glyph:string):Uint8Array{
  const d=x.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]!>96?1:0;return m;
 }
 
-export function LetterTrace({glyphs,exit}:{glyphs:string[];exit:(finished:boolean)=>void}){
+export function LetterTrace({glyphs,exit,complete}:{glyphs:string[];exit:(finished:boolean)=>void;complete?:()=>void}){
  const{t}=useProgress();const[k,setK]=useState(0);const[result,setResult]=useState<'good'|'off'|'part'|null>(null);
  const canvas=useRef<HTMLCanvasElement>(null);const ink=useRef<Pt[]>([]);const last=useRef<Pt|null>(null);const[ready,setReady]=useState(false);
  const glyph=glyphs[k];
@@ -41,7 +42,7 @@ export function LetterTrace({glyphs,exit}:{glyphs:string[];exit:(finished:boolea
   x.fillStyle=getComputedStyle(c).color;for(const [px,py] of ink.current){x.beginPath();x.arc(px,py,6,0,7);x.fill();}};
  useEffect(()=>{const c=canvas.current;if(!c)return;c.width=W*Math.min(devicePixelRatio||1,2);c.height=H*Math.min(devicePixelRatio||1,2);
   let live=true;void document.fonts.load(`170px ${face}`,glyph).then(()=>{if(live){setReady(true);draw();}});return ()=>{live=false;};},[glyph]);// eslint-disable-line react-hooks/exhaustive-deps
- if(!glyph)return <div className="onboarding"><Mascot/><PageTitle title={t(T.done)}/><Button variant="learn" size="lg" onClick={()=>exit(true)}>{t(T.back)}<ArrowRight/></Button></div>;
+ if(!glyph)return <Finished title={t(T.done)} action={t(T.back)} earn={complete} onDone={()=>exit(true)}/>;
  const at=(e:React.PointerEvent):Pt=>{const r=canvas.current!.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
  const add=(p:Pt)=>{ink.current.push(...(last.current?fill(last.current,p):[p]));last.current=p;draw();};
  const clear=()=>{ink.current=[];last.current=null;setResult(null);draw();};

@@ -671,3 +671,27 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 @media (prefers-reduced-motion:reduce){.finish-check circle,.finish-check path{animation:none;stroke-dashoffset:0}}
 .daily-goal{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700;color:var(--muted-foreground)}
 .daily-goal meter{width:96px;height:8px}
+/* Instructions by learner type */
+.guide{margin:-6px 0 14px;color:var(--muted-foreground);font-size:15px;line-height:1.5;display:flex;align-items:center;gap:8px}
+.guide-child{font-size:17px;font-weight:700;color:var(--foreground)}
+.guide-hand{flex:none;color:var(--primary);animation:guide-tap 1.4s var(--ease-out) 2}
+@keyframes guide-tap{0%,100%{transform:translateY(0)}40%{transform:translateY(4px) scale(.9)}}
+.guide-adult{display:block;margin:-8px 0 12px;font-size:14px}
+.guide-adult summary{cursor:pointer;width:max-content;color:var(--muted-foreground);font-weight:600;min-height:32px;display:flex;align-items:center}
+.guide-adult p{margin:4px 0 0}
+/* Match the pairs: two columns, Urdu on the reading side */
+.pairs-board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs-col{display:grid;gap:10px;align-content:start}
+.pair-tile{min-height:60px;white-space:normal;height:auto;padding:8px 10px;font-size:16px;line-height:1.3}
+.pair-tile.urdu{font-size:24px;line-height:1.9}
+.pair-tile.selected{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,var(--background));box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 18%,transparent)}
+.pair-tile.answer-correct:disabled{opacity:.55}
+/* Sentence puzzles */
+.sentence-word{font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid transparent;padding:0 4px;border-radius:6px;cursor:pointer;min-height:44px}
+.sentence-word:hover:not(:disabled){background:color-mix(in oklab,var(--primary) 8%,transparent);border-bottom-color:var(--primary)}
+.sentence-word.fixed{color:var(--success);border-bottom-color:var(--success);animation:jl-pop .3s var(--ease-spring)}
+.compose-line .filled{color:var(--success);animation:jl-pop .3s var(--ease-spring)}
+@media (prefers-reduced-motion:reduce){.guide-hand,.sentence-word.fixed,.compose-line .filled{animation:none!important}}
+.test-out{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;border:1px dashed var(--border-strong);border-radius:14px;background:none;color:var(--foreground);text-align:start;cursor:pointer;min-height:52px}
+.test-out:hover{border-color:var(--primary);border-style:solid}
+.test-out span{display:grid;gap:2px}.test-out small{color:var(--muted-foreground);font-size:13px}
