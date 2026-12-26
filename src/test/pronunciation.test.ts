@@ -28,3 +28,13 @@ describe('pronunciation overrides', () => {
     expect(inContext('پانی', line)).toBe('پانی');
   });
 });
+
+describe('withheld recordings', () => {
+  it('holds back words marked wrong, but not approved corrections or unreviewed words', async () => {
+    const {withheld} = await import('@/lib/pronunciation');
+    expect(withheld('ہے')).toBe(true);
+    expect(withheld('کیا@یہ کیا ہے؟')).toBe(true);
+    expect(withheld('اس')).toBe(false); // approved correction
+    expect(withheld('ب')).toBe(false); // marked correct
+  });
+});

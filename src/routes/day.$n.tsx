@@ -1,6 +1,6 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Lock,Mic,NotebookPen,PenLine,RotateCcw,Users} from 'lucide-react';
+import {ArrowLeft,ArrowRight,BookOpen,Check,CheckCircle2,GraduationCap,Link2,Lock,Mic,NotebookPen,PenLine,RotateCcw,Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
 import {ReadAloudPractice} from '@/components/alif/read-aloud-practice';
@@ -15,10 +15,13 @@ import {stories,type StorySentence} from '@/lib/stories';
 import {awardDayTask,planDay,planDays,dayUnlocked,dayComplete,activityDone,dayTask,dayTitle,parentNote,partInfo,planCopy,lessonOpen,dictationChoices,storyCheckSentences,personalize,recordable,wordSkill,type Activity,type PlanDay} from '@/lib/plan';
 
 import {FeedbackPanel} from '@/components/alif/learning-ui';
+import {JoiningLesson} from '@/components/alif/joining-lesson';
+import {SentenceReading} from '@/components/alif/sentence-reading';
+import {buildPool} from '@/lib/joining';
 export const Route=createFileRoute('/day/$n')({head:({params})=>({meta:[{title:`Day ${params.n} — Learn Urdu with Alif`},{name:'description',content:`Day ${params.n} of the Alif 3-month Urdu course.`},{property:'og:title',content:`Day ${params.n} — Learn Urdu with Alif`},{property:'og:description',content:'A short lesson, review, dictation and notebook work, one day at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:DayPage});
 
-const xp = {review:30,dictation:40,check:60,paper:10,story:20} as const;
-type View = {kind:'overview'}|{kind:'review'|'dictation'|'check'}|{kind:'story';id:string};
+const xp = {review:30,dictation:40,check:60,paper:10,story:20,build:30,understand:30} as const;
+type View = {kind:'overview'}|{kind:'review'|'dictation'|'check'|'build'}|{kind:'story'|'understand';id:string};
 // First answer per word per session goes into its mastery record (and so into personal revision).
 const useRecord = (kind:ExerciseKind) => {const{setProgress}=useProgress();const seen=useRef(new Set<string>());return (it:Item,ok:boolean)=>{if(!recordable(it)||seen.current.has(it.main))return;seen.current.add(it.main);setProgress(p=>({...p,skills:recordAttempt(p.skills,wordSkill(it),{kind,wrong:ok?0:1,hints:0},localDate())}));};};
 const useDayReward = () => {const{setProgress}=useProgress();return (task:string,n:number)=>setProgress(p=>awardDayTask(p,task,n));};
@@ -26,7 +29,7 @@ const toSentence = (it:Item):StorySentence => ({urdu:it.main,roman:it.sub,meanin
 
 function DayPage(){const{n}=Route.useParams();return <DaySwitch key={n} day={Number(n)}/>;}
 function DaySwitch({day}:{day:number}){
- const{progress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});const personal=useRef<{review?:Item[];dictation?:Item[]}>({});
+ const{progress,t}=useProgress();const d=planDay(day);const open=Boolean(progress.language&&d&&dayUnlocked(day,progress));const[view,setView]=useState<View>({kind:'overview'});const personal=useRef<{review?:Item[];dictation?:Item[]}>({});const reward=useDayReward();
  // Fetch narration for today's practice only once the day is open.
  useEffect(()=>{if(open&&d)void Promise.resolve().then(()=>prewarmUrduAudio(d.activities.flatMap(a=>'items' in a?a.items.map(it=>it.main):a.kind==='story'?storyCheckSentences(a.id).map(s=>s.urdu):[]))).catch(()=>{});},[open,d]);
  if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/><Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button></div>;
@@ -34,6 +37,9 @@ function DaySwitch({day}:{day:number}){
  const items=(kind:'review'|'dictation'|'check')=>{const a=d?.activities.find(x=>x.kind===kind);return a&&'items' in a?a.items:undefined;};
 // Chosen from the saved records when the activity opens, then fixed, so answering does not reshuffle it.
  const pick=(kind:'review'|'dictation')=>personal.current[kind]??=personalize(kind,items(kind)??[],progress.skills,localDate());
+ const finish=(task:'build'|'understand')=>(finished:boolean)=>{if(finished)reward(dayTask(day,task),xp[task]);back();};
+ if(view.kind==='build'){const a=d.activities.find(x=>x.kind==='build');if(a&&'words' in a)return <JoiningLesson words={a.words.map(w=>buildPool.find(b=>b.glyph===w)!)} exit={finish('build')}/>;}
+ if(view.kind==='understand')return <SentenceReading storyId={view.id} exit={finish('understand')}/>;
  if(view.kind==='review'&&items('review'))return <ReviewView day={day} items={pick('review')} onDone={back}/>;
  if(view.kind==='dictation'&&items('dictation'))return <DictationView day={day} items={pick('dictation')} onDone={back}/>;
  if(view.kind==='check'){const it=items('check');if(it)return <CheckView title={planCopy.check} task={dayTask(day,'check')} amount={xp.check} sentences={it.map(toSentence)} onDone={back}/>;}
@@ -63,6 +69,9 @@ function ActivityRow({a,d,onOpen}:{a:Activity;d:PlanDay;onOpen:(v:View)=>void}){
   return row(<BookOpen size={20}/>,`${t(planCopy.lesson)} ${a.lesson}`,t(info.title),open?<Button asChild variant={done?'outline':'learn'} size="sm"><Link to="/lesson/$day" params={{day:String(a.lesson)}}>{t(done?planCopy.open:planCopy.start)}</Link></Button>:<Lock size={18}/>);}
  if(a.kind==='story'){const s=stories.find(x=>x.id===a.id);if(!s)return null;
   return row(<BookOpen size={20}/>,`${t(planCopy.story)} · ${s.titleUrdu}`,`${t(s.title)}. ${t(planCopy.storyCheckSub)}`,<div className="plan-actions"><Button asChild variant="outline" size="sm"><Link to="/story/$id" params={{id:s.id}}>{t(planCopy.read)}</Link></Button>{!done&&<Button variant="learn" size="sm" onClick={()=>onOpen({kind:'story',id:s.id})}>{t(planCopy.storyCheck)}</Button>}</div>);}
+ if(a.kind==='understand'){const s=stories.find(x=>x.id===a.id);if(!s)return null;
+  return row(<BookOpen size={20}/>,t(planCopy.understand),t(planCopy.understandSub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:'understand',id:s.id})}>{t(done?planCopy.open:planCopy.start)}</Button>);}
+ if(a.kind==='build')return row(<Link2 size={20}/>,`${t(planCopy.build)} · ${a.words.length}`,t(planCopy.buildSub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:'build'})}>{t(done?planCopy.open:planCopy.start)}</Button>);
  const meta={review:{icon:<RotateCcw size={20}/>,title:planCopy.review,sub:planCopy.reviewSub},dictation:{icon:<PenLine size={20}/>,title:planCopy.dictation,sub:planCopy.dictationSub},check:{icon:<GraduationCap size={20}/>,title:planCopy.check,sub:planCopy.checkSub}}[a.kind];
  return row(meta.icon,`${t(meta.title)} · ${a.items.length}`,t(meta.sub),<Button variant={done?'outline':'learn'} size="sm" onClick={()=>onOpen({kind:a.kind})}>{t(done?planCopy.open:planCopy.start)}</Button>);
 }

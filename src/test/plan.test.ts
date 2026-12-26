@@ -45,7 +45,8 @@ describe('3-month plan',()=>{
  });
  it('only practises narrated text, with single short words for dictation',()=>{
   for(const d of plan)for(const a of d.activities){
-   if(a.kind==='lesson'||a.kind==='story')continue;
+   if(a.kind==='build')for(const w of a.words)expect(seededAudioTexts).toContain(w);
+   if(!('items' in a))continue;
    for(const it of a.items)expect(seededAudioTexts).toContain(it.main);
    if(a.kind==='dictation')for(const it of a.items){expect(it.main).not.toMatch(/[\s،]/);expect(it.main.length).toBeLessThanOrEqual(8);}
    if(a.kind==='review')for(const it of a.items)expect(it.main.length).toBeLessThanOrEqual(60);
@@ -117,5 +118,26 @@ describe('personal revision', () => {
     expect(out[0]!.main).toBe('بازار');
     expect(out).toHaveLength(planned('dictation').length);
     expect(personalize('dictation', planned('dictation'), recordAttempt(undefined, wordSkill(missed), {kind: 'recall', wrong: 0, hints: 0}, '2026-12-21'), '2026-12-22')[0]!.main).not.toBe('بازار'); // right first time: due in 2 days, not yet
+  });
+});
+
+describe('word building and understanding in the plan', () => {
+  it('builds four curriculum words on every practice day, easiest words first', () => {
+    const builds = plan.flatMap(d => d.activities.flatMap(a => a.kind === 'build' ? [a.words] : []));
+    expect(builds.length).toBeGreaterThan(15);
+    for (const w of builds) expect(w).toHaveLength(4);
+    expect(new Set(builds.flat()).size).toBeGreaterThanOrEqual(36); // nearly the whole letter-word pool
+  });
+  it('follows every story with reading for meaning', () => {
+    for (const d of plan) {const s = d.activities.find(a => a.kind === 'story'); if (s) expect(d.activities.some(a => a.kind === 'understand' && a.id === (s as {id: string}).id)).toBe(true);}
+  });
+  it('keeps days finished before word building joined the plan finished', () => {
+    const d = plan.find(x => x.activities.some(a => a.kind === 'build'))!;
+    const tasks = d.activities.filter(a => a.kind !== 'build').map(a => dayTask(d.day, a.kind as 'review'));
+    const p = {...initialProgress, language: 'en' as const, tasks};
+    expect(dayComplete(d.day, p)).toBe(false); // still today's work
+    const next = plan.find(x => x.day > d.day && x.activities[0]?.kind === 'lesson')!;
+    const lesson = (next.activities[0] as {lesson: number}).lesson;
+    expect(dayComplete(d.day, {...p, completed: [lesson]})).toBe(true); // learner had moved on
   });
 });

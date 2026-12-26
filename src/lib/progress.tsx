@@ -4,6 +4,7 @@ import {award,initialProgress,normalizeProgress,translate,text,type Language,typ
 import {creditEarlierDays} from './plan';
 import {initializeUrduAudio,subscribeUrduAudio,getUrduAudioStatus,getServerAudioStatus,playUrduAudio,stopUrduAudio,primeUrduRecording,reportAudioUnavailable} from './urdu-audio';
 import {noteSpoken} from './pronunciation-report';
+import {withheld} from './pronunciation';
 import {pruneNarrationCache,requestUrduAudio,getCachedUrduUrl,cloudAudioFailed,cloudAudioReason,isCloudAudioLoading,subscribeCloudAudio,getCloudAudioRevision,getServerCloudAudioRevision} from './urdu-tts-client';
 // Saved progress lives under one key, with a copy of the last good save beside it.
 // Data that can't be read is never overwritten: it is set aside under its own key first.
@@ -71,6 +72,7 @@ export function useSpeech(){
    try{toast.error(message,{id:'cloud-audio',duration:6000});}catch{/* Optional notification. */}
   };
   const speak=(value:string,audioUrl?:string)=>{
+    if(withheld(value)){try{toast(t(heldCopy),{id:'urdu-audio',duration:4000});}catch{/* Optional notification. */}return;}
     noteSpoken(value);
     const id=++attempt.current;
     try {
@@ -88,4 +90,5 @@ export function useSpeech(){
   const audioUnavailable=(value:string)=>cloudAudioFailed(value)&&!getCachedUrduUrl(value)&&audioStatus==='unavailable';
   return {speak,isAudioLoading:isCloudAudioLoading,audioUnavailable,audioTitle:(value:string)=>audioUnavailable(value)?unavailableMessage:undefined};
 }
+const heldCopy=text('This recording is being checked by a native Urdu speaker. Read it from the letters for now.','यह रिकॉर्डिंग एक उर्दू भाषी जाँच रहे हैं। अभी इसे अक्षरों से पढ़ें।','يراجع متحدث أصلي للأردية هذا التسجيل. اقرأه من الحروف الآن.','এই রেকর্ডিংটি একজন উর্দুভাষী যাচাই করছেন। এখন অক্ষর দেখে পড়ো।','Un hablante nativo de urdu está revisando esta grabación. Por ahora, léela por sus letras.','یہ ریکارڈنگ ایک اہلِ زبان جانچ رہے ہیں۔ ابھی اسے حروف سے پڑھیں۔');
 export async function celebrate(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const {default:confetti}=await import('canvas-confetti');confetti({particleCount:90,spread:80,origin:{y:.65}});}

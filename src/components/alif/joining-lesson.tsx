@@ -73,29 +73,29 @@ function Marked({word,at,className=''}:{word:string;at:number;className?:string}
  if(at<0||at>=c.length)return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{word}</span>;
  return <span lang="ur" dir="rtl" className={`urdu ${className}`}>{c.slice(0,at).join('')}<span className="jl-mark">{c[at]}</span>{c.slice(at+1).join('')}</span>;}
 
-export function JoiningLesson({phase}:{phase?:BuildMode}={}){
+export function JoiningLesson({phase,words:given,exit}:{phase?:BuildMode;words?:BuildWord[];exit?:(finished:boolean)=>void}={}){
  const{progress,t}=useProgress();const child=progress.learner!=='adult';const journey=useContext(JourneyContext);
- const words=journey?.words??buildWords;
+ const words=journey?.words??given??buildWords;
  // Plans use the record as it was when building began (progress has loaded by then), so this lesson's own builds cannot skip its teaching.
  const[saved,setSaved]=useState<Record<string,Skill>|undefined>();
  const[step,setStep]=useState<'watch'|'apart'|'build'|'done'>(phase==='recall'?'build':'watch');const[results,setResults]=useState<BuildResult[]>([]);const[auto,setAuto]=useState(true);
  useEffect(()=>setAuto(readAuto()),[]);// read after hydration: the server cannot see the saved choice
  const stepRef=useRef<HTMLDivElement>(null);const moved=useRef(false);
- const plan=(all:BuildResult[])=>journey&&phase?planPhase(words.length,phase,all):planNext(saved,all);
+ const plan=(all:BuildResult[])=>journey&&phase?planPhase(words.length,phase,all):planNext(saved,all,words);
  const task=step==='build'?plan(results):null;
  useEffect(()=>{if(moved.current)stepRef.current?.querySelector<HTMLElement>('.il-prompt, h1')?.focus();moved.current=true;},[step,results.length]);
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  const afterBuild=(r:BuildResult)=>{const all=[...results,r];setResults(all);if(plan(all))return;if(journey)journey.next.go();else setStep('done');};
  const builds=journey&&phase?words.length:maxBuilds,lead=phase==='recall'?0:2;
  const total=lead+builds,done=step==='watch'?0:step==='apart'?1:lead+Math.min(results.length,builds);
- if(step==='done'||(step==='build'&&!task))return <JoinSummary results={results}/>;
+ if(step==='done'||(step==='build'&&!task))return <JoinSummary results={results} words={words} exit={exit}/>;
  return <div className={`lesson-container il jl ${child?'il-child':'il-adult'}`}>
-  <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>
+  <div className="lesson-top">{exit?<Button variant="ghost" size="icon" aria-label={t(T.back)} onClick={()=>exit(false)}><ArrowLeft/></Button>:<Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>}
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}><span className="lesson-progress" style={{width:`${Math.round(done/total*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
   <div ref={stepRef} key={step==='build'?`b${results.length}`:step} className="il-step">
    {step==='watch'?<Watch child={child} demo={journey?journeyDemo:demo} onNext={()=>setStep('apart')}/>
-   :step==='apart'?<Apart child={child} auto={auto} sort={journey?[...new Set(words.flatMap(w=>w.letters))]:SORT} onNext={()=>{setSaved(progress.skills);setStep('build');}}/>
+   :step==='apart'?<Apart child={child} auto={auto} sort={journey||given?[...new Set(words.flatMap(w=>w.letters))]:SORT} onNext={()=>{setSaved(progress.skills);setStep('build');}}/>
    :<Build child={child} auto={auto} task={task!} word={words[task!.word]!} onDone={afterBuild}/>}
   </div>
  </div>;
@@ -215,14 +215,14 @@ function Build({child,auto,task,word,onDone}:{child:boolean;auto:boolean;task:Bu
  </>;
 }
 
-function JoinSummary({results}:{results:BuildResult[]}){
+function JoinSummary({results,words,exit}:{results:BuildResult[];words:BuildWord[];exit?:((finished:boolean)=>void)|undefined}){
  const{progress,t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
- return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} subtitle={t(T.prototype)}/>
-  <section className="il-summary"><h2>{t(T.attempts)}</h2><ul>{results.map((r,i)=>{const w=buildWords[r.word]!;
+ return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} {...(exit?{}:{subtitle:t(T.prototype)})}/>
+  <section className="il-summary"><h2>{t(T.attempts)}</h2><ul>{results.map((r,i)=>{const w=words[r.word]!;
    return <li key={i}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong><small>{t(r.mode==='recall'?T.recallTag:T.guidedTag)}: {t(T[`outcome_${outcomeOf(r.mode,r.wrong,r.hints)}`])}</small></span></li>;})}</ul>
-  <h2>{t(T.skill)}</h2><ul>{[...new Set(results.map(r=>r.word))].map(wi=>{const w=buildWords[wi]!;const level=wordLevelOf(progress.skills?.[`word:${w.glyph}`]);
+  <h2>{t(T.skill)}</h2><ul>{[...new Set(results.map(r=>r.word))].map(wi=>{const w=words[wi]!;const level=wordLevelOf(progress.skills?.[`word:${w.glyph}`]);
    return <li key={wi}><span lang="ur" className="urdu">{w.glyph}</span><span><strong>{w.roman} · {t(w.meaning)}</strong></span><span className={`il-level l${level}`}>{t(lessonCopy.levels[level]!)}</span></li>;})}</ul>
   {results.some(r=>r.mode==='recall')&&<p className="jl-sub">{t(T.cueNote)}</p>}</section>
-  <Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button></div>;
+  {exit?<Button variant="learn" size="lg" onClick={()=>exit(true)}>{t(T.back)}</Button>:<Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button>}</div>;
 }

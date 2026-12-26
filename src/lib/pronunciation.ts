@@ -4,6 +4,7 @@
 // A key `word@line` applies to that word only when tapped in that line (same spelling, other reading).
 // Any change gives the item a new file name, so approved recordings and caches stay valid.
 import overrides from './pronunciation-overrides.json';
+import backlog from './pronunciation-backlog.json';
 import {audioHash, defaultUrduVoice, speakingRate} from './urdu-tts-content';
 
 export type Override = {say?: string; voice?: string; take?: number; recording?: string; note?: string};
@@ -21,3 +22,7 @@ export async function fileOf(n: ReturnType<typeof narration>, slow = false) {
 }
 // Library file for an item; identical to the original naming when there is no override.
 export const libraryFile = (key: string, slow = false) => fileOf(narrationOf(key), slow);
+// Recordings a reviewer marked wrong and nobody has fixed: learners never hear them (audio work is frozen;
+// a native-speaker recording will replace them). An approved correction for the key lifts the hold.
+const held = new Set(backlog.map(b => b.key));
+export const withheld = (key: string) => !table[key] && !table[textOf(key)] && held.has(textOf(key));

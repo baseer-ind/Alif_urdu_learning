@@ -41,6 +41,9 @@ export const buildWordOf = (word:string):BuildWord => {
  const chars=[...word];return {glyph:word,letters:chars,roman:l.roman,meaning:l.meaning,level:0};
 };
 export const buildWords:BuildWord[] = ['پانی','چاند','کتاب','روٹی','انار'].map(buildWordOf).map((w,i)=>({...w,level:i}));
+// Every letter's example word, easiest first (fewer letters, then fewer pieces): the pool the 90-day plan builds from.
+export const buildPool:BuildWord[] = [...new Set(letters.flatMap(l=>l.word?[l.word]:[]))].map(buildWordOf)
+ .sort((a,b)=>a.letters.length-b.letters.length||piecesOf(a.letters).length-piecesOf(b.letters).length).map((w,i)=>({...w,level:i}));
 
 export type Arrangement = {kind:'ok'|'later'|'notInWord';text:Text};
 // Why a tapped letter is or is not the next one. Only reading order and spelling from the word itself.
@@ -96,9 +99,10 @@ export function wordLevelOf(s:Skill|undefined):0|1|2|3 {
 // New words are always taught guided first; recall comes only after the word has been met, and a
 // shaky build is repeated with support rather than skipped. At most four builds per lesson.
 export type BuildTask = {word:number;mode:BuildMode;distractors:number};
+const defaultWords=buildWords;
 export type BuildResult = {word:number;mode:BuildMode;wrong:number;hints:number};
 export const maxBuilds = 4;
-export function planNext(saved:Record<string,Skill>|undefined,results:BuildResult[]):BuildTask|null {
+export function planNext(saved:Record<string,Skill>|undefined,results:BuildResult[],buildWords:BuildWord[]=defaultWords):BuildTask|null {
  if(results.length>=maxBuilds)return null;
  const key=(i:number)=>`word:${buildWords[i]!.glyph}`;const level=(i:number)=>wordLevelOf(saved?.[key(i)]);
  const done=(i:number,mode:BuildMode)=>results.some(r=>r.word===i&&r.mode===mode);

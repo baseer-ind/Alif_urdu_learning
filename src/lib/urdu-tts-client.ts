@@ -1,5 +1,5 @@
 import {defaultUrduVoice, seededAudioTexts, type UrduVoice} from './urdu-tts-content';
-import {libraryFile, textOf} from './pronunciation';
+import {libraryFile, textOf, withheld} from './pronunciation';
 import {audioLibrary} from './audio-library';
 import {accessHeaders} from './review';
 import {isUrduAudioSource} from './urdu-audio-source';
@@ -118,7 +118,7 @@ export function requestUrduAudio(text:string, voice:UrduVoice = defaultUrduVoice
 export async function prewarmUrduAudio(texts:readonly string[] = []) {
   if (typeof window === 'undefined') return;
   const allowed = new Set(seededAudioTexts);
-  const remaining = [...new Set(texts)].filter(text => allowed.has(text) && !getCachedUrduUrl(text));
+  const remaining = [...new Set(texts)].filter(text => allowed.has(text) && !withheld(text) && !getCachedUrduUrl(text));
   // Probe once; absent credentials stop the batch quietly, not dozens of calls.
   const first = remaining.shift();
   if (!first) return;

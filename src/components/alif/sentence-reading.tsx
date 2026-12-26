@@ -5,7 +5,7 @@
 import {spokenWords} from '@/lib/urdu-tts-content';
 import {inContext} from '@/lib/pronunciation';
 import {Link} from '@tanstack/react-router';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {createContext,useContext,useEffect,useMemo,useRef,useState} from 'react';
 import {toast} from 'sonner';
 import {ArrowLeft,Eye,Pause,Play} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -50,11 +50,19 @@ const T={
  readAgain:text('Read again','फिर से पढ़ें','اقرأ من جديد','আবার পড়ো','Leer otra vez','دوبارہ پڑھیں'),
 };
 
-// shortcut: one course-book story, chosen because every line's transliteration lines up word by word; widen after educator review.
-const story=stories.find(s=>s.id==='grapes-are-sour')!;const lines=story.sentences;const arts=story.book!.map(p=>p.art);
+// Any story of the course. Word-by-word transliteration shows only on lines checked by hand (romanWords); others show the whole line's.
+// shortcut: the first 8 lines of a long story, so reading and ordering stay one sitting; split long stories into parts if learners want them whole.
+type Reading={story:(typeof stories)[number];lines:(typeof stories)[number]['sentences'];arts:(string|undefined)[]};
+const readingOf=(id:string):Reading=>{const story=stories.find(s=>s.id===id)??stories.find(s=>s.id==='grapes-are-sour')!;return {story,lines:story.sentences.slice(0,8),arts:story.sentences.slice(0,8).map((_,k)=>story.book?.[k]?.art)};};
+const ReadingCtx=createContext<Reading>(readingOf('grapes-are-sour'));const useReading=()=>useContext(ReadingCtx);
 const delayFor=(child:boolean)=>child?1800:1200;
 
-export function SentenceReading(){
+export function SentenceReading({storyId='grapes-are-sour',exit}:{storyId?:string;exit?:((finished:boolean)=>void)|undefined}={}){
+ const reading=useMemo(()=>readingOf(storyId),[storyId]);
+ return <ReadingCtx.Provider value={reading}><ReadingSteps exit={exit}/></ReadingCtx.Provider>;
+}
+function ReadingSteps({exit}:{exit?:((finished:boolean)=>void)|undefined}){
+ const{story,lines}=useReading();
  const{progress,t}=useProgress();const child=progress.learner!=='adult';
  const[results,setResults]=useState<ReadResult[]>([]);const[auto,setAuto]=useState(true);const stepRef=useRef<HTMLDivElement>(null);
  // A fresh seed per visit, set after hydration so server and browser render the same; each exercise attempt derives its own order from it.
@@ -64,11 +72,11 @@ export function SentenceReading(){
  useEffect(()=>{if(results.length)stepRef.current?.querySelector<HTMLElement>('.il-prompt')?.focus();toast.dismiss();},[results.length]);
  const toggleAuto=()=>setAuto(v=>{try{localStorage.setItem(autoKey,v?'0':'1');}catch{/* storage optional */}return !v;});
  const total=lines.length+new Set(results.filter(r=>r.kind==='read'&&needsReview(r)).map(r=>r.line)).size+1;
- if(!task)return <ReadingDone results={results} onAgain={()=>{setResults([]);newSeed();}}/>;
+ if(!task)return <ReadingDone results={results} exit={exit} onAgain={()=>{setResults([]);newSeed();}}/>;
  const done=(r:Omit<ReadResult,'kind'|'line'>)=>setResults(x=>[...x,{kind:task.kind,line:task.line,...r}]);
  const attempt=seed===null?null:(seed+results.length*7919)>>>0;
  return <div className={`lesson-container il sr ${child?'il-child':'il-adult'}`}>
-  <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>
+  <div className="lesson-top">{exit?<Button variant="ghost" size="icon" aria-label={t(T.back)} onClick={()=>exit(false)}><ArrowLeft/></Button>:<Button asChild variant="ghost" size="icon" aria-label={t(T.back)}><Link to="/practice"><ArrowLeft/></Link></Button>}
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={results.length}><span className="lesson-progress" style={{width:`${Math.round(results.length/total*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
   <p className="sr-story"><span lang="ur" className="urdu">{story.titleUrdu}</span> · {t(story.title)}</p>
@@ -87,10 +95,11 @@ function Fallback({show}:{show:boolean}){const{t}=useProgress();return show?<p c
 // A line, chunked at its own commas and colons, word by word: tapping a word plays it. Each word's Roman
 // spelling shows under it only once the learner chose to reveal Roman spelling, and only on reviewed lines.
 function Line({line,showRoman,showMeaning,onListen}:{line:number;showRoman:boolean;showMeaning:boolean;onListen:()=>void}){
+ const{story,lines,arts}=useReading();
  const{speak}=useSpeech();const meaning=useMeaning();const s=lines[line]!;const roman=romanWords(s,`${story.id}:${line}`);const[active,setActive]=useState<number|null>(null);
  let at=0;const parts=chunksOf(s.urdu).map(c=>{const ws=wordsOf(c).map(w=>({w,i:at++}));return ws;});const long=at>14;const m=meaning(s.meaning);
  return <div className="sr-card">
-  <StoryArt art={arts[line]!} className="sr-art"/>
+  {arts[line]&&<StoryArt art={arts[line]} className="sr-art"/>}
   <div className={`sr-line ${long?'long':''}`} dir="rtl" lang="ur">{parts.map((ws,k)=><p key={k} className="sr-chunk">{ws.map(({w,i})=><button key={i} type="button" lang="ur" className={`sr-word urdu ${active===i?'on':''}`} aria-pressed={active===i} onClick={()=>{setActive(i);speak(inContext(spokenWords(w)[0]??w,s.urdu));onListen();}}>
    <span>{w}</span>{showRoman&&roman&&<small dir="ltr" lang="ur-Latn">{roman[i]}</small>}</button>)}</p>)}</div>
   {showRoman&&!roman&&<p className="sentence-roman" dir="ltr" lang="ur-Latn">{s.roman}</p>}
@@ -104,6 +113,7 @@ function Choice({off,state,onPick,children,...rest}:{off:boolean;state:string;on
 }
 
 function Read({child,auto,line,seed,onDone}:{child:boolean;auto:boolean;line:number;seed:number;onDone:(r:Omit<ReadResult,'kind'|'line'>)=>void}){
+ const{story,lines,arts}=useReading();
  const{t}=useProgress();const meaning=useMeaning();const[listened,setListened]=useState(false);const[romanised,setRomanised]=useState(false);const[wrong,setWrong]=useState<number[]>([]);const[right,setRight]=useState(false);
  const[choices]=useState(()=>choicesFor(lines.length,line,seed));const r={wrong:wrong.length,listened,romanised};const clean=right&&independent({kind:'read',line,...r});
  const counting=useAutoAdvance(auto&&clean,()=>onDone(r),delayFor(child));const last=wrong.at(-1);const fallback=meaning(lines[line]!.meaning).fallback;
@@ -122,6 +132,7 @@ function Read({child,auto,line,seed,onDone}:{child:boolean;auto:boolean;line:num
 
 // Review the other way round: the meaning is given, the learner finds the Urdu line.
 function Find({child,auto,line,seed,onDone}:{child:boolean;auto:boolean;line:number;seed:number;onDone:(r:Omit<ReadResult,'kind'|'line'>)=>void}){
+ const{story,lines,arts}=useReading();
  const{t}=useProgress();const meaning=useMeaning();const[wrong,setWrong]=useState<number[]>([]);const[right,setRight]=useState(false);
  const[choices]=useState(()=>choicesFor(lines.length,line,seed));const r={wrong:wrong.length,listened:false,romanised:false};const clean=right&&!wrong.length;
  const counting=useAutoAdvance(auto&&clean,()=>onDone(r),delayFor(child));const last=wrong.at(-1);const given=meaning(lines[line]!.meaning);
@@ -136,6 +147,7 @@ function Find({child,auto,line,seed,onDone}:{child:boolean;auto:boolean;line:num
 
 // The whole story, shuffled for this attempt: tap the lines in story order.
 function Order({child,auto,seed,onDone}:{child:boolean;auto:boolean;seed:number;onDone:(r:Omit<ReadResult,'kind'|'line'>)=>void}){
+ const{story,lines,arts}=useReading();
  const{t}=useProgress();const[placed,setPlaced]=useState<number[]>([]);const[miss,setMiss]=useState<number|null>(null);const[wrong,setWrong]=useState(0);
  const[shuffledLines]=useState(()=>orderFor(lines.length,seed));
  const complete=placed.length===lines.length;const r={wrong,listened:false,romanised:false};
@@ -143,14 +155,15 @@ function Order({child,auto,seed,onDone}:{child:boolean;auto:boolean;seed:number;
  const pick=(k:number)=>{if(k===placed.length){setPlaced(p=>[...p,k]);setMiss(null);}else{setWrong(w=>w+1);setMiss(k);}};
  return <>
   <Guide child={child}>{t(T.orderQ)}</Guide>
-  <ol className="sr-ordered">{placed.map(k=><li key={k}><StoryArt art={arts[k]!} className="sr-thumb"/><span lang="ur" dir="rtl" className="urdu">{lines[k]!.urdu}</span></li>)}</ol>
+  <ol className="sr-ordered">{placed.map(k=><li key={k}>{arts[k]&&<StoryArt art={arts[k]} className="sr-thumb"/>}<span lang="ur" dir="rtl" className="urdu">{lines[k]!.urdu}</span></li>)}</ol>
   {!complete&&<div className="sr-options">{shuffledLines.filter(k=>!placed.includes(k)).map(k=><Choice key={k} lang="ur" dir="rtl" className={`urdu ${miss===k?'il-shake':''}`} off={false} state="" onPick={()=>pick(k)}>{lines[k]!.urdu}</Choice>)}</div>}
   {complete?<FeedbackPanel good>{t(T.ordered)}</FeedbackPanel>:miss!==null?<FeedbackPanel good={false}>{t(T.notNext)}</FeedbackPanel>:null}
   <ActionBar ready={complete} counting={counting} delay={delayFor(child)} onNext={()=>onDone(r)}/>
  </>;
 }
 
-function ReadingDone({results,onAgain}:{results:ReadResult[];onAgain:()=>void}){
+function ReadingDone({results,onAgain,exit}:{results:ReadResult[];onAgain:()=>void;exit?:((finished:boolean)=>void)|undefined}){
+ const{story,lines,arts}=useReading();
  const{t}=useProgress();
  useEffect(()=>{const h=document.querySelector<HTMLElement>('.il-done h1');if(h){h.tabIndex=-1;h.focus();}},[]);
  const of=(k:ReadTask['kind'])=>results.filter(r=>r.kind===k);const order=of('order')[0];
@@ -158,9 +171,9 @@ function ReadingDone({results,onAgain}:{results:ReadResult[];onAgain:()=>void}){
  return <div className="onboarding il-done"><Mascot/><PageTitle title={t(T.doneTitle)} subtitle={t(T.preview)}/>
   <section className="il-summary"><h2>{t(T.lines)}</h2><ul>{of('read').map(r=>{const review=of('find').find(f=>f.line===r.line);
    const parts=[r.wrong?n(T.meaningAfter,r.wrong):t(T.meaningFirst),r.listened&&t(T.listened),r.romanised&&t(T.romanised),review&&`${t(T.review)}: ${review.wrong?n(T.rightAfter,review.wrong):t(T.rightFirst)}`].filter(Boolean);
-   return <li key={r.line}><StoryArt art={arts[r.line]!} className="sr-thumb"/><span><strong lang="ur" dir="rtl" className="urdu sr-sum-line">{lines[r.line]!.urdu}</strong><small>{independent(r)&&<span className="sr-tag">{t(T.ownTag)}</span>}{parts.join(' · ')}</small></span></li>;})}</ul>
+   return <li key={r.line}>{(a=>a&&<StoryArt art={a} className="sr-thumb"/>)(arts[r.line])}<span><strong lang="ur" dir="rtl" className="urdu sr-sum-line">{lines[r.line]!.urdu}</strong><small>{independent(r)&&<span className="sr-tag">{t(T.ownTag)}</span>}{parts.join(' · ')}</small></span></li>;})}</ul>
    {order&&<><h2>{t(T.orderRow)}</h2><p className="jl-sub">{order.wrong?n(T.rightAfter,order.wrong):t(T.rightFirst)}</p></>}
    <p className="jl-sub">{t(T.choiceNote)}</p></section>
-  <div className="hw-actions"><Button variant="outline" size="lg" onClick={onAgain}>{t(T.readAgain)}</Button><Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button></div>
+  <div className="hw-actions"><Button variant="outline" size="lg" onClick={onAgain}>{t(T.readAgain)}</Button>{exit?<Button variant="learn" size="lg" onClick={()=>exit(true)}>{t(T.back)}</Button>:<Button asChild variant="learn" size="lg"><Link to="/practice">{t(T.back)}</Link></Button>}</div>
  </div>;
 }
