@@ -18,6 +18,7 @@ import { Shell } from "../components/alif/shell";
 import { registerOfflineShell } from "../lib/pwa";
 import { Toaster } from "../components/ui/sonner";
 import {ReportPronunciation} from '@/components/alif/report-pronunciation';
+import {reviewBuild} from '@/lib/review';
 
 function NotFoundComponent() {
   return (
@@ -87,6 +88,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Alif — Learn Urdu" },
       { name: "description", content: "Learn to read and write Urdu with Alif, your friendly learning buddy." },
       { name: "theme-color", content: "#149F91" },
+      // The tester preview is shared by link only: search engines must not list it.
+      ...(reviewBuild ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
