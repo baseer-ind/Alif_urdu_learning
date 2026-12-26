@@ -614,3 +614,4 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .trace-canvas{display:block;width:100%;max-width:420px;aspect-ratio:320/260;margin:.5rem auto;border-radius:1.25rem;background:var(--card);border:2px dashed color-mix(in oklab,var(--primary) 30%,transparent);color:var(--primary);cursor:crosshair;transition:border-color .3s,box-shadow .3s}
 .trace-canvas.good{border-style:solid;border-color:var(--primary);box-shadow:0 0 0 6px color-mix(in oklab,var(--primary) 15%,transparent)}
 .trace-skip{display:block;margin:.25rem auto 0}
+.backup-actions{display:flex;flex-wrap:wrap;gap:.5rem}.backup-actions label{cursor:pointer}
