@@ -17,6 +17,7 @@ import {planDayOfLesson,planCopy} from '@/lib/plan';
 import {acceptsLetter,letterQuestion,seedOf} from '@/lib/quiz';
 import {explainMistake,findOptions,markOf,markText} from '@/lib/letter-marks';
 import {levelOf,recordAttempt,type ExerciseKind} from '@/lib/mastery';
+import {withheld} from '@/lib/pronunciation'; // no listening task while a letter's recording is withheld
 import {getAudioFailures,getAudioStarts,isUrduAudioPlaying,subscribeUrduAudio} from '@/lib/urdu-audio';
 import {useFinish} from '@/lib/lesson-finish';
 import {JourneyContext} from '@/lib/journey-context';
@@ -62,7 +63,7 @@ const mayAutoplay=()=>typeof navigator!=='undefined'&&Boolean((navigator as Navi
 export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  const{progress,setProgress,t}=useProgress();const{finish}=useFinish(day);const journey=useContext(JourneyContext);
  const child=progress.learner!=='adult';
- const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},{type:'listen',letter:l}] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
+ const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},...(withheld(getLetter(l).glyph)?[]:[{type:'listen',letter:l}])] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
  const[at,setAt]=useState(0);const[done,setDone]=useState<number|null>(null);const[auto,setAuto]=useState(readAuto);
  const missed=useRef(new Set<number>());const finished=useRef(false);const stepRef=useRef<HTMLDivElement>(null);
  // After any move to a new step (automatic or not) put focus on its prompt, so keyboard and screen-reader users start there.

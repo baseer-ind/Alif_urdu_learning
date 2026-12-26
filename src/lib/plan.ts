@@ -3,6 +3,7 @@ import {curriculum,dayPlan,dayInfo,type Item} from './curriculum';
 import {stories,storyTask,type StorySentence} from './stories';
 import {isDue,levelOf,type Skill} from './mastery';
 import {buildPool} from './joining';
+import {withheld} from './pronunciation';
 
 // The 3-month plan. Part 1 (days 1-30) is the 30-day basics challenge, lessons
 // 1-36. Part 2 (days 31-60) is reading: lessons 37-55 with practice days spread
@@ -28,7 +29,8 @@ export const partOf = (day:number):Part => day<=30?1:day<=60?2:3;
 
 const itemsOf = (lesson:number):Item[] => {const d=curriculum[lesson-1];return d&&d.kind!=='letters'?d.items:[];};
 const bare = (s:string) => s.replace(/[\u064B-\u065F\u0670]/g,'');
-const isWord = (it:Item) => !/[\s،]/.test(it.main.trim()) && bare(it.main).length>=2 && it.main.length<=8;
+// Dictation words: one short word whose recording is not withheld (dictation needs the sound).
+const isWord = (it:Item) => !/[\s،]/.test(it.main.trim()) && bare(it.main).length>=2 && it.main.length<=8 && !withheld(it.main);
 const isReviewable = (it:Item) => bare(it.main).length>=2 && it.main.length<=60;
 const isShortSentence = (it:Item) => /\s/.test(it.main) && it.main.length>=10 && it.main.length<=60;
 // Deterministic spread: take `n` items from `pool`, stepping through it from a day-based offset.
@@ -134,7 +136,8 @@ export function activityDone(a:Activity,day:number,p:Progress):boolean {
 // Word building and story understanding joined the plan later: a day finished before then (its other
 // activities done and the learner already working on a later day) stays finished, so no later day relocks.
 const added = (a:Activity) => a.kind==='build'||a.kind==='understand'||a.kind==='trace';
-const movedOn = (day:number,p:Progress) => plan.some(e=>e.day>day&&e.activities.some(a=>!added(a)&&activityDone(a,e.day,p)));
+// Stories can be read early from the Stories tab, so only lessons and practice show the learner had moved on.
+const movedOn = (day:number,p:Progress) => plan.some(e=>e.day>day&&e.activities.some(a=>!added(a)&&a.kind!=='story'&&activityDone(a,e.day,p)));
 export const dayComplete = (day:number,p:Progress) => {const d=planDay(day);if(!d)return false;
  return d.activities.every(a=>activityDone(a,day,p))||(d.activities.some(added)&&d.activities.every(a=>added(a)||activityDone(a,day,p))&&movedOn(day,p));};
 export const dayUnlocked = (day:number,p:Progress) => Number.isInteger(day)&&day>=1&&day<=planDays&&(day===1||dayComplete(day-1,p)||dayComplete(day,p));

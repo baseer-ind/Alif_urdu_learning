@@ -155,3 +155,10 @@ describe('letters in personal revision', () => {
     expect(personalize('dictation', planned, skills, '2026-12-22').some(it => it.main === 'ث')).toBe(false);
   });
 });
+
+describe('withheld recordings in the plan', () => {
+  it('never dictates a word whose recording is withheld', async () => {
+    const {withheld} = await import('@/lib/pronunciation');
+    for (const d of plan) for (const a of d.activities) if (a.kind === 'dictation') for (const it of a.items) expect(withheld(it.main), it.main).toBe(false);
+  });
+});

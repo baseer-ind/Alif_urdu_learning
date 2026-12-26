@@ -14,3 +14,12 @@ describe('Stars, milestones and saved preferences',()=>{
  it('accepts only original avatar options',()=>{expect(validAvatar('panda')).toBe('panda');expect(validAvatar('unknown')).toBeUndefined();});
  it('preserves Urdu instructions and selected avatar without resetting XP',()=>{const p=normalizeProgress({...initialProgress,language:'ur',avatar:'frog',xp:120,tasks:['story:one:complete']});expect(p.language).toBe('ur');expect(p.avatar).toBe('frog');expect(p.xp).toBe(120);expect(p.tasks).toEqual(['story:one:complete']);expect(translate(copy.listen,'ur')).toBe('سنیں');});
 });
+describe('skill badges', () => {
+  it('counts only first-try recall from memory, not guided builds or mistakes', async () => {
+    const {recordAttempt} = await import('@/lib/mastery');
+    let skills = recordAttempt(undefined, 'word:پانی', {kind: 'build', wrong: 0, hints: 0}, '2026-12-20'); // guided
+    skills = recordAttempt(skills, 'word:چاند', {kind: 'recall', wrong: 1, hints: 0}, '2026-12-20'); // recall with a mistake
+    skills = recordAttempt(skills, 'word:کتاب', {kind: 'recall', wrong: 0, hints: 0}, '2026-12-20'); // independent recall
+    expect(milestones({...initialProgress, skills}).find(b => b.id === 'recall-10')?.current).toBe(1);
+  });
+});

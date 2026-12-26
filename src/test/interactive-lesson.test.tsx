@@ -160,19 +160,19 @@ describe('interactive letter lesson',()=>{
  });
 
  it('gives the match game a tap-only path and explains a wrong pair',async()=>{
-  seed();render(<ProgressProvider><LetterLesson day={2} indices={[idx('ت'),idx('ٹ')]}/></ProgressProvider>);await act(async()=>{});
+  seed();render(<ProgressProvider><LetterLesson day={2} indices={[idx('ب'),idx('پ')]}/></ProgressProvider>);await act(async()=>{});
   // Walk to the match step with Continue only (auto-continue on, but each step answered after a mistake-free click).
   localStorage.setItem('alif-auto-continue','0');
   const go=()=>fireEvent.click(screen.getByRole('button',{name:/Continue|Find/}));
-  for(const g of ['ت','ٹ']){go();fireEvent.click(tile(g));go();
+  for(const g of ['ب','پ']){go();fireEvent.click(tile(g));go();
    const right=screen.getAllByRole('button').filter(b=>b.getAttribute('lang')==='ur');fireEvent.click(right.find(b=>b.textContent===g)!);go();}
   expect(screen.getByText(/Match each letter to its name/)).toBeTruthy();
-  fireEvent.click(tile('ت'));fireEvent.click(screen.getByRole('button',{name:/Tte/}));
-  expect(within(screen.getByRole('status')).getByText(/ت is Te, not Tte/)).toBeTruthy();
+  fireEvent.click(tile('ب'));fireEvent.click(screen.getByRole('button',{name:/Pe/}));
+  expect(within(screen.getByRole('status')).getByText(/ب is Be, not Pe/)).toBeTruthy();
   // A matched pair is finished: tapping it again selects nothing.
-  fireEvent.click(tile('ت'));fireEvent.click(screen.getByRole('button',{name:/^Te/}));
-  expect(tile('ت').getAttribute('aria-disabled')).toBe('true');
-  fireEvent.click(tile('ت'));expect(tile('ت').getAttribute('aria-pressed')).toBe('false');
+  fireEvent.click(tile('ب'));fireEvent.click(screen.getByRole('button',{name:/^Be/}));
+  expect(tile('ب').getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(tile('ب'));expect(tile('ب').getAttribute('aria-pressed')).toBe('false');
  });
  const toListen=async()=>{localStorage.setItem('alif-auto-continue','0');seed();await start();fireEvent.click(tile('ت'));fireEvent.click(screen.getByRole('button',{name:/Continue/}));expect(screen.getByText(/Which letter makes this sound/)).toBeTruthy();};
  const saved=()=>(JSON.parse(localStorage.getItem(progressKey)!) as Progress).skills?.['letter:ت'];
