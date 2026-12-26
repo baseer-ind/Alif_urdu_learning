@@ -3,7 +3,7 @@ import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partC
 import {initialProgress,totalLessons,challengeLessons,certificateTask,type Progress} from '@/lib/learning';
 import {seededAudioTexts} from '@/lib/urdu-tts-content';
 import {storyTask,stories} from '@/lib/stories';
-import {planDay,personalize,wordSkill} from '@/lib/plan';
+import {planDay,personalize,skillOf} from '@/lib/plan';
 import {curriculum,type Item} from '@/lib/curriculum';
 import {recordAttempt} from '@/lib/mastery';
 
@@ -113,11 +113,11 @@ describe('personal revision', () => {
   });
   it('brings a word answered wrongly back first, keeping the activity length', () => {
     const missed = curriculum.flatMap(d => d.kind === 'letters' ? [] : d.items).find(it => it.main === 'بازار')!;
-    const skills = recordAttempt(undefined, wordSkill(missed), {kind: 'recall', wrong: 1, hints: 0}, '2026-12-21');
+    const skills = recordAttempt(undefined, skillOf(missed), {kind: 'recall', wrong: 1, hints: 0}, '2026-12-21');
     const out = personalize('dictation', planned('dictation'), skills, '2026-12-22');
     expect(out[0]!.main).toBe('بازار');
     expect(out).toHaveLength(planned('dictation').length);
-    expect(personalize('dictation', planned('dictation'), recordAttempt(undefined, wordSkill(missed), {kind: 'recall', wrong: 0, hints: 0}, '2026-12-21'), '2026-12-22')[0]!.main).not.toBe('بازار'); // right first time: due in 2 days, not yet
+    expect(personalize('dictation', planned('dictation'), recordAttempt(undefined, skillOf(missed), {kind: 'recall', wrong: 0, hints: 0}, '2026-12-21'), '2026-12-22')[0]!.main).not.toBe('بازار'); // right first time: due in 2 days, not yet
   });
 });
 
@@ -139,5 +139,19 @@ describe('word building and understanding in the plan', () => {
     const next = plan.find(x => x.day > d.day && x.activities[0]?.kind === 'lesson')!;
     const lesson = (next.activities[0] as {lesson: number}).lesson;
     expect(dayComplete(d.day, {...p, completed: [lesson]})).toBe(true); // learner had moved on
+  });
+});
+
+describe('letters in personal revision', () => {
+  it('brings a letter answered wrongly back into review, with look-alike choices', async () => {
+    const {letterChoices} = await import('@/lib/plan');
+    const practiceDay = plan.find(d => d.activities.some(a => a.kind === 'review'))!;
+    const planned = (practiceDay.activities.find(a => a.kind === 'review') as {items: Item[]}).items;
+    const skills = recordAttempt(undefined, 'letter:ث', {kind: 'find', wrong: 2, hints: 0}, '2026-12-21');
+    const out = personalize('review', planned, skills, '2026-12-22');
+    expect(out[0]!.main).toBe('ث');
+    expect(skillOf(out[0]!)).toBe('letter:ث');
+    expect(letterChoices(out[0]!).map(l => l.main)).toEqual(['ج', 'ٹ']);
+    expect(personalize('dictation', planned, skills, '2026-12-22').some(it => it.main === 'ث')).toBe(false);
   });
 });

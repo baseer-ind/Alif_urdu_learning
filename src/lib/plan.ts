@@ -1,4 +1,4 @@
-import {text,award,localDate,unlocked,challengeComplete,challengeLessons,totalLessons,type Progress,type Text} from './learning';
+import {letters,type Letter,text,award,localDate,unlocked,challengeComplete,challengeLessons,totalLessons,type Progress,type Text} from './learning';
 import {curriculum,dayPlan,dayInfo,type Item} from './curriculum';
 import {stories,storyTask,type StorySentence} from './stories';
 import {isDue,levelOf,type Skill} from './mastery';
@@ -18,7 +18,8 @@ export type Activity =
  | {kind:'dictation'; items:Item[]}
  | {kind:'check'; items:Item[]}
  | {kind:'build'; words:string[]}     // join letters into words, guided then from memory
- | {kind:'understand'; id:string};   // read a story's lines for meaning, then put it in order
+ | {kind:'understand'; id:string}
+ | {kind:'trace'; glyphs:string[]};     // write over each new letter   // read a story's lines for meaning, then put it in order
 export type PlanDay = {day:number; part:Part; activities:Activity[]; paper:Text};
 
 export const planDays = 90;
@@ -51,13 +52,22 @@ function practice(lastLesson:number,day:number):Activity[] {
 }
 // Personal revision: on a practice day, up to half the slots go to this learner's own due or weak
 // words (wrong answers come back the next day, then at growing intervals); the rest stay as planned.
-export const wordSkill = (it:Item) => `word:${it.main}`;
-export const recordable = (it:Item) => wordSkill(it).length<=40; // the saved-progress limit for record names
+// Letters come back as their letter name; one record per letter, shared with the letter lessons.
+const allSame = (s:string) => text(s,s,s,s,s,s);
+export const letterItem = (l:Letter):Item => ({main:l.glyph,sub:l.name,gloss:allSame(`${l.name} · ${l.sound}`)});
+export const isLetter = (it:Item) => letters.some(l=>l.glyph===it.main);
+export const skillOf = (it:Item) => `${isLetter(it)?'letter':'word'}:${it.main}`;
+export const recordable = (it:Item) => skillOf(it).length<=40; // the saved-progress limit for record names
+// Wrong choices for a letter: its neighbours in the alphabet, which are mostly its look-alikes (ب پ ت ٹ ث).
+export function letterChoices(it:Item):Item[] {
+ const i=letters.findIndex(l=>l.glyph===it.main);
+ return [letters[i+1]??letters[i-2],letters[i-1]??letters[i+2]].filter((l):l is Letter=>Boolean(l)).map(letterItem);
+}
 export function personalize(kind:'review'|'dictation',planned:Item[],skills:Record<string,Skill>|undefined,today:string):Item[] {
  if(!skills)return planned;
- const fits=kind==='dictation'?isWord:isReviewable;
- const pool=[...new Map(curriculum.flatMap(d=>d.kind==='letters'?[]:d.items).map(it=>[it.main,it])).values()];
- const weak=pool.filter(it=>fits(it)&&recordable(it)).map(it=>({it,s:skills[wordSkill(it)]})).filter(({s})=>s&&(isDue(s,today)||(s.wrong>0&&levelOf(s)<=1)))
+ const fits=kind==='dictation'?isWord:(it:Item)=>isReviewable(it)||isLetter(it);
+ const pool=[...new Map([...curriculum.flatMap(d=>d.kind==='letters'?[]:d.items),...(kind==='review'?letters.map(letterItem):[])].map(it=>[it.main,it])).values()];
+ const weak=pool.filter(it=>fits(it)&&recordable(it)).map(it=>({it,s:skills[skillOf(it)]})).filter(({s})=>s&&(isDue(s,today)||(s.wrong>0&&levelOf(s)<=1)))
   .sort((a,b)=>Number(isDue(b.s,today))-Number(isDue(a.s,today))||a.s!.due.localeCompare(b.s!.due)||levelOf(a.s)-levelOf(b.s)).map(x=>x.it).slice(0,Math.ceil(planned.length/2));
  return [...weak,...planned.filter(it=>!weak.some(w=>w.main===it.main))].slice(0,planned.length);
 }
@@ -73,7 +83,8 @@ const paper = {
 
 function build():PlanDay[] {
  const days:PlanDay[]=[];
- dayPlan.forEach((lessons,k)=>{const day=k+1;const acts:Activity[]=lessons.map(lesson=>({kind:'lesson',lesson}));if(day===30)acts.push(check([34,35,36],day));
+ dayPlan.forEach((lessons,k)=>{const day=k+1;const acts:Activity[]=lessons.map(lesson=>({kind:'lesson',lesson}));
+  const glyphs=lessons.flatMap(l=>{const d=curriculum[l-1];return d?.kind==='letters'?d.letters.map(i=>letters[i]!.glyph):[];});if(glyphs.length)acts.push({kind:'trace',glyphs});if(day===30)acts.push(check([34,35,36],day));
   days.push({day,part:1,activities:acts,paper:day===30?paper.check:lessons.every(l=>l<=22)?paper.letters:paper.sentences});});
  // Parts 2 and 3: content on two days of every three, practice on the third.
  const fill=(first:number,content:(number|string)[],checkLessons:number[]):void=>{
@@ -108,7 +119,7 @@ export const plan:PlanDay[] = build();
  }
 }
 
-export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand') => `day-${day}:${kind}`;
+export const dayTask = (day:number,kind:'review'|'dictation'|'check'|'paper'|'story'|'build'|'understand'|'trace') => `day-${day}:${kind}`;
 // Day tasks count toward the streak like lessons do.
 export function awardDayTask(p:Progress,task:string,xp:number,date=localDate()):Progress {const next=award(p,task,xp);return next.dates.includes(date)?next:{...next,dates:[...next.dates,date]};}
 export const planDay = (day:number):PlanDay|undefined => plan[day-1];
@@ -122,7 +133,7 @@ export function activityDone(a:Activity,day:number,p:Progress):boolean {
 // The notebook task is encouraged but never blocks the next day.
 // Word building and story understanding joined the plan later: a day finished before then (its other
 // activities done and the learner already working on a later day) stays finished, so no later day relocks.
-const added = (a:Activity) => a.kind==='build'||a.kind==='understand';
+const added = (a:Activity) => a.kind==='build'||a.kind==='understand'||a.kind==='trace';
 const movedOn = (day:number,p:Progress) => plan.some(e=>e.day>day&&e.activities.some(a=>!added(a)&&activityDone(a,e.day,p)));
 export const dayComplete = (day:number,p:Progress) => {const d=planDay(day);if(!d)return false;
  return d.activities.every(a=>activityDone(a,day,p))||(d.activities.some(added)&&d.activities.every(a=>added(a)||activityDone(a,day,p))&&movedOn(day,p));};
@@ -171,6 +182,8 @@ export const planCopy = {
  review:text('Review','दोहराई','مراجعة','পুনরালোচনা','Repaso','دہرائی'),
  build:text('Build words','शब्द बनाएँ','ركّب الكلمات','শব্দ গড়ো','Forma palabras','الفاظ بنائیں'),
  buildSub:text('Join letters into words: first with help, then from memory.','अक्षर जोड़कर शब्द बनाएँ: पहले मदद से, फिर याद से।','صِل الحروف لتكوّن كلمات: أولًا بمساعدة، ثم من الذاكرة.','অক্ষর জুড়ে শব্দ বানাও: আগে সাহায্য নিয়ে, পরে মনে রেখে।','Une letras para formar palabras: primero con ayuda, luego de memoria.','حروف جوڑ کر الفاظ بنائیں: پہلے مدد سے، پھر یاد سے۔'),
+ trace:text('Trace the letters','अक्षरों पर लिखें','تتبّع الحروف','অক্ষরের ওপর লেখো','Repasa las letras','حروف پر لکھیں'),
+ traceSub:text('Write over each new letter with your finger.','हर नए अक्षर के ऊपर उंगली से लिखें।','اكتب فوق كل حرف جديد بإصبعك.','প্রতিটি নতুন অক্ষরের ওপর আঙুল দিয়ে লেখো।','Escribe con el dedo sobre cada letra nueva.','ہر نئے حرف کے اوپر انگلی سے لکھیں۔'),
  understand:text('Read and understand','पढ़ें और समझें','اقرأ وافهم','পড়ো ও বোঝো','Lee y comprende','پڑھیں اور سمجھیں'),
  understandSub:text('Read each line for its meaning, then put the story in order.','हर पंक्ति का अर्थ समझें, फिर कहानी को क्रम में लगाएँ।','اقرأ كل سطر لتفهم معناه، ثم رتّب القصة.','প্রতিটি লাইনের অর্থ বোঝো, তারপর গল্প সাজাও।','Lee cada línea por su significado y luego ordena el cuento.','ہر سطر کا مطلب سمجھیں، پھر کہانی ترتیب میں لگائیں۔'),
  reviewSub:text('Read the word, then choose what it means.','शब्द पढ़ें, फिर उसका अर्थ चुनें।','اقرأ الكلمة ثم اختر معناها.','শব্দটি পড়ো, তারপর তার অর্থ বেছে নাও।','Lee la palabra y elige qué significa.','لفظ پڑھیں، پھر اس کا معنی چنیں۔'),

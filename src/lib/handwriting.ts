@@ -69,3 +69,18 @@ export function parseAssist(raw:string|null):Record<string,Assist>{
 // Smooth ink: quadratic curves through the midpoints of the sampled points.
 export function inkPath(pts:Pt[]){if(!pts.length)return '';const [x0,y0]=pts[0]!;if(pts.length<3)return `M ${x0} ${y0} `+pts.map(p=>`L ${p[0]} ${p[1]}`).join(' ');
  let d=`M ${x0} ${y0}`;for(let i=1;i<pts.length-1;i++){const [x,y]=pts[i]!,[nx,ny]=pts[i+1]!;d+=` Q ${x} ${y} ${(x+nx)/2} ${(y+ny)/2}`;}const l=pts.at(-1)!;return d+` L ${l[0]} ${l[1]}`;}
+
+// Tracing over the font's own letter, for every letter: no stroke order or direction is claimed, only
+// whether the ink stays on the letter (inside) and how much of the letter, dots included, it covers.
+// mask: 1 where the letter is drawn, row by row, w x h. ink: the learner's points, already spaced ~2px apart.
+export function shapeScore(mask:Uint8Array,w:number,h:number,ink:Pt[],r=12):{inside:number;covered:number} {
+ const stamp=(grid:Uint8Array,x0:number,y0:number)=>{for(let y=Math.max(0,y0-r);y<=Math.min(h-1,y0+r);y++)for(let x=Math.max(0,x0-r);x<=Math.min(w-1,x0+r);x++)if((x-x0)**2+(y-y0)**2<=r*r)grid[y*w+x]=1;};
+ const near=new Uint8Array(w*h),inked=new Uint8Array(w*h);let letter=0,hit=0,on=0;
+ for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(mask[y*w+x])stamp(near,x,y);
+ for(const [x,y] of ink){const px=Math.round(x),py=Math.round(y);if(px<0||py<0||px>=w||py>=h)continue;stamp(inked,px,py);if(near[py*w+px])on++;}
+ for(let i=0;i<w*h;i++)if(mask[i]){letter++;if(inked[i])hit++;}
+ return {inside:ink.length?on/ink.length:0,covered:letter?hit/letter:0};
+}
+export const traceGood=(s:{inside:number;covered:number})=>s.inside>=.75&&s.covered>=.6;
+// Points every ~2px along a segment, so a fast stroke leaves no gaps.
+export const fill=(a:Pt,b:Pt):Pt[]=>{const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2));return Array.from({length:n},(_,k)=>[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n] as Pt);};
