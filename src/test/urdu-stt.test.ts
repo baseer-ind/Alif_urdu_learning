@@ -28,6 +28,7 @@ describe('Cloud speech-to-text endpoint', () => {
     expect(result.status).toBe(200);
     expect((await result.json()).transcript).toBe('');
     expect(JSON.parse(fetcher.mock.calls[0]?.[1].body).config.encoding).toBe('OGG_OPUS');
+    expect(JSON.parse(fetcher.mock.calls[0]?.[1].body).config.sampleRateHertz).toBe(48000); // Google reads no rate from Ogg (it sees 0)
     expect(fetcher.mock.calls[0]?.[0]).toContain('key=tts-key');
   });
   it('reports "not configured" with 503 and never calls Google when no key exists', async () => {
@@ -74,5 +75,23 @@ describe('Cloud speech-to-text endpoint', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Network failure')));
     const {handleUrduStt} = await import('@/lib/urdu-stt.server');
     expect((await handleUrduStt(request({audio}))).status).toBe(504);
+  });
+  it('sends no sample rate for browser WebM, and refuses Ogg-labelled audio that is not Ogg Opus', async () => {
+    vi.stubEnv('GOOGLE_STT_API_KEY', 'k');
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({results: []})));
+    vi.stubGlobal('fetch', fetcher);
+    const {handleUrduStt} = await import('@/lib/urdu-stt.server');
+    const webm = readFileSync('src/test/fixtures/chrome3.webm').toString('base64');
+    expect((await handleUrduStt(request({audio: webm, encoding: 'WEBM_OPUS'}))).status).toBe(200);
+    expect(JSON.parse(fetcher.mock.calls[0]?.[1].body).config).not.toHaveProperty('sampleRateHertz');
+    expect((await handleUrduStt(request({audio: webm, encoding: 'OGG_OPUS'}))).status).toBe(400);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it('reads the Ogg Opus rate from OpusHead, falling back to 48 kHz for rates Google does not take', async () => {
+    const {oggOpusRate} = await import('@/lib/audio-duration');
+    const ogg = new Uint8Array(readFileSync('src/test/fixtures/short3.ogg'));
+    const withRate = (hz: number) => {const b = ogg.slice(); const p = Buffer.from(b).indexOf('OpusHead') + 12; new DataView(b.buffer).setUint32(p, hz, true); return oggOpusRate(b);};
+    expect([oggOpusRate(ogg), withRate(16000), withRate(44100), withRate(0)]).toEqual([48000, 16000, 48000, 48000]);
+    expect(oggOpusRate(new Uint8Array(readFileSync('src/test/fixtures/chrome3.webm')))).toBeUndefined();
   });
 });

@@ -48,6 +48,20 @@ function oggSeconds(b: Uint8Array): number | undefined {
   return undefined;
 }
 
+// Ogg Opus: Google reads no sample rate from an Ogg file (it reports 0), so the server sends one.
+// The OpusHead header holds the recorder's input rate; Opus decodes at any supported rate, so an
+// unsupported input rate (for example 44100) falls back to Opus's native 48 kHz. Undefined: not Ogg Opus.
+const googleOpusRates = [8000, 12000, 16000, 24000, 48000];
+export function oggOpusRate(b: Uint8Array): number | undefined {
+  if (String.fromCharCode(...b.subarray(0, 4)) !== 'OggS') return undefined; // WebM also embeds an OpusHead
+  for (let p = 0; p + 16 <= Math.min(b.length, 4096); p++) {
+    if (String.fromCharCode(...b.subarray(p, p + 8)) !== 'OpusHead') continue;
+    const rate = (b[p + 12]! | b[p + 13]! << 8 | b[p + 14]! << 16 | b[p + 15]! << 24) >>> 0;
+    return googleOpusRates.includes(rate) ? rate : 48000;
+  }
+  return undefined;
+}
+
 export function audioSeconds(bytes: Uint8Array): number | undefined {
   if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return webmSeconds(bytes);
   if (bytes[0] === 0x4f && bytes[1] === 0x67 && bytes[2] === 0x67 && bytes[3] === 0x53) return oggSeconds(bytes);
