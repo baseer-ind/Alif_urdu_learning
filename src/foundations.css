@@ -795,3 +795,5 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .review-session .question-card{text-align:center}
 .review-session .item-quiz-main{text-align:center}.review-session .item-quiz-main:not(.sentence){font-size:clamp(44px,14vw,72px)}
 .review-session .question-card>.listen-pill,.review-session .hint-button{margin:0 4px 12px}
+.consent-row{display:flex;align-items:flex-start;gap:12px;margin-top:12px;min-height:44px;font-weight:700;line-height:1.5;cursor:pointer}
+.consent-row input{width:22px;height:22px;margin-top:2px;accent-color:var(--primary);flex-shrink:0}

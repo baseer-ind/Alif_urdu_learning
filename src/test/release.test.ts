@@ -62,6 +62,20 @@ describe('tester access to paid speech routes',()=>{
   expect((await handleUrduTts(body({text:'ا'}))).status).toBe(401);
   expect((await handleUrduStt(body({audio:'A'.repeat(200)}))).status).toBe(401);
  });
+ it('in production, refuses the speech check without adult consent and never calls Google',async()=>{
+  vi.stubEnv('PREVIEW_ACCESS_CODE','');vi.stubEnv('GOOGLE_STT_API_KEY','k');const google=vi.fn();vi.stubGlobal('fetch',google);
+  const {handleUrduStt}=await import('@/lib/urdu-stt.server');
+  const audio=readFileSync('src/test/fixtures/short3.ogg').toString('base64');
+  expect((await handleUrduStt(new Request('http://x',{method:'POST',body:JSON.stringify({audio})}))).status).toBe(403);
+  expect((await handleUrduStt(new Request('http://x',{method:'POST',headers:{'x-alif-cloud-consent':'adult'},body:JSON.stringify({audio:readFileSync('src/test/fixtures/long17.ogg').toString('base64')})}))).status).toBe(413);
+  expect(google).not.toHaveBeenCalled();vi.unstubAllGlobals();
+ });
+ it('uses the cloud check only for an adult who turned it on',async()=>{
+  const {cloudAllowed,cloudConsentKey}=await import('@/lib/urdu-stt-client');
+  const as=(learner:string,consent:boolean)=>{localStorage.setItem('alif-progress-v1',JSON.stringify({learner}));if(consent)localStorage.setItem(cloudConsentKey,'yes');else localStorage.removeItem(cloudConsentKey);return cloudAllowed();};
+  expect([as('adult',true),as('adult',false),as('teen',true),as('child',true)]).toEqual([true,false,false,false]);
+  localStorage.clear();
+ });
  it('counts paid calls per day and kind, refuses past the limit, and fails closed without the database',async()=>{
   vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');const {previewOverLimit,previewLimits}=await import('@/lib/preview-access.server');
   const g=globalThis as {__env__?:unknown};const before=g.__env__;
@@ -76,7 +90,7 @@ describe('tester access to paid speech routes',()=>{
    expect(await previewOverLimit('stt',new Date('2026-12-22T00:00:01Z'))).toBeNull(); // new UTC day
    g.__env__={PREVIEW_USAGE:{prepare:()=>({bind:()=>({first:async()=>{throw new Error('down');}})})}};
    expect((await previewOverLimit('tts',day))?.status).toBe(503);
-   vi.stubEnv('PREVIEW_ACCESS_CODE','');expect(await previewOverLimit('stt',day)).toBeNull(); // production: no limiter
+   vi.stubEnv('PREVIEW_ACCESS_CODE','');g.__env__={};expect((await previewOverLimit('stt',day))?.status).toBe(503); // production: limited too, closed without the database
   }finally{g.__env__=before;}
  });
  it('caps tester recordings near 15 s and checks the limit before calling Google',async()=>{
@@ -85,7 +99,7 @@ describe('tester access to paid speech routes',()=>{
   const g=globalThis as {__env__?:unknown};const before=g.__env__;g.__env__={};
   const fetchSpy=vi.spyOn(globalThis,'fetch');
   try{
-   const post=(audio:string)=>handleUrduStt(new Request('http://x',{method:'POST',headers:{'x-alif-access-key':'tester-code-123'},body:JSON.stringify({audio})}));
+   const post=(audio:string)=>handleUrduStt(new Request('http://x',{method:'POST',headers:{'x-alif-access-key':'tester-code-123','x-alif-cloud-consent':'adult'},body:JSON.stringify({audio})}));
    expect((await post('A'.repeat(previewMaxBase64+5000))).status).toBe(413);
    const fx=(f:string)=>readFileSync('src/test/fixtures/'+f).toString('base64');
    expect((await post('A'.repeat(200))).status).toBe(400); // not a recording

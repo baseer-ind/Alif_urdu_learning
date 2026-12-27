@@ -6,10 +6,10 @@ This is the one list of outstanding issues. New work should come from tester fee
 | # | Issue | Blocks | Owner |
 |---|---|---|---|
 | B1 | **The privacy page contact is a placeholder** ("[add your contact email]"). | Beta | You: give a contact address |
-| B2 | **Parental consent for child testers is not set up.** Also undecided: whether child testers may use the cloud pronunciation check, which sends a voice recording to Google. | Beta with children | You: decide (see `privacy-security-review.md`) |
+| B2 | **Parental consent records** for child testers (India: under 18) are kept outside the app. The app side is done: no cloud recording for children or teens, and an adult opt-in. | Beta with children | You: collect and keep the consent forms |
 | B3 | **Content permission:** written confirmation that the curriculum and story text from Nazarat Nashr-o-Isha'at, including the audio made from it, may be used in a free, private beta. Commercial use is separate and not assumed. | Beta; launch | You |
 | B4 | **No real-device run yet** of `device-checklists.md` on Android Chrome or iPhone Safari. | Beta sign-off | Testers |
-| B5 | **Production speech endpoints:** if the production Worker holds Google keys, `/api/public/urdu-stt` is callable with no code or limit. Nothing in PR 20 changes production, but merging would carry the same code. | Production merge only | You: check whether production has the keys, and set Google quotas (`narration-cost-and-abuse.md` §2) |
+| B5 | **Production speech endpoints are public and unlimited today** (checked live: both production hosts hold Google keys). PR 20 adds fail-closed daily limits and adult-only consent, but they take effect only once it is merged. | Now, until the merge | You: set daily quotas on the production Google keys in Google Cloud |
 
 ## Educational accuracy issues
 - **E1. 78 recordings withheld** (the pronunciation backlog, frozen). Learners hear nothing for those items, and no exercise depends on them (tested). Needs native-speaker recordings.

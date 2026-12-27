@@ -27,6 +27,7 @@ Thank you for testing Alif, a course for learning to read and write Urdu. This i
 ## Adults
 - If you already know some Urdu, try **Test out** on a day. Tell us if the test felt fair.
 - Note any instruction that got in your way, and whether a day fits in 10 minutes.
+- Optional: Profile → **Cloud pronunciation check**. Read what it sends before ticking it. It works only with the tester access code, which we give you separately.
 
 ## Parents
 - Watch one full session without helping, then fill in the questionnaire with your child.

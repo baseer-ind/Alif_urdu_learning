@@ -15,7 +15,7 @@ So far all testing has been automated in Chromium with phone emulation, so **non
 - [ ] Backup: download the file, clear site data (Settings → Apps → Chrome → Storage, or site settings), restore it, and check that progress is back.
 - [ ] With the system font size at its largest setting, text still fits and nothing overlaps.
 - [ ] TalkBack: the main buttons on home, a day and Revise have spoken labels.
-- [ ] Microphone (testers with the access code only): read-aloud asks for permission and works, and denying permission doesn't break the lesson.
+- [ ] Microphone: read-aloud asks for permission and works, and denying permission doesn't break the lesson. Adults with the access code: turn on "Cloud pronunciation check" in Profile and read one sentence. As Child or Teen, the option is not shown.
 
 ## iPhone: Safari
 - [ ] The preview opens; safe areas are respected (no content under the notch or the home bar).

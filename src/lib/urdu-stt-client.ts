@@ -5,6 +5,15 @@
 
 import {accessHeaders, reviewBuild} from './review';
 
+// The cloud check sends a voice recording to Google, so it is used only for an adult learner who turned it
+// on in Profile. Children (under 18 in India's DPDP Act) never send a recording: they use the browser's
+// own recognizer or record-and-compare.
+export const cloudConsentKey = 'alif-cloud-speech-consent';
+export function cloudAllowed(): boolean {
+  try {return localStorage.getItem(cloudConsentKey) === 'yes' && (JSON.parse(localStorage.getItem('alif-progress-v1') ?? '{}') as {learner?: string}).learner === 'adult';}
+  catch {return false;}
+}
+
 let cloudUnconfigured = false; // once the server answers 503, stop trying this session.
 // After a quota (429), server (5xx) or network failure, skip the cloud for a while so
 // the next attempt goes straight to the browser recognizer instead of paying to fail again.
@@ -25,7 +34,7 @@ function pickMime(): Picked | null {
 }
 
 export function cloudSttSupported(): boolean {
-  return !cloudBlocked()
+  return cloudAllowed() && !cloudBlocked()
     && typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
     && pickMime() !== null;
 }
@@ -140,7 +149,7 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
         try {
           res = await fetch('/api/public/urdu-stt', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json', ...accessHeaders()},
+            headers: {'Content-Type': 'application/json', 'x-alif-cloud-consent': 'adult', ...accessHeaders()},
             body: JSON.stringify({audio: base64, encoding: picked.encoding}),
             signal: AbortSignal.timeout(uploadTimeout),
           });

@@ -13,7 +13,10 @@
 - B3: confirm the content permission.
 
 **Before including children:**
-- B2: decide on parental consent and whether children may use the cloud speech check.
+- B2: parental consent forms, kept outside the app. The app side is done: children and teens never send a recording to the cloud.
+
+**Now, separate from the beta:**
+- B5: production's speech routes are public and unlimited today. Set daily quotas on the production Google keys.
 
 **Before sign-off:**
 - B4: run the device checklists on a real Android phone and a real iPhone.

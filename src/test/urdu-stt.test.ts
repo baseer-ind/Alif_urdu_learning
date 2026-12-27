@@ -1,7 +1,8 @@
 import {afterEach, describe, it, expect, vi} from 'vitest';
+import {readFileSync} from 'node:fs';
 
-const audio = 'A'.repeat(400); // valid base64 chars, within the size window
-const request = (body: unknown, raw?: string) => new Request('http://localhost/api/public/urdu-stt', {method: 'POST', body: raw ?? JSON.stringify(body)});
+const audio = readFileSync('src/test/fixtures/short3.ogg').toString('base64'); // a real 3 s recording: the server reads its length
+const request = (body: unknown, raw?: string) => new Request('http://localhost/api/public/urdu-stt', {method: 'POST', headers: {'x-alif-cloud-consent': 'adult'}, body: raw ?? JSON.stringify(body)});
 afterEach(() => {vi.unstubAllGlobals(); vi.unstubAllEnvs();});
 
 describe('Cloud speech-to-text endpoint', () => {

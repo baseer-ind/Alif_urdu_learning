@@ -37,6 +37,25 @@ jobs:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
       - run: bun run build
+      # Daily limits for the paid speech routes (free D1 table). The Worker refuses every paid
+      # speech call when this binding is missing (fail closed), so if this step cannot run
+      # (for example the token lacks D1 Edit), cloud speech stays off and learning is unaffected.
+      - name: Prepare usage limits
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          db=alif-usage
+          find_id() { bunx wrangler d1 list --json | jq -r --arg n "$db" '.[] | select(.name == $n) | .uuid'; }
+          id=$(find_id)
+          if [ -z "$id" ]; then bunx wrangler d1 create "$db" > /dev/null; id=$(find_id); fi
+          [ -n "$id" ]
+          jq --arg id "$id" --arg n "$db" '.d1_databases = [{binding: "PREVIEW_USAGE", database_name: $n, database_id: $id}]' \
+            .output/server/wrangler.json > wrangler.tmp && mv wrangler.tmp .output/server/wrangler.json
+          bunx wrangler d1 execute "$db" --remote --config .output/server/wrangler.json \
+            --command "CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind))" > /dev/null
+          echo "Usage database bound"
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

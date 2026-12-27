@@ -7,13 +7,14 @@ import {safeProviderMessage} from './safe-log';
 import {audioSeconds} from './audio-duration';
 import {previewDenied, previewMaxBase64, previewOverLimit} from './preview-access.server';
 
-const MAX_BASE64 = 1_400_000; // ~1 MB of Opus audio ≈ 15s of speech
-
 type Body = {audio?: unknown; encoding?: unknown};
 
 export async function handleUrduStt(request: Request): Promise<Response> {
   const denied = previewDenied(request); if (denied) return denied;
-  const max = process.env['PREVIEW_ACCESS_CODE'] ? previewMaxBase64 : MAX_BASE64; // tester preview: 15 s recordings
+  // Only adults who turned the check on send this (the app never does for under-18s). Not proof of age;
+  // the daily limit below is what bounds cost.
+  if (request.headers.get('x-alif-cloud-consent') !== 'adult') return Response.json({error: 'Cloud speech checking is only for adult learners who turned it on.'}, {status: 403});
+  const max = previewMaxBase64; // 15 s recordings
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > max + 4096) return Response.json({error: 'Recording is too large.'}, {status: 413});
   let body: Body;
@@ -29,7 +30,7 @@ export async function handleUrduStt(request: Request): Promise<Response> {
     return Response.json({error: 'Provide a short base64 audio recording.'}, {status: 400});
   }
   const encoding = body.encoding === 'OGG_OPUS' ? 'OGG_OPUS' : 'WEBM_OPUS';
-  if (process.env['PREVIEW_ACCESS_CODE']) { // tester preview: length read from the audio itself
+  { // length read from the audio itself, not trusted from the client
     const seconds = audioSeconds(Uint8Array.from(atob(audio), c => c.charCodeAt(0)));
     if (seconds === undefined) return Response.json({error: 'Send a WebM or Ogg Opus recording.'}, {status: 400});
     if (seconds > 15.5) return Response.json({error: 'Recordings can be at most 15 seconds.'}, {status: 413});

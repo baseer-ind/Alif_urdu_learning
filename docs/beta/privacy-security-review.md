@@ -18,32 +18,38 @@ There are no accounts, analytics, ads or third-party trackers in the code.
 
 **Privacy page:** updated in this checkpoint (preview only) to describe the cloud pronunciation check and the on-device data listed above. Production keeps its current text until a merge.
 
-## Children's privacy
-- Progress isn't collected, but a **child's voice recording is personal information** in the major frameworks: COPPA in the US, UK GDPR with the Age Appropriate Design Code, and EU GDPR. That applies whenever a child tester uses the cloud pronunciation check.
-- **DECISION 1:** where will the child testers live (which countries)? That decides which rules apply.
-- **DECISION 2:** pick one:
-  - (a) child testers don't get the tester access code, so no recordings leave the device (recommended for the beta, and needs no code change); or
-  - (b) collect written parental consent that covers sending recordings to Google.
-- **DECISION 3:** who signs the parental consent and tester agreement, and who keeps them?
-
+## Children's privacy (decided)
+- **Testers:** invited testers in India only. India's Digital Personal Data Protection Act, 2023 treats everyone under 18 as a child and requires verifiable parental consent before processing a child's personal data. Whether and how it applies to this beta needs qualified advice; this review doesn't settle that.
+- **No cloud voice recording for children or teens (enforced in code).**
+  - The cloud check is used only when the learner type is Adult **and** the learner has ticked "I am 18 or older and agree to send recordings" in Profile.
+  - For Child and Teen the option is hidden and never used, even if it was ticked earlier.
+  - The server refuses any recording without that adult consent flag.
+  - Limit: the age is self-declared on a shared device. The flag stops the app from sending a child's recording; it can't verify age.
+- **Parental consent records** are kept outside the app by you. The app stores no consent records.
 ## Content permissions
 - The curriculum and story text are credited to *Urdu Book 1*, Nazarat Nashr-o-Isha'at, Qadian.
 - **DECISION 4:** confirm in writing that the permission covers (i) a free, link-only beta, (ii) audio made from the text, and (iii) any future commercial use. The third is not assumed.
 - Google's terms for storing and redistributing synthesised audio have not been verified (see `narration-cost-and-abuse.md`).
 
 ## API security and usage limits
-- **Preview:**
-  - The speech routes answer only requests carrying the tester access code, compared on the server in constant time.
-  - Daily limits are shared through D1: 100 speech checks and 500 narration calls. Without the database, cloud speech is off.
-  - Recordings are capped at about 15 s, checked before any Google call.
-  - Tests are in `src/test/release.test.ts`. The code is never in the source code or the browser bundle; testers type it in.
-- **Production:** the code check and limits are switched off, because production has no access code.
-  - **DECISION 5 (before any merge):** confirm whether the production Worker has Google keys.
-  - If it does, the speech-check route is public and unlimited. Set Google Cloud quotas first (`narration-cost-and-abuse.md` §2, step 1).
-- **Preview visibility:** the learner app on the preview opens for anyone who has the link. Only cloud speech needs the code. This checkpoint stops search engines from indexing the preview (`noindex`).
-  - **DECISION 6:** is link-only enough for the beta? If not, Cloudflare Access (free for small teams) can put an email sign-in in front of the whole preview. That is a Cloudflare dashboard setting you would need to approve.
+- **Production today (`a13cf37`), checked live on 27 December 2026:**
+  - The narration route returned fresh Google audio for a curriculum letter on both `baseer-ind-alif-urdu-learning.ataulnadeem.workers.dev` and `urdu-steps-alif.lovable.app`. Its text is limited to the curriculum, but there's no limit on how many calls it takes.
+  - The speech-check route passed a non-audio request on to Google (the answer was "not available right now", 502).
+  - **So both production hosts hold Google keys, and both paid routes are public and unlimited.** That risk exists now, without any merge. Until PR 20 is merged, the only protection is the quotas you set on the API keys in Google Cloud (`narration-cost-and-abuse.md` §2, step 1). Set them now.
+- **Release candidate (PR 20), everywhere, production included:**
+  - **Daily limits:** 100 speech checks and 500 narration calls per UTC day, counted in a free D1 table. Narration served from the audio library or cache doesn't count.
+  - **Fail closed:** without the table, no paid call is made. Learning works as before: library audio, the device voice, or the browser's own recogniser.
+  - **Speech check:** only with the adult consent flag; recordings over 15 seconds are refused (the length is read from the audio itself); about 1 MB maximum.
+  - **Preview only:** the speech routes also need the tester access code, compared in constant time.
+  - **Production deploy:** `deploy.yml` creates and binds the table (`alif-usage`). That needs D1 Edit on the existing token. If it doesn't have it, the step is skipped and cloud speech stays off. The token isn't changed.
+  - **Lovable host:** the `lovable.app` copy isn't deployed by `deploy.yml`, so after a merge it has no table and its cloud speech turns off (fails closed).
+  - **Limit:** the counts are shared by all users, so someone abusing the routes can use up the day's budget. Cloud speech then pauses for everyone until 00:00 UTC and nothing else breaks. That's the accepted trade-off, with no paid services.
+  - Tests are in `src/test/release.test.ts`.
+- **Preview visibility:** the app opens for anyone who has the link. Search engines are told not to index it. Free Cloudflare Access steps are in `cloudflare-access.md`. They aren't applied, because they're an account change for you to approve.
 
-## Information needed from you
+## Information still needed from you
 1. A privacy contact email (blocker B1).
-2. Decisions 1–6 above.
-3. The tester list, and how the tester access code is handed out (never in chat or in the repository).
+2. Written content permission (blocker B3).
+3. Whether to apply Cloudflare Access (`cloudflare-access.md`).
+4. Google Cloud quotas on the production keys, now (see above).
+5. The tester list, and how the tester access code reaches adult testers. Never put it in chat or in the repository.
