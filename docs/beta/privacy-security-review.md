@@ -32,10 +32,8 @@ There are no accounts, analytics, ads or third-party trackers in the code.
 - Google's terms for storing and redistributing synthesised audio have not been verified (see `narration-cost-and-abuse.md`).
 
 ## API security and usage limits
-- **Production today (`a13cf37`), checked live on 27 December 2026:**
-  - The narration route returned fresh Google audio for a curriculum letter on both `baseer-ind-alif-urdu-learning.ataulnadeem.workers.dev` and `urdu-steps-alif.lovable.app`. Its text is limited to the curriculum, but there's no limit on how many calls it takes.
-  - The speech-check route passed a non-audio request on to Google (the answer was "not available right now", 502).
-  - **So both production hosts hold Google keys, and both paid routes are public and unlimited.** That risk exists now, without any merge. Until PR 20 is merged, the only protection is the quotas you set on the API keys in Google Cloud (`narration-cost-and-abuse.md` §2, step 1). Set them now.
+- **Production today (`a13cf37`):** both production hosts were found with Google keys and open, unlimited speech routes. The keys have since been removed from both hosts, which now answer "not available" (checked live). The `GOOGLE_*` GitHub secrets were deleted, so a production deploy installs no keys. The preview uses separate `PREVIEW_GOOGLE_*` secrets. Both keys are restricted to their own API. A ₹100 budget alert is set; it warns but doesn't cap spending.
+- **Google trial:** the account has not been upgraded. When the trial ends, Google stops answering, and the app already handles that: the audio library, lessons, stories and offline use don't depend on Google.
 - **Release candidate (PR 20), everywhere, production included:**
   - **Daily limits:** 100 speech checks and 500 narration calls per UTC day, counted in a free D1 table. Narration served from the audio library or cache doesn't count.
   - **Fail closed:** without the table, no paid call is made. Learning works as before: library audio, the device voice, or the browser's own recogniser.
