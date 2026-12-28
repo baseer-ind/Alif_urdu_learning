@@ -1,7 +1,7 @@
 # Alif Version 1 controlled beta: release readiness
 
 - **Beta link:** https://alif-preview-pr-20.ataulnadeem.workers.dev. Link-only, for your own testing; put Cloudflare Access in front before inviting others (`cloudflare-access.md`).
-- **Release candidate:** commit `fdd5e3f` (PR 20, unmerged). Features are frozen. See `checkpoint-and-rollback.md` for the tag, the deployment plan and rollback.
+- **Release candidate:** app code at commit `fdd5e3f` (PR 20, unmerged); later commits change only docs. Features are frozen. See `checkpoint-and-rollback.md` for the tag, the deployment plan and rollback.
 - **Production:** unchanged (`main` at `a13cf37`), with no Google keys.
 
 ## Verdict
@@ -13,16 +13,27 @@
 - The cloud speech check failed for Ogg recordings (Google saw sample rate 0). Fixed in `fdd5e3f` and verified with real Google calls. You confirmed microphone, recognition and feedback on your phone.
 - When the Google trial ends: lessons, stories, games, progress, offline use and the static audio library don't use Google. Narration falls back to the device voice and read-aloud to the browser's recognition.
 
-## Needs your approval or a person's review
-| # | Item | Who |
-|---|---|---|
-| B1 | Privacy contact email for the privacy page | You |
-| B3 | Written content permission: free beta and audio made from the text. Commercial use is not assumed. | You, with the rights holder |
-| B2 | Parental consent forms for testers under 18 (India), kept outside the app; qualified advice on the DPDP Act | You |
-| B4 | Device checklists: Android done by you; an iPhone (Safari) run is still needed | Testers |
-| E1–E5 | Educator review of content accuracy, and the 78 withheld pronunciations (silent; progress isn't blocked) | Urdu educator, during the beta |
-| — | Cloudflare Access on the preview before external testers | You (`cloudflare-access.md`) |
-| — | Approval to merge PR 20 and deploy production (`checkpoint-and-rollback.md`) | You |
+## Release checklist (everything still open)
+**Before inviting any external tester**
+- [ ] **B1. Privacy contact email:** decide it. I then add it to the privacy page (one line) and the consent drafts. *You*
+- [ ] **Cloudflare Access:** turn it on for the preview, following `cloudflare-access.md`. It's free for up to 50 users; add your own email first. *You*
+- [ ] **Consent drafts reviewed:** have a qualified person review `consent-and-information-drafts.md` against the DPDP Act, 2023. *You, with a legal reviewer*
+- [ ] **Feedback form:** create the free form from `feedback-questionnaire.md`, following the process in `tester-guide.md`. *You*
+- [ ] **Tester list** of 50 or fewer, invited from India. Give the tester access code to adults only. *You*
+
+**Before including children**
+- [ ] **B2. Parental consent forms:** signed and kept outside the app. *You*
+
+**During the beta**
+- [ ] **Educator:** find an Urdu educator and send `educator-review-pack.md`. Priorities: letters and joining rules, then curriculum accuracy, then the 78 silent items. *You*
+- [ ] **B4. iPhone Safari:** run the device checklist on an iPhone (`device-checklists.md`). Android is done. *A tester*
+- [ ] **Weekly triage:** sort feedback into `release-backlog.md`. *You, with me*
+
+**Before production (your approval)**
+- [ ] B1 done; educator blockers fixed; CI green.
+- [ ] Merge PR 20 and deploy, following the plan in `checkpoint-and-rollback.md`. *You approve*
+
+**Done:** B3 content permission (owner-confirmed; commercial use not assumed), B5 production Google exposure, the app side of B2, the Ogg speech fix, and the 90-day sweep at `fdd5e3f`.
 
 **Not claimed:** educational effectiveness, compatibility across devices, or legal compliance.
 

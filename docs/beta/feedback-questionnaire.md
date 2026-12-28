@@ -21,7 +21,7 @@ About 5 minutes. Choose one answer per scale: 1 = strongly disagree, 5 = strongl
 
 ## Pronunciation and audio
 10. The recorded Urdu sounded correct and natural. 1 2 3 4 5
-11. Did any word sound wrong? (Use **Report** in the app too.) ______
+11. Did any word sound wrong? Please list the words, with the day or story. ______
 12. Were you blocked because a word had no sound? yes / no. Where: ______
 
 ## Bugs

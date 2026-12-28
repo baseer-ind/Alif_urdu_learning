@@ -7,7 +7,7 @@ This is the one list of outstanding issues. New work should come from tester fee
 |---|---|---|---|
 | B1 | **The privacy page contact is a placeholder** ("[add your contact email]"). | Beta | You: give a contact address |
 | B2 | **Parental consent records** for child testers (India: under 18) are kept outside the app. The app side is done: no cloud recording for children or teens, and an adult opt-in. | Beta with children | You: collect and keep the consent forms |
-| B3 | **Content permission:** written confirmation that the curriculum and story text from Nazarat Nashr-o-Isha'at, including the audio made from it, may be used in a free, private beta. Commercial use is separate and not assumed. | Beta; launch | You |
+| ~~B3~~ | **Owner-confirmed (28 December 2026):** written permission covers digital learning content and audio. This was confirmed by the owner; I did not inspect the document. Commercial use is not assumed and needs separate confirmation before any paid launch. | n/a | Done (owner) |
 | B4 | **No real-device run yet** of `device-checklists.md` on Android Chrome or iPhone Safari. | Beta sign-off | Testers |
 | ~~B5~~ | **Resolved:** the keys were removed from both production hosts and both answer "not available" (verified live). The GitHub `GOOGLE_*` secrets were deleted, so a deploy installs no keys; the preview uses `PREVIEW_GOOGLE_*`. PR 20 also adds fail-closed limits. | n/a | Done |
 

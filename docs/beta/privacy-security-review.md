@@ -28,7 +28,8 @@ There are no accounts, analytics, ads or third-party trackers in the code.
 - **Parental consent records** are kept outside the app by you. The app stores no consent records.
 ## Content permissions
 - The curriculum and story text are credited to *Urdu Book 1*, Nazarat Nashr-o-Isha'at, Qadian.
-- **DECISION 4:** confirm in writing that the permission covers (i) a free, link-only beta, (ii) audio made from the text, and (iii) any future commercial use. The third is not assumed.
+- **Owner-confirmed (28 December 2026):** written permission covers digital learning content and audio. This rests on the owner's confirmation; the document itself was not inspected here.
+- **Commercial use is not assumed.** It needs separate written confirmation before any paid launch.
 - Google's terms for storing and redistributing synthesised audio have not been verified (see `narration-cost-and-abuse.md`).
 
 ## API security and usage limits
