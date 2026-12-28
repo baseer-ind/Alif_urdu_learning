@@ -31,6 +31,7 @@ import { Route as LessonReadRouteImport } from './routes/lesson.read'
 import { Route as LessonWriteRouteImport } from './routes/lesson.write'
 import { Route as ReviewAudioRouteImport } from './routes/review.audio'
 import { Route as StoryIdRouteImport } from './routes/story.$id'
+import { Route as ApiPublicFeedbackRouteImport } from './routes/api/public/feedback'
 import { Route as ApiPublicPreviewCheckRouteImport } from './routes/api/public/preview-check'
 import { Route as ApiPublicUrduSttRouteImport } from './routes/api/public/urdu-stt'
 import { Route as ApiPublicUrduTtsRouteImport } from './routes/api/public/urdu-tts'
@@ -145,6 +146,11 @@ const StoryIdRoute = StoryIdRouteImport.update({
   path: '/story/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFeedbackRoute = ApiPublicFeedbackRouteImport.update({
+  id: '/api/public/feedback',
+  path: '/api/public/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPreviewCheckRoute = ApiPublicPreviewCheckRouteImport.update({
   id: '/api/public/preview-check',
   path: '/api/public/preview-check',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/lesson/write': typeof LessonWriteRoute
   '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/public/feedback': typeof ApiPublicFeedbackRoute
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/lesson/write': typeof LessonWriteRoute
   '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/public/feedback': typeof ApiPublicFeedbackRoute
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/lesson/write': typeof LessonWriteRoute
   '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/public/feedback': typeof ApiPublicFeedbackRoute
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/lesson/write'
     | '/review/audio'
     | '/story/$id'
+    | '/api/public/feedback'
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/lesson/write'
     | '/review/audio'
     | '/story/$id'
+    | '/api/public/feedback'
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/lesson/write'
     | '/review/audio'
     | '/story/$id'
+    | '/api/public/feedback'
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
@@ -350,6 +362,7 @@ export interface RootRouteChildren {
   LessonWriteRoute: typeof LessonWriteRoute
   ReviewAudioRoute: typeof ReviewAudioRoute
   StoryIdRoute: typeof StoryIdRoute
+  ApiPublicFeedbackRoute: typeof ApiPublicFeedbackRoute
   ApiPublicPreviewCheckRoute: typeof ApiPublicPreviewCheckRoute
   ApiPublicUrduSttRoute: typeof ApiPublicUrduSttRoute
   ApiPublicUrduTtsRoute: typeof ApiPublicUrduTtsRoute
@@ -511,6 +524,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/feedback': {
+      id: '/api/public/feedback'
+      path: '/api/public/feedback'
+      fullPath: '/api/public/feedback'
+      preLoaderRoute: typeof ApiPublicFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/preview-check': {
       id: '/api/public/preview-check'
       path: '/api/public/preview-check'
@@ -558,6 +578,7 @@ const rootRouteChildren: RootRouteChildren = {
   LessonWriteRoute: LessonWriteRoute,
   ReviewAudioRoute: ReviewAudioRoute,
   StoryIdRoute: StoryIdRoute,
+  ApiPublicFeedbackRoute: ApiPublicFeedbackRoute,
   ApiPublicPreviewCheckRoute: ApiPublicPreviewCheckRoute,
   ApiPublicUrduSttRoute: ApiPublicUrduSttRoute,
   ApiPublicUrduTtsRoute: ApiPublicUrduTtsRoute,

@@ -17,7 +17,8 @@
 **Before inviting any external tester**
 - [ ] **Cloudflare Access:** turn it on for the preview, following `cloudflare-access.md`. It's free for up to 50 users; add your own email first. *You*
 - [ ] **Consent drafts reviewed:** have a qualified person review `consent-and-information-drafts.md` against the DPDP Act, 2023. *You, with a legal reviewer*
-- [ ] **Feedback form:** build the Google Form from `feedback-questionnaire.md` and link a Google Sheet for responses. *You*
+- [x] **Feedback form:** Google Form built and closed (backup).
+- [ ] **In-app feedback:** connect the spreadsheet (`feedback-backend-setup.md` steps 1 to 4), then I run the end-to-end submission tests. Family invitation codes only after the signed consent form. *You, then me*
 - [ ] **Tester list** of 50 or fewer, invited from India. Give the tester access code to adults only. *You*
 
 **Before including children**

@@ -895,3 +895,9 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .fb-facts li{display:flex;gap:8px}.fb-facts li::before{content:"✓";font-weight:900}
 .fb-actions{background:linear-gradient(to top,var(--page) 70%,transparent);padding:16px 0 4px;margin-inline:-4px}
 .fb-top{position:sticky;top:0;z-index:2;background:var(--page)}
+.fb-invite{display:grid;gap:6px}
+.fb-code{min-height:56px;border:2px solid var(--border);border-radius:14px;padding:12px 16px;font-size:20px;font-weight:800;letter-spacing:.06em;text-align:center;background:var(--background)}
+.fb-code:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--secondary)}
+.fb-error{min-height:1.5em;color:var(--error);font-weight:700;font-size:13px;line-height:1.6}
+.fb-actions{flex-wrap:wrap}.fb-actions .fb-error{flex-basis:100%;text-align:center;min-height:0;background:var(--error-soft);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.app-shell[lang=ur] .fb-face small{line-height:2;margin-top:6px}

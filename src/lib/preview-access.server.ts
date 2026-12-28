@@ -13,7 +13,7 @@ export function previewDenied(request: Request): Response | null {
 }
 
 // Requests per UTC day, shared by every Worker instance through D1.
-export const previewLimits = {stt: 100, tts: 500} as const;
+export const previewLimits = {stt: 100, tts: 500, feedback: 300, feedbackCheck: 1000} as const;
 // 15 s of speech at the review build's 32 kbit/s recorder setting, with 2x headroom for
 // Opus variable bitrate and the container; base64 adds a third.
 export const previewMaxBase64 = Math.ceil(15 * 32000 / 8 * 2 * 4 / 3);
