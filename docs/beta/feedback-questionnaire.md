@@ -1,6 +1,6 @@
 # Alif beta feedback form (ready to build in Google Forms)
 
-Build it in Google Forms exactly as below: one section per heading, with the question type in brackets. **Required** questions are marked \*. Settings: **don't collect email addresses** and **allow one response per person off**. Testers send the form twice: after week 1 and at the end. Under Responses, link a Google Sheet for weekly triage.
+**Quickest way:** run `alif-feedback-form.gs` (Google Apps Script). It builds this form and its response sheet automatically. Otherwise, build it in Google Forms exactly as below: one section per heading, with the question type in brackets. **Required** questions are marked \*. Settings: **don't collect email addresses** and **allow one response per person off**. Testers send the form twice: after week 1 and at the end. Under Responses, link a Google Sheet for weekly triage.
 
 **Form title:** Alif beta feedback
 **Description:** Thank you for testing Alif. About 5 minutes. Please don't write a child's full name or other personal details. Privacy questions: privacy@arusa.app. Anything else about the beta: feedback@arusa.app.
