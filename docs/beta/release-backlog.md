@@ -5,7 +5,7 @@ This is the one list of outstanding issues. New work should come from tester fee
 ## Critical release blockers
 | # | Issue | Blocks | Owner |
 |---|---|---|---|
-| B1 | **The privacy page contact is a placeholder** ("[add your contact email]"). | Beta | You: give a contact address |
+| ~~B1~~ | **Resolved (28 December 2026):** the privacy page now names privacy@arusa.app, tested by the owner for sending and receiving. alif@arusa.app handles general enquiries and feedback@arusa.app product feedback. | n/a | Done |
 | B2 | **Parental consent records** for child testers (India: under 18) are kept outside the app. The app side is done: no cloud recording for children or teens, and an adult opt-in. | Beta with children | You: collect and keep the consent forms |
 | ~~B3~~ | **Owner-confirmed (28 December 2026):** written permission covers digital learning content and audio. This was confirmed by the owner; I did not inspect the document. Commercial use is not assumed and needs separate confirmation before any paid launch. | n/a | Done (owner) |
 | B4 | **No real-device run yet** of `device-checklists.md` on Android Chrome or iPhone Safari. | Beta sign-off | Testers |

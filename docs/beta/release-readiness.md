@@ -15,10 +15,9 @@
 
 ## Release checklist (everything still open)
 **Before inviting any external tester**
-- [ ] **B1. Privacy contact email:** decide it. I then add it to the privacy page (one line) and the consent drafts. *You*
 - [ ] **Cloudflare Access:** turn it on for the preview, following `cloudflare-access.md`. It's free for up to 50 users; add your own email first. *You*
 - [ ] **Consent drafts reviewed:** have a qualified person review `consent-and-information-drafts.md` against the DPDP Act, 2023. *You, with a legal reviewer*
-- [ ] **Feedback form:** create the free form from `feedback-questionnaire.md`, following the process in `tester-guide.md`. *You*
+- [ ] **Feedback form:** build the Google Form from `feedback-questionnaire.md` and link a Google Sheet for responses. *You*
 - [ ] **Tester list** of 50 or fewer, invited from India. Give the tester access code to adults only. *You*
 
 **Before including children**
@@ -30,10 +29,10 @@
 - [ ] **Weekly triage:** sort feedback into `release-backlog.md`. *You, with me*
 
 **Before production (your approval)**
-- [ ] B1 done; educator blockers fixed; CI green.
+- [ ] Educator blockers fixed; CI green.
 - [ ] Merge PR 20 and deploy, following the plan in `checkpoint-and-rollback.md`. *You approve*
 
-**Done:** B3 content permission (owner-confirmed; commercial use not assumed), B5 production Google exposure, the app side of B2, the Ogg speech fix, and the 90-day sweep at `fdd5e3f`.
+**Done:** B1 privacy contact (privacy@arusa.app on the privacy page, in the drafts and the docs); the Report button now says notes stay on the device; B3 content permission (owner-confirmed; commercial use not assumed), B5 production Google exposure, the app side of B2, the Ogg speech fix, and the 90-day sweep at `fdd5e3f`.
 
 **Not claimed:** educational effectiveness, compatibility across devices, or legal compliance.
 
@@ -61,7 +60,7 @@ Everything below comes from unit tests and scripted Chromium runs with phone emu
 
 ## Beta materials
 - `tester-guide.md`: for children, teens, adults, parents and Urdu educators.
-- `feedback-questionnaire.md`: 16 questions on usability, learning, engagement, pronunciation, bugs and suggestions.
+- `feedback-questionnaire.md`: a 25-question Google Form, ready to build.
 - `device-checklists.md`: for Android Chrome and iPhone Safari.
 - `release-backlog.md`: blockers, educational accuracy, bugs, usability and future work.
 - `privacy-security-review.md`: data handling and the decisions needed from you.

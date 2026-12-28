@@ -47,7 +47,7 @@ There are no accounts, analytics, ads or third-party trackers in the code.
 - **Preview visibility:** the app opens for anyone who has the link. Search engines are told not to index it. Free Cloudflare Access steps are in `cloudflare-access.md`. They aren't applied, because they're an account change for you to approve.
 
 ## Information still needed from you
-1. A privacy contact email (blocker B1).
+1. ~~A privacy contact email (B1)~~: privacy@arusa.app (done).
 2. Written content permission (blocker B3).
 3. Whether to apply Cloudflare Access (`cloudflare-access.md`).
 4. Google Cloud quotas on the production keys, now (see above).

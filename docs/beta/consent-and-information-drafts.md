@@ -10,7 +10,7 @@
 
 **What this is.** Alif is a free app for learning to read and write Urdu. Before releasing it more widely, we're asking a small group of invited testers in India to try it and tell us what works and what doesn't.
 
-**Who runs it.** [Name of the person or organisation], contact: [privacy contact email: STILL TO BE DECIDED].
+**Who runs it.** [Name of the person or organisation], privacy contact: privacy@arusa.app; general enquiries: alif@arusa.app.
 
 **What you'll do.**
 - Use the app on your phone for about [2–4] weeks, at your own pace.
@@ -31,11 +31,11 @@
 
 **Content.** The lesson and story text is used with the permission of its rights holder for digital learning content and audio. Some words currently have no sound while a native speaker checks them.
 
-**Taking part is voluntary.** You can stop at any time without giving a reason. To delete everything, clear the site's data in your browser, or uninstall the app from your home screen. To have your feedback deleted, contact [email].
+**Taking part is voluntary.** You can stop at any time without giving a reason. To delete everything, clear the site's data in your browser, or uninstall the app from your home screen. To have your feedback deleted, email privacy@arusa.app.
 
 **It's a beta.** There may be mistakes in content or pronunciation, and the app may not work on every phone. Please tell us when something seems wrong.
 
-**Questions:** [privacy contact email: STILL TO BE DECIDED].
+**Questions:** privacy and your data: privacy@arusa.app. Feedback about the app: feedback@arusa.app. Anything else: alif@arusa.app.
 
 ---
 
@@ -50,7 +50,7 @@ I have read the participant information sheet, or had it explained to me, and I 
 - ☐ the browser's own speech recognition may be used if my child uses the microphone. I can choose not to use the microphone;
 - ☐ I'll stay nearby while my child uses the app;
 - ☐ I may fill in the feedback form on my child's behalf, and I won't include my child's full name or other identifying details in it unless asked;
-- ☐ I can ask for our feedback to be deleted by contacting [email].
+- ☐ I can ask for our feedback to be deleted by emailing privacy@arusa.app.
 
 I give consent for my child to take part in the Alif beta.
 
