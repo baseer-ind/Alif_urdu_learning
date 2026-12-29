@@ -16,16 +16,19 @@ const ALLOWED = {family: ['child', 'teen', 'parent'], adult: ['adult'], educator
 // Fixed column order: one column per question, so the tab filters and sorts cleanly.
 const QUESTIONS = ['round', 'days', 'before', 'clear', 'stuck', 'tap', 'learned', 'harder', 'best', 'least', 'content', 'contentNote',
   'back', 'audio', 'words', 'silent', 'silentWhere', 'cloud', 'broke', 'brokeWhat', 'brokeNote', 'change', 'nps'];
-const HEAD = ['Received (UTC)', 'Submission ID', 'Respondent type', 'Invite type', 'Invite code', 'Language'].concat(QUESTIONS);
+const HEAD = ['Received (UTC)', 'Submission ID', 'Respondent type', 'Invite type', 'Invite ref', 'Test invite', 'Language'].concat(QUESTIONS);
+const WORDS_HEAD = ['Received (UTC)', 'Submission ID', 'Respondent type', 'Word', 'Where (day, lesson or story)'];
+// Codes are never stored: only an HMAC of each code, keyed with INVITE_PEPPER (Script Properties).
+const INVITES_HEAD = ['Ref', 'Code hash', 'Type (family, adult or educator)', 'Active (TRUE/FALSE)', 'Expires', 'Test invite (TRUE/FALSE)', 'Note (no names)'];
 
 /** Run once after adding this file: creates the tabs (rerun-safe) and a secret if there is none. */
 function setupAppFeedback() {
   const ss = book_();
   tab_(ss, APP_TAB, HEAD);
-  tab_(ss, WORDS_TAB, ['Received (UTC)', 'Submission ID', 'Respondent type', 'Word', 'Where (day, lesson or story)']);
-  tab_(ss, INVITES_TAB, ['Code', 'Type (family, adult or educator)', 'Active (TRUE/FALSE)', 'Note (no names)']);
+  tab_(ss, WORDS_TAB, WORDS_HEAD);
+  tab_(ss, INVITES_TAB, INVITES_HEAD);
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('FEEDBACK_SECRET')) props.setProperty('FEEDBACK_SECRET', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
+  ['FEEDBACK_SECRET', 'INVITE_PEPPER'].forEach(function (k) { if (!props.getProperty(k)) props.setProperty(k, (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '')); });
   Logger.log('Tabs ready in: ' + ss.getUrl());
   Logger.log('Next: run showFeedbackSecret once, then deploy this project as a web app (see the setup guide).');
 }
@@ -33,28 +36,57 @@ function setupAppFeedback() {
 /** Prints the shared secret so you can paste it into GitHub. Clear the log afterwards. */
 function showFeedbackSecret() { Logger.log(PropertiesService.getScriptProperties().getProperty('FEEDBACK_SECRET') || 'Run setupAppFeedback first.'); }
 
-/** Adds invitation codes. Change TYPE and COUNT, run, then send each code to one invited household or person. */
+/**
+ * Adds invitation codes. Change TYPE, COUNT and DAYS, run, then send each code to one invited household or person.
+ * The codes appear ONCE, in this run's log; the sheet keeps only a hash and a reference (Ref) to note in your records.
+ * A code authorises sending feedback; it is not age verification or consent. Issue a family code only after
+ * the parent or guardian's signed consent form is on file, which you keep outside the app.
+ */
 function makeInviteCodes() {
-  const TYPE = 'family'; // family (only after the signed consent form), adult or educator
+  const TYPE = 'family'; // family, adult or educator
   const COUNT = 5;
-  if (!ALLOWED[TYPE]) throw new Error('TYPE must be family, adult or educator');
+  const DAYS = 60; // the code stops working after this many days
+  issue_(TYPE, COUNT, DAYS, false);
+}
+
+/** Two synthetic codes (adult and family) for the end-to-end tests: marked as test data, expire in 3 days, no consent records. */
+function makeTestInvites() { issue_('adult', 1, 3, true); issue_('family', 1, 3, true); }
+
+/** Deletes every response, pronunciation note and invite marked as test data, after the end-to-end tests. */
+function deleteTestData() {
+  const ss = book_();
+  const app = ss.getSheetByName(APP_TAB), rows = app.getDataRange().getValues();
+  const ids = {};
+  for (let i = rows.length - 1; i >= 1; i--) if (rows[i][5] === true) { ids[rows[i][1]] = true; app.deleteRow(i + 1); }
+  const words = ss.getSheetByName(WORDS_TAB), w = words.getDataRange().getValues();
+  for (let i = w.length - 1; i >= 1; i--) if (ids[w[i][1]]) words.deleteRow(i + 1);
+  const inv = ss.getSheetByName(INVITES_TAB), v = inv.getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (v[i][5] === true) inv.deleteRow(i + 1);
+  Logger.log('Deleted ' + Object.keys(ids).length + ' test responses and the test invites.');
+}
+
+function issue_(type, count, days, test) {
+  if (!ALLOWED[type]) throw new Error('TYPE must be family, adult or educator');
   const sheet = book_().getSheetByName(INVITES_TAB);
-  for (let i = 0; i < COUNT; i++) {
-    const code = 'ALIF-' + Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase();
-    sheet.appendRow([code, TYPE, true, '']);
-    Logger.log(TYPE + ': ' + code);
+  const expires = new Date(Date.now() + days * 864e5);
+  for (let i = 0; i < count; i++) {
+    const code = 'ALIF-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12).toUpperCase();
+    const ref = 'INV-' + Utilities.getUuid().slice(0, 8).toUpperCase();
+    sheet.appendRow([ref, hash_(code), type, true, expires, test, '']);
+    Logger.log((test ? 'TEST ' : '') + type + '  ' + ref + '  code: ' + code + '  expires ' + expires.toISOString().slice(0, 10));
   }
 }
 
 function doPost(e) {
+  // Authenticate first: nothing touches the spreadsheet until the shared secret matches.
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ok: false, error: 'invalid'}); }
   const secret = PropertiesService.getScriptProperties().getProperty('FEEDBACK_SECRET');
   if (!secret || !same_(String(body.secret || ''), secret)) return out_({ok: false, error: 'auth'});
-  const invite = inviteType_(String(body.code || ''));
+  const invite = findInvite_(String(body.code || ''));
   if (!invite) return out_({ok: false, error: 'code'});
-  if (ALLOWED[invite].indexOf(body.role) < 0) return out_({ok: false, error: 'role'});
-  if (body.action === 'check') return out_({ok: true, invite: invite});
+  if (ALLOWED[invite.type].indexOf(body.role) < 0) return out_({ok: false, error: 'role'});
+  if (body.action === 'check') return out_({ok: true, invite: invite.type});
   if (body.action !== 'submit') return out_({ok: false, error: 'invalid'});
   if (body.consent !== true) return out_({ok: false, error: 'consent'});
   if (!/^[0-9a-f-]{36}$/.test(String(body.id))) return out_({ok: false, error: 'invalid'});
@@ -65,15 +97,21 @@ function doPost(e) {
   if (!lock.tryLock(20000)) return out_({ok: false, error: 'busy'});
   try {
     const ss = book_();
-    const app = ss.getSheetByName(APP_TAB);
-    if (app.getRange('B:B').createTextFinder(body.id).matchEntireCell(true).findNext()) return out_({ok: true, status: 'duplicate'});
+    const app = ss.getSheetByName(APP_TAB), notes = ss.getSheetByName(WORDS_TAB);
+    const has = function (sheet, col) { return !!sheet.getRange(col + ':' + col).createTextFinder(body.id).matchEntireCell(true).findNext(); };
+    // The response row is written LAST and is the only proof of receipt. If anything fails before it, the app
+    // shows "not sent" and retries; notes already written by a failed attempt are not written twice.
+    if (has(app, 'B')) return out_({ok: true, status: 'duplicate'});
     const a = body.answers || {};
     const now = new Date();
-    app.appendRow([now, body.id, body.role, invite, body.code, body.lang].concat(QUESTIONS.map(function (q) { return cell_(q, a[q]); })));
     const words = (a.words || []).map(function (w) { return [now, body.id, body.role, safe_(w.word), safe_(w.where)]; });
-    if (words.length) ss.getSheetByName(WORDS_TAB).getRange(ss.getSheetByName(WORDS_TAB).getLastRow() + 1, 1, words.length, 5).setValues(words);
+    if (words.length && !has(notes, 'B')) notes.getRange(notes.getLastRow() + 1, 1, words.length, 5).setValues(words);
+    SpreadsheetApp.flush();
+    app.appendRow([now, body.id, body.role, invite.type, invite.ref, invite.test, body.lang].concat(QUESTIONS.map(function (q) { return cell_(q, a[q]); })));
     SpreadsheetApp.flush();
     return out_({ok: true, status: 'saved'});
+  } catch (err) {
+    return out_({ok: false, error: 'write'});
   } finally {
     lock.releaseLock();
   }
@@ -92,19 +130,29 @@ function book_() {
 function tab_(ss, name, head) {
   const sheet = ss.getSheetByName(name) || ss.insertSheet(name);
   if (sheet.getLastRow() === 0) sheet.appendRow(head);
+  else if (sheet.getRange(1, 1, 1, head.length).getValues()[0].join('|') !== head.join('|')) throw new Error('Tab "' + name + '" has different columns. Rename or delete it, then run again.');
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, head.length).setFontWeight('bold');
   if (!sheet.getFilter()) sheet.getRange(1, 1, Math.max(sheet.getMaxRows(), 2), head.length).createFilter();
   return sheet;
 }
 
-function inviteType_(code) {
+// An invite counts only if its hash matches, it is Active, and it has not expired. Set Active to FALSE to revoke.
+function findInvite_(code) {
   if (!/^[A-Z0-9-]{8,40}$/.test(code)) return null;
+  const h = hash_(code), now = new Date();
   const rows = book_().getSheetByName(INVITES_TAB).getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]).trim().toUpperCase() === code && rows[i][2] === true && ALLOWED[String(rows[i][1]).trim()]) return String(rows[i][1]).trim();
+    const r = rows[i], type = String(r[2]).trim();
+    if (r[1] === h && r[3] === true && r[4] instanceof Date && r[4] > now && ALLOWED[type]) return {ref: r[0], type: type, test: r[5] === true};
   }
   return null;
+}
+
+function hash_(code) {
+  const pepper = PropertiesService.getScriptProperties().getProperty('INVITE_PEPPER');
+  if (!pepper) throw new Error('Run setupAppFeedback first.');
+  return Utilities.computeHmacSha256Signature(code, pepper).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
 }
 
 // Words go in their own tab; here they are summarised. Lists become "a, b". Text cannot start a formula.

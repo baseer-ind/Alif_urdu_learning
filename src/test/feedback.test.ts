@@ -47,7 +47,7 @@ describe('feedback route',()=>{
  it('reports failure when the script is unreachable or answers badly',async()=>{
   script.mockRejectedValueOnce(new TypeError('network'));expect((await post(good)).status).toBe(502);
   script.mockResolvedValueOnce(new Response('<html>'));expect((await post(good)).status).toBe(502);
-  answer({ok:false,error:'auth'});expect((await post(good)).status).toBe(502);});
+  answer({ok:false,error:'auth'});expect((await post(good)).status).toBe(502);answer({ok:false,error:'write'});expect((await post(good)).status).toBe(502);});
  it('checks a code for a role',async()=>{answer({ok:true,invite:'family'});const r=await post({check:true,code:'ALIF-ABCDEF1234',role:'child'});
   expect(await r.json()).toEqual({ok:true,invite:'family'});expect(JSON.parse(script.mock.calls[0]![1].body)).toMatchObject({action:'check',role:'child'});});
  it('stops at the daily limit',async()=>{

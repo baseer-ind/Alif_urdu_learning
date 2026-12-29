@@ -19,6 +19,8 @@ Nothing here costs money: Apps Script and Sheets are free within Google's quotas
 4. In the function list at the top, choose **setupAppFeedback** and click **Run**. Approve the permission
    prompt (it needs access to your spreadsheets). The log prints the spreadsheet address.
    Your spreadsheet now has three new tabs: **App responses**, **Pronunciation notes** and **Invites**.
+   It also creates two random values in **Project Settings → Script Properties**: `FEEDBACK_SECRET` (shared with
+   Alif's server) and `INVITE_PEPPER` (used to hash invitation codes; never share it, never change it, or every code stops working).
 5. Choose **showFeedbackSecret** → **Run**. Copy the long value from the log. You need it in step 3.
    The value stays in that run's log, which only you can see.
 
@@ -47,7 +49,13 @@ route stays off (503).
 
 ## 4. Make invitation codes
 
-Codes are how consent is enforced. Each code has a type, and the script accepts only these respondent types for it:
+**What a code is, and is not.** A code only *authorises* sending feedback as certain respondent types. It is not
+age verification and it is not parental consent. Consent is the signed form you collect and keep outside the app;
+you issue a family code only after that form is on file. The app cannot check anyone's age.
+
+The sheet never stores a code. It stores a random reference (`INV-…`), an HMAC hash of the code, the type,
+**Active** and **Expires**. Each response records the reference, not the code. Each code has a type, and the
+script accepts only these respondent types for it:
 
 | Code type | May answer as | Issue it when |
 |---|---|---|
@@ -55,27 +63,34 @@ Codes are how consent is enforced. Each code has a type, and the script accepts 
 | `adult` | adult learner | an invited adult tester has agreed to the tester terms |
 | `educator` | teacher, adult learner | an invited teacher has agreed |
 
-1. In the script editor, open `alif-feedback-backend`, find `makeInviteCodes`, set `TYPE` and `COUNT`, save, **Run**.
-2. The codes appear in the log and in the **Invites** tab. Send one code to each household or person.
-   Put a note in column D if useful, but **no names** (for example, your consent-form number).
-3. To revoke a code, set its **Active** cell to `FALSE`. Answers already received stay; to delete them after a
-   withdrawal, filter **App responses** and **Pronunciation notes** by the code / submission ID and delete the rows.
+1. In the script editor, open `alif-feedback-backend`, find `makeInviteCodes`, set `TYPE`, `COUNT` and `DAYS`
+   (validity, default 60), save, **Run**.
+2. The codes appear **once**, in that run's log, each next to its reference. Send one code to each household or
+   person, and write its **reference** (not the code) in your own consent records. If a code is lost, revoke it and issue a new one.
+3. **Revoke:** set the code's **Active** cell to `FALSE`. **Expire:** codes stop working after **Expires**; edit
+   the date to shorten or extend. Answers already received stay; to delete them after a withdrawal, filter
+   **App responses** by **Invite ref**, note the submission IDs, and delete those rows there and in **Pronunciation notes**.
+4. Column G (Note) may hold your consent-form number, never a name.
 
-## 5. Tell me, and I run the end-to-end tests
+## 5. Synthetic test invitations, then the end-to-end tests
 
-After steps 1 to 4, tell me and give me one **adult** test code and one **family** test code (codes are not
-secrets in the way the script secret is; they only let someone submit feedback, and you can revoke them after
-testing). I redeploy the preview, submit real responses, test a rejected consent, a wrong code type, a duplicate,
-invalid requests and a network failure, and read the spreadsheet back to check every column.
+For testing, do not use real families or create consent records. Run **makeTestInvites**: it creates one
+**adult** and one **family** code marked **Test invite = TRUE**, valid for 3 days. Send me the two codes from the
+log (they only allow test submissions and expire on their own). Every response made with them is marked
+**Test invite = TRUE** in **App responses**.
+
+I then redeploy the preview only and test real submissions, a rejected consent, a wrong code type, a duplicate,
+invalid requests and a network failure, and read the spreadsheet back to check every column. Afterwards, run
+**deleteTestData**: it removes the test responses, their pronunciation notes and the test invites.
 
 ## What lands in the spreadsheet
 
 - **App responses**: one row per submission. Columns: received time, submission ID, respondent type, invite
-  type, invite code, language, then one column per question in a fixed order. Filters are on the header row:
+  type, invite ref, test invite, language, then one column per question in a fixed order. Filters are on the header row:
   filter by *Respondent type* to analyse children, teens, adults, parents and teachers separately.
 - **Pronunciation notes**: one row per reported word, with the day, lesson or story where it was heard,
   linked to the response by submission ID.
-- **Invites**: your codes.
+- **Invites**: reference, code hash, type, active, expiry, test flag, note. No codes.
 - The Google Form's own tab is unchanged.
 
 Scales are stored as numbers: 1 to 5 for teens, adults, parents and teachers; children use three faces stored
@@ -83,13 +98,17 @@ as 1, 3 and 5 so they sit on the same scale. Recommendation is 0 to 10.
 
 ## Safety properties
 
-- Secret checked by the script on every request (constant-time comparison); stored in Script Properties and
-  as a Worker secret only.
+- The script checks the secret first, before it opens the spreadsheet (constant-time comparison). The secret
+  is stored only in Script Properties and as a Worker secret.
+- Invitation codes are stored only as HMAC-SHA-256 hashes; revoked or expired codes are refused.
 - Server-side validation: known questions only, allowed values only, text capped at 500 characters, word
   notes at 60, at most 10 words, request body at 32 KB. Text that would start a spreadsheet formula is stored as plain text.
 - Consent: the consent answer must be "yes", and the invite code type must allow the respondent type,
   checked again by the script at submission time.
 - Duplicates: each response carries a random ID; the script checks and writes under a script-wide lock,
   so retries and simultaneous copies produce one row.
+- Partial writes: pronunciation notes are written first, the response row last. The response row is the only
+  proof of receipt. If any write fails, the script answers "not saved" and the app keeps the answers for a retry.
+  The retry does not write the notes twice. Tested in `src/test/feedback-script.test.ts`.
 - Failures: the app shows "received" only after the script confirms the row; otherwise the answers stay on
   the device with a *Try again* button.
