@@ -88,7 +88,9 @@ jobs:
           FEEDBACK_SECRET: ${{ secrets.PREVIEW_FEEDBACK_SECRET }}
           WORKER: alif-preview-pr-${{ github.event.pull_request.number }}
         run: |
-          case "$FEEDBACK_SCRIPT_URL" in https://script.google.com/macros/s/*/exec) ;; *) echo "PREVIEW_FEEDBACK_URL missing or not an Apps Script web app address: feedback stays off."; exit 0;; esac
+          # Pasted values often carry a trailing space or newline.
+          FEEDBACK_SCRIPT_URL=$(printf '%s' "$FEEDBACK_SCRIPT_URL" | tr -d '[:space:]'); FEEDBACK_SECRET=$(printf '%s' "$FEEDBACK_SECRET" | tr -d '[:space:]')
+          case "$FEEDBACK_SCRIPT_URL" in https://script.google.com/macros/s/*/exec) ;; *) echo "PREVIEW_FEEDBACK_URL missing or not an Apps Script web app address (${#FEEDBACK_SCRIPT_URL} characters, starts '${FEEDBACK_SCRIPT_URL:0:30}'): feedback stays off."; exit 0;; esac
           if [ "${#FEEDBACK_SECRET}" -lt 32 ]; then echo "PREVIEW_FEEDBACK_SECRET missing or shorter than 32 characters: feedback stays off."; exit 0; fi
           for name in FEEDBACK_SCRIPT_URL FEEDBACK_SECRET; do
             printf '%s' "${!name}" | bunx wrangler secret put "$name" --name "$WORKER" > /dev/null
