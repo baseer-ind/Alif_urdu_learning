@@ -28,13 +28,60 @@ function setupAppFeedback() {
   tab_(ss, WORDS_TAB, WORDS_HEAD);
   tab_(ss, INVITES_TAB, INVITES_HEAD);
   const props = PropertiesService.getScriptProperties();
-  ['FEEDBACK_SECRET', 'INVITE_PEPPER'].forEach(function (k) { if (!props.getProperty(k)) props.setProperty(k, (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '')); });
+  ['FEEDBACK_SECRET', 'INVITE_PEPPER', 'ADMIN_KEY'].forEach(function (k) { if (!props.getProperty(k)) props.setProperty(k, random_()); });
   Logger.log('Tabs ready in: ' + ss.getUrl());
   Logger.log('Next: run showFeedbackSecret once, then deploy this project as a web app (see the setup guide).');
 }
 
 /** Prints the shared secret so you can paste it into GitHub. Clear the log afterwards. */
 function showFeedbackSecret() { Logger.log(PropertiesService.getScriptProperties().getProperty('FEEDBACK_SECRET') || 'Run setupAppFeedback first.'); }
+
+/** Prints the address of your private invite page. Bookmark it; anyone with it can create invites, so keep it private. */
+function showAdminLink() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('ADMIN_KEY')) props.setProperty('ADMIN_KEY', random_());
+  Logger.log('Invite page (keep private): ' + ScriptApp.getService().getUrl() + '?admin=' + props.getProperty('ADMIN_KEY'));
+  Logger.log('To disable it, delete ADMIN_KEY in Project Settings > Script Properties, then run this again for a new address.');
+}
+
+/**
+ * Private invite page: WEB_APP_URL?admin=ADMIN_KEY. Creates invite links on demand; each link opens Alif's
+ * feedback screen with the code filled in. Links are shown once and never stored, only their hashes.
+ */
+function doGet(e) {
+  const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  const p = (e && e.parameter) || {};
+  if (!key || !same_(String(p.admin || ''), key)) return HtmlService.createHtmlOutput('Not found.');
+  let made = [];
+  if (p.type) {
+    if (!ALLOWED[p.type]) return HtmlService.createHtmlOutput('Unknown type.');
+    made = issue_(p.type, clamp_(p.count, 1, 20, 1), clamp_(p.days, 1, 365, 60), false, String(p.note || '').slice(0, 60));
+  }
+  return HtmlService.createHtmlOutput(adminPage_(key, made)).setTitle('Alif invites').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function adminPage_(key, made) {
+  const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  const rows = made.map(function (m) {
+    const msg = 'You are invited to share feedback on the Alif beta. Open this link (valid until ' + m.expires + '): ' + m.link;
+    return '<li><b>' + esc(m.type) + '</b> · ' + esc(m.ref) + ' · until ' + esc(m.expires) +
+      '<input readonly value="' + esc(m.link) + '" onclick="this.select()">' +
+      '<button type="button" onclick="var i=this.previousSibling;i.select();document.execCommand(\'copy\');this.textContent=\'Copied\'">Copy</button> ' +
+      '<a target="_blank" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">WhatsApp</a></li>';
+  }).join('');
+  return '<style>body{font:16px system-ui;max-width:560px;margin:16px auto;padding:0 12px;color:#1d2b2a}input,select,button{font:inherit;padding:8px;margin:4px 0}' +
+    'li input{width:100%;box-sizing:border-box}li{margin:14px 0}a,button{color:#00796b}.warn{background:#fff3cd;padding:10px;border-radius:8px}</style>' +
+    '<h2>Alif beta invites</h2>' +
+    (made.length ? '<p class="warn">Copy or send these now. They are shown only once. Record the reference (INV-…), not the link, in your consent records.</p><ol>' + rows + '</ol><hr>' : '') +
+    '<form method="get" action="' + esc(ScriptApp.getService().getUrl()) + '" target="_top"><input type="hidden" name="admin" value="' + esc(key) + '">' +
+    '<label>Type<br><select name="type"><option value="adult">Adult learner</option><option value="educator">Teacher</option>' +
+    '<option value="family">Family (child, teen, parent): only after the signed consent form is on file</option></select></label><br>' +
+    '<label>How many links <input type="number" name="count" value="1" min="1" max="20"></label><br>' +
+    '<label>Valid for days <input type="number" name="days" value="60" min="1" max="365"></label><br>' +
+    '<label>Note (e.g. consent form number, never a name)<br><input name="note" maxlength="60"></label><br>' +
+    '<button>Create links</button></form>' +
+    '<p>A link authorises feedback only. It is not age verification or parental consent. Revoke a link by setting Active to FALSE for its reference in the Invites tab.</p>';
+}
 
 /**
  * Adds invitation codes. Change TYPE, COUNT and DAYS, run, then send each code to one invited household or person.
@@ -65,17 +112,23 @@ function deleteTestData() {
   Logger.log('Deleted ' + Object.keys(ids).length + ' test responses and the test invites.');
 }
 
-function issue_(type, count, days, test) {
+function issue_(type, count, days, test, note) {
   if (!ALLOWED[type]) throw new Error('TYPE must be family, adult or educator');
   const sheet = book_().getSheetByName(INVITES_TAB);
-  const expires = new Date(Date.now() + days * 864e5);
+  const expires = new Date(Date.now() + days * 864e5), day = expires.toISOString().slice(0, 10);
+  const app = PropertiesService.getScriptProperties().getProperty('APP_URL') || 'https://alif-preview-pr-20.ataulnadeem.workers.dev';
+  const made = [];
   for (let i = 0; i < count; i++) {
     const code = 'ALIF-' + Utilities.getUuid().replace(/-/g, '').slice(0, 12).toUpperCase();
     const ref = 'INV-' + Utilities.getUuid().slice(0, 8).toUpperCase();
-    sheet.appendRow([ref, hash_(code), type, true, expires, test, '']);
-    Logger.log((test ? 'TEST ' : '') + type + '  ' + ref + '  code: ' + code + '  expires ' + expires.toISOString().slice(0, 10));
+    sheet.appendRow([ref, hash_(code), type, true, expires, test, safe_(note || '')]);
+    made.push({type: type, ref: ref, code: code, expires: day, link: app + '/feedback?invite=' + code});
+    Logger.log((test ? 'TEST ' : '') + type + '  ' + ref + '  code: ' + code + '  link: ' + made[i].link + '  expires ' + day);
   }
+  return made;
 }
+function clamp_(v, lo, hi, d) { v = parseInt(v, 10); return isNaN(v) ? d : Math.min(hi, Math.max(lo, v)); }
+function random_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 
 function doPost(e) {
   // Authenticate first: nothing touches the spreadsheet until the shared secret matches.

@@ -11,18 +11,19 @@ function sheet(rows:Row[]){let failAppend=false;const opened={n:0};
   getRange(a:string|number,_c?:number){if(typeof a==='string')return{createTextFinder:(t:string)=>({matchEntireCell:()=>({findNext:()=>rows.slice(1).some(r=>r[1]===t)})})};
    return{setValues:(v:Row[])=>{rows.push(...v);}};},opened};return s;}
 function load(){
- const props:Record<string,string>={SHEET_ID:'x',FEEDBACK_SECRET:'s'.repeat(40),INVITE_PEPPER:'pepper'};let touched=0;
+ const props:Record<string,string>={SHEET_ID:'x',FEEDBACK_SECRET:'s'.repeat(40),INVITE_PEPPER:'pepper',ADMIN_KEY:'k'.repeat(40)};let touched=0;
  const tabs:Record<string,ReturnType<typeof sheet>>={'App responses':sheet([['h']]),'Pronunciation notes':sheet([['h']]),Invites:sheet([['h']])};
  const g={PropertiesService:{getScriptProperties:()=>({getProperty:(k:string)=>props[k]??null,setProperty:(k:string,v:string)=>{props[k]=v;}})},
   LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
   SpreadsheetApp:{openById:()=>{touched++;return{getSheetByName:(n:string)=>tabs[n]};},flush:()=>{}},
   ContentService:{createTextOutput:(s:string)=>({setMimeType:()=>JSON.parse(s)}),MimeType:{JSON:1}},
   Utilities:{computeHmacSha256Signature:(c:string,p:string)=>[...createHmac('sha256',p).update(c).digest()].map(b=>b>127?b-256:b),getUuid:()=>crypto.randomUUID()},
-  Logger:{log:()=>{}},findForm_:()=>null};
- const api=new Function(...Object.keys(g),readFileSync('docs/beta/alif-feedback-backend.gs','utf8')+';return{doPost,hash_};')(...Object.values(g));
+  Logger:{log:()=>{}},findForm_:()=>null,
+  HtmlService:{createHtmlOutput:(h:string)=>({h,setTitle(){return this;},addMetaTag(){return this;}})},ScriptApp:{getService:()=>({getUrl:()=>'https://script.example/exec'})}};
+ const api=new Function(...Object.keys(g),readFileSync('docs/beta/alif-feedback-backend.gs','utf8')+';return{doPost,doGet,hash_};')(...Object.values(g));
  const invite=(code:string,type:string,o:{active?:boolean;days?:number;test?:boolean}={})=>tabs['Invites']!.rows.push(['INV-'+code.slice(-4),api.hash_(code),type,o.active??true,new Date(Date.now()+(o.days??30)*864e5),o.test??false,'']);
  const post=(b:Record<string,unknown>)=>api.doPost({postData:{contents:JSON.stringify({secret:props['FEEDBACK_SECRET'],action:'submit',consent:true,id:crypto.randomUUID(),role:'parent',lang:'en',answers:{},...b})}});
- return{tabs,invite,post,touched:()=>touched};}
+ return{tabs,invite,post,api,touched:()=>touched};}
 
 describe('Apps Script feedback backend',()=>{
  it('authenticates before touching the spreadsheet',()=>{const t=load();expect(t.post({secret:'wrong'})).toEqual({ok:false,error:'auth'});expect(t.touched()).toBe(0);});
@@ -39,4 +40,11 @@ describe('Apps Script feedback backend',()=>{
   t.tabs['App responses']!.failNext();expect(t.post(b)).toEqual({ok:false,error:'write'});
   expect(t.post(b)).toEqual({ok:true,status:'saved'});expect(t.post(b)).toEqual({ok:true,status:'duplicate'});
   expect(t.tabs['App responses']!.rows).toHaveLength(2);expect(t.tabs['Pronunciation notes']!.rows).toHaveLength(3);});
+
+ it('invite page: refused without the admin key; makes working links and stores only hashes',()=>{const t=load();
+  expect(t.api.doGet({parameter:{admin:'wrong',type:'adult'}}).h).toBe('Not found.');expect(t.touched()).toBe(0);
+  const page=t.api.doGet({parameter:{admin:'k'.repeat(40),type:'family',count:'2',days:'30',note:'CF-12'}}).h as string;
+  const codes=[...page.matchAll(/feedback\?invite=(ALIF-[0-9A-F]{12})/g)].map(m=>m[1]!);expect(new Set(codes).size).toBe(2);
+  expect(JSON.stringify(t.tabs['Invites']!.rows)).not.toContain(codes[0]);expect(t.tabs['Invites']!.rows[1]![6]).toBe('CF-12');
+  expect(t.post({code:codes[0],role:'child'})).toEqual({ok:true,status:'saved'});});
 });

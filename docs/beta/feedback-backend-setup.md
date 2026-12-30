@@ -72,6 +72,21 @@ script accepts only these respondent types for it:
    **App responses** by **Invite ref**, note the submission IDs, and delete those rows there and in **Pronunciation notes**.
 4. Column G (Note) may hold your consent-form number, never a name.
 
+## 4b. Day to day: your private invite page (no script editor needed)
+
+1. After updating the script, redeploy it so the page exists: **Deploy → Manage deployments → pencil → Version:
+   New version → Deploy**. The URL stays the same.
+2. Run **showAdminLink** once. The log prints `Invite page (keep private): https://script.google.com/…/exec?admin=…`.
+   Bookmark it on your phone and computer. Anyone with this address can create invites, so don't share it.
+   To change it, delete `ADMIN_KEY` in **Project Settings → Script Properties** and run **showAdminLink** again.
+3. Open the page any time: choose **Type**, **How many links**, **Valid for days**, an optional note (consent-form
+   number, never a name) and tap **Create links**. Each link has **Copy** and **WhatsApp** buttons.
+4. A link looks like `https://alif-preview-pr-20.ataulnadeem.workers.dev/feedback?invite=ALIF-…`. Opening it fills
+   the code into the feedback screen and removes it from the address bar. Links are shown once; the sheet keeps only the hash.
+5. Revoke or expire links exactly as in section 4 (Active = FALSE, or the Expires date).
+
+If the app moves to another address (for example production later), set Script Property `APP_URL` to it.
+
 ## 5. Synthetic test invitations, then the end-to-end tests
 
 For testing, do not use real families or create consent records. Run **makeTestInvites**: it creates one

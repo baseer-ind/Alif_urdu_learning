@@ -45,7 +45,10 @@ function Feedback(){
  const[codeMsg,setCodeMsg]=useState<Text|null>(null);
  const heading=useRef<HTMLHeadingElement>(null);
  const role=draft.role??'adult';
- useEffect(()=>{try{const d=JSON.parse(localStorage.getItem(draftKey)??'null') as Draft|null;if(d?.role&&feedbackRoles.includes(d.role))setResume(d);}catch{/* no draft */}},[]);
+ const[invite,setInvite]=useState('');
+ useEffect(()=>{try{const d=JSON.parse(localStorage.getItem(draftKey)??'null') as Draft|null;if(d?.role&&feedbackRoles.includes(d.role))setResume(d);}catch{/* no draft */}
+  // Invite links carry ?invite=CODE: keep it for this visit and take it out of the address bar and history.
+  const u=new URL(location.href),c=(u.searchParams.get('invite')??'').toUpperCase();if(/^[A-Z0-9-]{8,40}$/.test(c)){setInvite(c);u.searchParams.delete('invite');history.replaceState(history.state,'',u.pathname+u.search);}},[]);
  // Saved after every answer; removed only after the server confirms receipt, or when the person starts again.
  useEffect(()=>{if(draft.role&&phase!=='done'&&phase!=='declined')try{localStorage.setItem(draftKey,JSON.stringify(draft));}catch{/* still works in memory */}},[draft,phase]);
  const visible=useMemo(()=>visibleSteps(role,draft.answers),[role,draft.answers]);
@@ -53,7 +56,7 @@ function Feedback(){
  useEffect(()=>{heading.current?.focus();},[at,phase]);
  if(!reviewBuild)return <div className="fb fb-end"><Mascot className="fb-mascot"/><h1 className="fb-q">{t(FC.unavailable)}</h1><Button asChild size="lg"><Link to="/">{t(FC.toLearning)}</Link></Button></div>;
 
- const start=(r:Role)=>{setDraft({role:r,answers:{days:currentDay(progress)},at:0,id:crypto.randomUUID()});setResume(null);setBubble(null);setDir(1);setPhase('q');};
+ const start=(r:Role)=>{setDraft({role:r,answers:{days:currentDay(progress)},at:0,id:crypto.randomUUID(),...(invite?{code:invite}:{})});setResume(null);setBubble(null);setDir(1);setPhase('q');};
  const go=(to:number,b:Text|null=null)=>{setDir(to<at?-1:1);setBubble(b);if(to>=visible.length){setPhase('review');return;}if(to<0){setPhase('who');return;}setDraft(d=>({...d,at:to}));};
  const answer=(v:unknown,advance=true)=>{const next={...draft.answers,[step.id]:v};setDraft(d=>({...d,answers:next}));
   if(step.id==='consent'&&v===false){clearDraft();setDraft({answers:{},at:0,id:''});setPhase('declined');return;}
@@ -74,7 +77,7 @@ function Feedback(){
   <div className="fb-top"><Button asChild variant="ghost" size="icon" aria-label={t(FC.close)}><Link to="/profile"><X/></Link></Button></div>
   <div className="fb-hello"><Mascot className="fb-mascot fb-bob"/><div className="fb-bubble" role="status">{t(FC.hello)}</div></div>
   {resume&&<div className="fb-resume"><p><strong>{t(FC.resumeQ)}</strong> {t(FC.resumeSub)}</p>
-   <div className="fb-row"><Button onClick={()=>{setDraft(resume);setPhase('q');}}>{t(FC.continue)}</Button><Button variant="outline" onClick={()=>{setResume(null);clearDraft();}}>{t(FC.startAgain)}</Button></div></div>}
+   <div className="fb-row"><Button onClick={()=>{setDraft(invite?{...resume,code:invite}:resume);setPhase('q');}}>{t(FC.continue)}</Button><Button variant="outline" onClick={()=>{setResume(null);clearDraft();}}>{t(FC.startAgain)}</Button></div></div>}
   <h1 ref={heading} tabIndex={-1} className="fb-q">{t(FC.who)}</h1>
   <div className="fb-cards" role="radiogroup" aria-label={t(FC.who)}>{feedbackRoles.map((r,i)=><button key={r} type="button" role="radio" aria-checked={draft.role===r} className="fb-card fb-stagger" style={{['--i' as string]:i}} onClick={()=>start(r)}>
    <span className="fb-emoji" aria-hidden>{roleCopy[r].emoji}</span><span><strong>{t(roleCopy[r].label)}</strong><small>{t(roleCopy[r].sub)}</small></span></button>)}</div>
