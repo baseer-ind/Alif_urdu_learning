@@ -1,5 +1,5 @@
 import {reviewBuild} from '@/lib/review';
-import {useState,type ReactNode} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {Mic,Square,RotateCcw,Eye} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from './listen-button';
@@ -11,7 +11,7 @@ import {ParentGate} from './parent-gate';
 const micGateKey='alif-mic-grown-up';
 const micGate=text('For grown-ups: turn on the microphone','बड़ों के लिए: माइक्रोफ़ोन चालू करें','للكبار: شغّل الميكروفون','বড়দের জন্য: মাইক্রোফোন চালু করুন','Para adultos: activar el micrófono','بڑوں کے لیے: مائیکروفون چالو کریں');
 export function ReadAloudPractice({sentence,onPerfect,revealMeaning=false,header}:{sentence:{urdu:string;roman:string;meaning:Text};onPerfect:()=>void;revealMeaning?:boolean;header?:(listening:boolean)=>ReactNode}) {
- const {t,progress}=useProgress();const [revealed,setRevealed]=useState(false);const [grownUp,setGrownUp]=useState(()=>{try{return sessionStorage.getItem(micGateKey)==='1';}catch{return false;}});
+ const {t,progress}=useProgress();const [revealed,setRevealed]=useState(false);const [grownUp,setGrownUp]=useState(false);useEffect(()=>{try{if(sessionStorage.getItem(micGateKey)==='1')setGrownUp(true);}catch{/* storage blocked: ask again */}},[]);
  // The browser may send speech to its own recognition service, so a child's microphone needs a grown-up first (once per visit).
  const gated=(progress.learner??'child')==='child'&&!grownUp;
  const {transcript,supported,listening,error,detail,start,stop,result,words}=useReadAloud(sentence.urdu,onPerfect);

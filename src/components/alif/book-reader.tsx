@@ -56,6 +56,7 @@ export function BookReader({story}:{story:Story}) {
   const [finished,setFinished]=useState(false);
   const [playing,setPlaying]=useState(false); // Listen karaoke in progress
   const playingRef=useRef(false);
+  const xpAtOpen=useRef(progress.xp); // the completion shows what this reading earned, not the book's full value
   const audioRef=useRef<HTMLAudioElement|null>(null);
   const [reading,setReading]=useState(false); // read-along walk in progress
   const [speed,setSpeed]=useState<'slow'|'normal'|'fast'>('normal');
@@ -109,7 +110,7 @@ export function BookReader({story}:{story:Story}) {
     if(right){setAsk(null);turnPage();}else setAsk({...ask,wrong:o});};
   const turnPage=()=>{
     completePage(page);setDir(1);
-    if (page<book.length-1) setTimeout(()=>setPage(p=>p+1),800);
+    if (page<book.length-1) {const to=page+1;setTimeout(()=>setPage(p=>p<to?to:p),800);} // a Next tap meanwhile can't skip a page
     else {void celebrate();setTimeout(()=>setFinished(true),600);}
   };
 
@@ -205,7 +206,7 @@ export function BookReader({story}:{story:Story}) {
     <div className="story-completion">
       <Trophy className="text-yellow" size={48}/><Mascot/>
       <h1>{t(storyCopy.done)}</h1><h2>{t(story.title)}</h2>
-      <strong className="text-purple">{book.length*20} XP</strong>
+      {progress.xp>xpAtOpen.current&&<strong className="text-purple">+{progress.xp-xpAtOpen.current} XP</strong>}
       <div className="story-completion-actions">
         <Button asChild variant="learn"><Link to="/stories"><ArrowLeft/>{t(storyCopy.back)}</Link></Button>
         <Button variant="outline" onClick={()=>{setPage(0);setFinished(false);}}>{t(storyCopy.readAgain)}</Button>

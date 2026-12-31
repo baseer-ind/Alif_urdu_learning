@@ -92,6 +92,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ...(reviewBuild ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "ARUSA – Alif" },
+      { property: "og:image", content: "https://alif.arusa.app/icon-512.png" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
