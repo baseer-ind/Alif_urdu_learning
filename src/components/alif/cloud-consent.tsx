@@ -1,3 +1,4 @@
+import {reviewBuild} from '@/lib/review';
 import {useEffect,useState} from 'react';
 import {useProgress} from '@/lib/progress';
 import {text} from '@/lib/learning';
@@ -17,7 +18,7 @@ const c={
 export function CloudConsent(){
  const{progress,t}=useProgress();const[on,setOn]=useState(false);
  useEffect(()=>{try{setOn(localStorage.getItem(cloudConsentKey)==='yes');}catch{/* storage unavailable */}},[]);
- if(progress.learner!=='adult')return null;
+ if(!reviewBuild||progress.learner!=='adult')return null;
  const set=(v:boolean)=>{setOn(v);try{if(v)localStorage.setItem(cloudConsentKey,'yes');else localStorage.removeItem(cloudConsentKey);}catch{/* stays off */}resetCloudSttState();};
  return <section className="profile-section"><h2>{t(c.title)}</h2><p className="onboarding-note">{t(c.body)}</p>
   <label className="consent-row"><input type="checkbox" checked={on} onChange={e=>set(e.target.checked)}/><span>{t(c.agree)}</span></label></section>;

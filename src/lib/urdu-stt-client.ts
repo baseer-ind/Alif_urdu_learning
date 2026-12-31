@@ -10,6 +10,7 @@ import {accessHeaders, reviewBuild} from './review';
 // own recognizer or record-and-compare.
 export const cloudConsentKey = 'alif-cloud-speech-consent';
 export function cloudAllowed(): boolean {
+  if (!reviewBuild) return false; // production: no cloud speech, recordings never leave the device
   try {return localStorage.getItem(cloudConsentKey) === 'yes' && (JSON.parse(localStorage.getItem('alif-progress-v1') ?? '{}') as {learner?: string}).learner === 'adult';}
   catch {return false;}
 }

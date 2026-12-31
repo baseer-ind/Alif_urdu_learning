@@ -46,9 +46,13 @@ describe('release candidate: combined safeguards',()=>{
 describe('tester access to paid speech routes',()=>{
  afterEach(()=>{vi.unstubAllEnvs();});
  const req=(code?:string)=>new Request('http://x/api',{method:'POST',headers:code?{'x-alif-access-key':code}:{}});
- it('is off when no access code is configured (production)',async()=>{
-  vi.stubEnv('PREVIEW_ACCESS_CODE','');const {previewDenied}=await import('@/lib/preview-access.server');
-  expect(previewDenied(req())).toBeNull();
+ it('production builds refuse paid speech outright, even with keys and a code configured',async()=>{
+  vi.stubEnv('DEV',false);vi.stubEnv('VITE_ALIF_REVIEW','');vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');vi.stubEnv('GOOGLE_TTS_API_KEY','k');
+  const {previewDenied}=await import('@/lib/preview-access.server');
+  expect(previewDenied(req('tester-code-123'))?.status).toBe(503);
+  const fetchSpy=vi.spyOn(globalThis,'fetch');const {handleUrduTts}=await import('@/lib/urdu-tts.server');
+  expect((await handleUrduTts(new Request('http://x/api',{method:'POST',body:JSON.stringify({text:'پانی'})}))).status).toBe(503);
+  expect(fetchSpy).not.toHaveBeenCalled();fetchSpy.mockRestore();
  });
  it('refuses a missing or wrong code and accepts the right one',async()=>{
   vi.stubEnv('PREVIEW_ACCESS_CODE','tester-code-123');const {previewDenied}=await import('@/lib/preview-access.server');

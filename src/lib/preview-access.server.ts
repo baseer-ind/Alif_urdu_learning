@@ -4,6 +4,8 @@
 // the PREVIEW_USAGE D1 database (see .github/workflows/preview.yml).
 export function previewDenied(request: Request): Response | null {
   const code = process.env['PREVIEW_ACCESS_CODE'];
+  // Production builds make no paid Google calls, even if speech keys are ever added to the Worker.
+  if (!(import.meta.env.DEV || import.meta.env['VITE_ALIF_REVIEW'] === '1')) return Response.json({error: 'Cloud speech is not available in this version.'}, {status: 503});
   if (!code) return null;
   const given = (request.headers.get('x-alif-access-key') ?? '').trim(); // phone keyboards add spaces
   // Constant-time compare, so the code cannot be guessed from response timing.
