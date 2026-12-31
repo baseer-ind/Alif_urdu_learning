@@ -56,7 +56,7 @@ export function BookReader({story}:{story:Story}) {
   const [finished,setFinished]=useState(false);
   const [playing,setPlaying]=useState(false); // Listen karaoke in progress
   const playingRef=useRef(false);
-  const xpAtOpen=useRef(progress.xp); // the completion shows what this reading earned, not the book's full value
+  const earned=useRef(0); // the completion shows what this reading earned, not the book's full value
   const audioRef=useRef<HTMLAudioElement|null>(null);
   const [reading,setReading]=useState(false); // read-along walk in progress
   const [speed,setSpeed]=useState<'slow'|'normal'|'fast'>('normal');
@@ -109,6 +109,7 @@ export function BookReader({story}:{story:Story}) {
     if(!ask.wrong)setProgress(p=>({...p,skills:recordAttempt(p.skills,`line:${story.id}:${firstLine+ask.line}`,{kind:'match',wrong:right?0:1,hints:showMeaning?1:0},localDate())}));
     if(right){setAsk(null);turnPage();}else setAsk({...ask,wrong:o});};
   const turnPage=()=>{
+    if(!progress.tasks.includes(bookPageTask(story.id,page)))earned.current+=20;
     completePage(page);setDir(1);
     if (page<book.length-1) {const to=page+1;setTimeout(()=>setPage(p=>p<to?to:p),800);} // a Next tap meanwhile can't skip a page
     else {void celebrate();setTimeout(()=>setFinished(true),600);}
@@ -206,10 +207,10 @@ export function BookReader({story}:{story:Story}) {
     <div className="story-completion">
       <Trophy className="text-yellow" size={48}/><Mascot/>
       <h1>{t(storyCopy.done)}</h1><h2>{t(story.title)}</h2>
-      {progress.xp>xpAtOpen.current&&<strong className="text-purple">+{progress.xp-xpAtOpen.current} XP</strong>}
+      {earned.current>0&&<strong className="text-purple">+{earned.current} XP</strong>}
       <div className="story-completion-actions">
         <Button asChild variant="learn"><Link to="/stories"><ArrowLeft/>{t(storyCopy.back)}</Link></Button>
-        <Button variant="outline" onClick={()=>{setPage(0);setFinished(false);}}>{t(storyCopy.readAgain)}</Button>
+        <Button variant="outline" onClick={()=>{earned.current=0;setPage(0);setFinished(false);}}>{t(storyCopy.readAgain)}</Button>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import {render,cleanup,fireEvent,act,screen} from '@testing-library/react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {ProgressProvider} from '@/lib/progress';
-import {stories} from '@/lib/stories';
+import {stories,bookPageTask} from "@/lib/stories";
 
 vi.mock('@tanstack/react-router',async orig=>({...(await orig<object>()),Link:({children,to,...rest}:{children:React.ReactNode;to:string})=><a href={to} {...rest}>{children}</a>}));
 vi.mock('@/lib/urdu-tts-client',async orig=>({...(await orig<object>()),requestUrduAudio:async()=>undefined,prewarmUrduAudio:async()=>{}}));
@@ -23,4 +23,19 @@ it('a Next tap while the page turns by itself neither skips a page nor crashes',
   await act(async()=>{vi.advanceTimersByTime(1000);});
   expect(document.body.textContent).toContain('2 / 2');
   expect(JSON.parse(localStorage.getItem('alif-progress-v1')!).xp).toBe(20);
+});
+
+// The completion screen names what this reading earned: a page read before earns nothing again.
+it('the completion screen shows the XP this reading earned', async()=>{
+  const story=stories.find(s=>s.id==='my-family')!;
+  const seed=JSON.parse(localStorage.getItem('alif-progress-v1')!);
+  localStorage.setItem('alif-progress-v1',JSON.stringify({...seed,xp:100,tasks:[bookPageTask(story.id,0)]}));
+  render(<ProgressProvider><BookReader story={story}/></ProgressProvider>);
+  await act(async()=>{});
+  fireEvent.click(screen.getByLabelText('Page 2'));
+  for(const w of [...document.querySelectorAll<HTMLButtonElement>('.book-line-words button')])fireEvent.click(w);
+  for(const o of [...document.querySelectorAll<HTMLButtonElement>('.book-check-options button')]){if(!document.querySelector('.book-check-options'))break;fireEvent.click(o);}
+  await act(async()=>{vi.advanceTimersByTime(1000);});
+  expect(document.body.textContent).toContain('+20 XP');
+  expect(JSON.parse(localStorage.getItem('alif-progress-v1')!).xp).toBe(120);
 });
