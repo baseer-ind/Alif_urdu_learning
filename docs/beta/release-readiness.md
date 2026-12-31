@@ -18,7 +18,7 @@
 - [ ] **Cloudflare Access:** turn it on for the preview, following `cloudflare-access.md`. It's free for up to 50 users; add your own email first. *You*
 - [ ] **Consent drafts reviewed:** have a qualified person review `consent-and-information-drafts.md` against the DPDP Act, 2023. *You, with a legal reviewer*
 - [x] **Feedback form:** Google Form built and closed (backup).
-- [ ] **In-app feedback:** connect the spreadsheet (`feedback-backend-setup.md` steps 1 to 4), then I run the end-to-end submission tests. Family invitation codes only after the signed consent form. *You, then me*
+- [x] **In-app feedback:** connected and tested end to end on 31 December 2026 with synthetic invites (submissions, wrong code type, consent refusal, duplicates incl. 3 simultaneous, invalid requests, offline then retry, invite link; sheet checked: refs not codes, notes once each, formula text inert). Run `deleteTestData` after testing. Family links only after the signed consent form.
 - [ ] **Tester list** of 50 or fewer, invited from India. Give the tester access code to adults only. *You*
 
 **Before including children**
