@@ -73,7 +73,9 @@ jobs:
             echo "::warning::alif.arusa.app not attached: the arusa.app zone is not on this Cloudflare account, or the token cannot read it."
             exit 0
           fi
-          jq '.routes = [{pattern: "alif.arusa.app", custom_domain: true}]' .output/server/wrangler.json > wrangler.domain.json
+          # workers_dev stays on: progress lives in each address's browser storage, so learners who started on
+          # the workers.dev address keep reaching their progress there.
+          jq '.routes = [{pattern: "alif.arusa.app", custom_domain: true}] | .workers_dev = true' .output/server/wrangler.json > wrangler.domain.json
           mv wrangler.domain.json .output/server/wrangler.domain.json
           bunx wrangler deploy --config .output/server/wrangler.domain.json || echo "::warning::Custom domain could not be attached (token permissions?). The Worker is live on workers.dev."
       - name: Check production
