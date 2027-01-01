@@ -16,6 +16,7 @@ import { Route as CertificateRouteImport } from './routes/certificate'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as JoiningRouteImport } from './routes/joining'
 import { Route as PlacementRouteImport } from './routes/placement'
+import { Route as PlusRouteImport } from './routes/plus'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -79,6 +80,11 @@ const JoiningRoute = JoiningRouteImport.update({
 const PlacementRoute = PlacementRouteImport.update({
   id: '/placement',
   path: '/placement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlusRoute = PlusRouteImport.update({
+  id: '/plus',
+  path: '/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PracticeRoute = PracticeRouteImport.update({
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
+  '/plus': typeof PlusRoute
   '/practice': typeof PracticeRoute
   '/premium': typeof PremiumRoute
   '/privacy': typeof PrivacyRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
+  '/plus': typeof PlusRoute
   '/practice': typeof PracticeRoute
   '/premium': typeof PremiumRoute
   '/privacy': typeof PrivacyRoute
@@ -312,6 +320,7 @@ export interface FileRoutesById {
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
+  '/plus': typeof PlusRoute
   '/practice': typeof PracticeRoute
   '/premium': typeof PremiumRoute
   '/privacy': typeof PrivacyRoute
@@ -352,6 +361,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/joining'
     | '/placement'
+    | '/plus'
     | '/practice'
     | '/premium'
     | '/privacy'
@@ -390,6 +400,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/joining'
     | '/placement'
+    | '/plus'
     | '/practice'
     | '/premium'
     | '/privacy'
@@ -428,6 +439,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/joining'
     | '/placement'
+    | '/plus'
     | '/practice'
     | '/premium'
     | '/privacy'
@@ -467,6 +479,7 @@ export interface RootRouteChildren {
   FeedbackRoute: typeof FeedbackRoute
   JoiningRoute: typeof JoiningRoute
   PlacementRoute: typeof PlacementRoute
+  PlusRoute: typeof PlusRoute
   PracticeRoute: typeof PracticeRoute
   PremiumRoute: typeof PremiumRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -546,6 +559,13 @@ declare module '@tanstack/react-router' {
       path: '/placement'
       fullPath: '/placement'
       preLoaderRoute: typeof PlacementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plus': {
+      id: '/plus'
+      path: '/plus'
+      fullPath: '/plus'
+      preLoaderRoute: typeof PlusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/practice': {
@@ -774,6 +794,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedbackRoute: FeedbackRoute,
   JoiningRoute: JoiningRoute,
   PlacementRoute: PlacementRoute,
+  PlusRoute: PlusRoute,
   PracticeRoute: PracticeRoute,
   PremiumRoute: PremiumRoute,
   PrivacyRoute: PrivacyRoute,
