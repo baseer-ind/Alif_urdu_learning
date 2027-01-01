@@ -79,7 +79,7 @@ export function LearningJourney(){
 }
 
 // The lessons write skill records through setProgress; here those writes stay in memory and never reach saved progress.
-function Sandbox({children}:{children:ReactNode}){
+export function Sandbox({children}:{children:ReactNode}){
  const outer=useProgress();const[skills,setSkills]=useState<Record<string,Skill>>({});
  const progress={...outer.progress,skills};
  return <ProgressContext.Provider value={{...outer,progress,reward:()=>{/* no XP in the preview */},

@@ -1,75 +1,159 @@
-import {createFileRoute,Link} from '@tanstack/react-router';
-import {useEffect,useState} from 'react';
-import {warmPages} from '@/lib/pwa';
-import {RotateCcw,ArrowRight,Award,BookOpen,Check,ChevronDown,ChevronUp,Mic,PenLine,Sparkles,Star,Target,Trophy,Zap,ShieldCheck} from 'lucide-react';
-import {Button} from '@/components/ui/button';
-import {Mascot,Stats} from '@/components/alif/shell';
+import {createFileRoute,Link,useNavigate} from '@tanstack/react-router';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {ArrowRight,BookOpenText,Check,Ear,Globe,Mic,PenLine,Play,RefreshCw,ShieldCheck,Smartphone,Sparkles,WifiOff,X} from 'lucide-react';
 import {useProgress} from '@/lib/progress';
-import {copy,challengeComplete,totalLessons,text,localDate} from '@/lib/learning';
-import {masterySummary} from '@/lib/mastery';
-import {profileInfo,profileWindow,placementCopy,testedOut} from '@/lib/placement';
-import {plan,planDays,partDays,partInfo,partOf,planCopy,currentDay,daysDone,dayComplete,dayUnlocked,dayTitle,dayGlyph,partComplete,nextActivity,weaknesses,planDay,activityTitle} from '@/lib/plan';
-import {todayPlan,planProgress,goalPractice,type TodayItem} from '@/lib/today';
-import {goalCopy} from '@/lib/onboarding';
-import {useAccount} from '@/lib/account';
-import {plusCopy} from '@/lib/plus-copy';
-import {accountCopy} from '@/lib/account-copy';
-import {storyCopy} from '@/lib/stories';
-import {practiceCopy} from '@/routes/practice';
-export const Route=createFileRoute('/')({head:()=>({meta:[{title:'Alif — Learn Urdu, one lesson at a time'},{name:'description',content:'A playful 3-month Urdu reading and writing course with Alif.'},{property:'og:title',content:'Alif — Your Urdu learning journey'},{property:'og:description',content:'Learn Urdu letters, read aloud, and practice writing with your friendly buddy Alif.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Home});
-// What the learner can do, from their own answers: mastered items and items due for revision.
-const masteryCopy=(m:number,d:number)=>text(`${m} letters and words mastered · ${d} due for revision`,`${m} अक्षर और शब्द पक्के · ${d} दोहराने हैं`,`أتقنت ${m} من الحروف والكلمات · ${d} للمراجعة`,`${m}টি অক্ষর ও শব্দ আয়ত্ত · ${d}টি ঝালাই বাকি`,`${m} letras y palabras dominadas · ${d} por repasar`);
-// Revision recommendation: how many things are due or shaky, and the learner's weakest items, one tap from a session.
-const reviseCopy={due:(n:number)=>text(`Revise ${n} · about ${Math.max(1,Math.round(n/3))} min`,`${n} दोहराएँ · लगभग ${Math.max(1,Math.round(n/3))} मिनट`,`راجع ${n} · نحو ${Math.max(1,Math.round(n/3))} دقيقة`,`${n}টি ঝালাই · প্রায় ${Math.max(1,Math.round(n/3))} মিনিট`,`Repasa ${n} · unos ${Math.max(1,Math.round(n/3))} min`,`${n} دہرائیں · تقریباً ${Math.max(1,Math.round(n/3))} منٹ`),
- goal:text('Today’s goal','आज का लक्ष्य','هدف اليوم','আজকের লক্ষ্য','Meta de hoy','آج کا ہدف'),
- focus:text('Your focus','आपका ध्यान','تركيزك','তোমার মনোযোগ','Tu enfoque','آپ کی توجہ')};
-// Today's plan: fitted to the learner's daily minutes, revision first when due, one clear next step.
-const todayCopy={title:text('Today’s plan','आज की योजना','خطة اليوم','আজকের পরিকল্পনা','Plan de hoy','آج کا منصوبہ'),
- left:text('min left','मिनट बाकी','دقيقة متبقية','মিনিট বাকি','min restantes','منٹ باقی'),
- met:text('Today’s goal is done. Extra practice makes it stick.','आज का लक्ष्य पूरा हुआ। थोड़ा और अभ्यास इसे पक्का करता है।','أنجزت هدف اليوم. تدريب إضافي يثبّت ما تعلّمته.','আজকের লক্ষ্য পূর্ণ। একটু বাড়তি অনুশীলন শেখাকে পাকা করে।','Meta de hoy cumplida. Practicar un poco más lo afianza.','آج کا ہدف پورا ہوا۔ تھوڑی اور مشق اسے پکا کرتی ہے۔'),
- keepGoing:text('Keep going','आगे बढ़ें','تابع','এগিয়ে যান','Sigue','آگے بڑھیں'),
- revise:text('Revision','दोहराना','مراجعة','ঝালাই','Repaso','دہرائی'),
- setGoal:text('Set a daily goal to fit today’s plan to your time','अपने समय के हिसाब से योजना के लिए रोज़ का लक्ष्य चुनें','حدّد هدفًا يوميًا لتناسب الخطة وقتك','আপনার সময় অনুযায়ী পরিকল্পনার জন্য দৈনিক লক্ষ্য ঠিক করুন','Elige una meta diaria para ajustar el plan a tu tiempo','اپنے وقت کے مطابق منصوبے کے لیے روزانہ کا ہدف چنیں'),
- forGoal:text('For your goal','आपके लक्ष्य के लिए','من أجل هدفك','আপনার লক্ষ্যের জন্য','Para tu meta','آپ کے ہدف کے لیے'),
- focus:text('Your focus','आपका ध्यान','تركيزك','তোমার মনোযোগ','Tu enfoque','آپ کی توجہ')};
-const practiceTitle={'/stories':storyCopy.stories,'/read':copy.read,'/writing':copy.writing,'/practice':practiceCopy.tab};
-function TodayCard(){const{progress,t}=useProgress();const date=localDate();const {day,items,budget}=todayPlan(progress,date);const g=planProgress(items);const acts=planDay(day)?.activities??[];const weak=weaknesses(progress.skills);
- const next=items.find(i=>!i.done);const label=(i:TodayItem)=>i.kind==='revise'?t(todayCopy.revise):t(activityTitle(acts[i.index]!)??planCopy.review);
- return <section className="today-card" aria-labelledby="today-h"><div className="today-head"><h2 id="today-h">{t(todayCopy.title)}</h2><span className="today-meta">{next?`~${g.minutes} ${t(todayCopy.left)}`:<><Check size={14} aria-hidden="true"/> {g.done}/{g.total}</>}</span></div>
-  <meter className="today-meter" min={0} max={g.total} value={g.done} aria-label={`${t(todayCopy.title)}: ${g.done}/${g.total}`}/>
-  <ol className="today-list">{items.map((i,k)=><li key={k} className={i.done?'done':i===next?'next':''}>{i.done?<Check size={16} aria-hidden="true"/>:i.kind==='revise'?<RotateCcw size={16} aria-hidden="true"/>:<span className="today-dot" aria-hidden="true"/>}<span className="today-label">{label(i)}</span><small>{i.minutes} min</small></li>)}</ol>
-  {next?<Button asChild variant="learn" size="lg" className="today-go">{next.kind==='revise'?<Link to="/revise">{t(copy.continue)}: {label(next)}<ArrowRight/></Link>:<Link to="/day/$n" params={{n:String(day)}}>{t(copy.continue)}: {label(next)}<ArrowRight/></Link>}</Button>
-   :<><p className="today-met">{t(todayCopy.met)}</p>{nextActivity(day,progress)&&<Button asChild variant="outline"><Link to="/day/$n" params={{n:String(day)}}>{t(todayCopy.keepGoing)}: {t(nextActivity(day,progress)!)}<ArrowRight/></Link></Button>}</>}
-  {weak.length>0&&<p className="today-focus">{t(todayCopy.focus)}: <bdi lang="ur" className="urdu">{weak.map(w=>w.item.main.split(' ')[0]).join(' · ')}</bdi></p>}
-  {!budget&&<Link to="/profile" hash="goal" className="today-set">{t(todayCopy.setGoal)}<ArrowRight size={14} aria-hidden="true"/></Link>}
-  {progress.goal&&<Link to={goalPractice[progress.goal]} className="today-goal"><Target size={16} aria-hidden="true"/><span><small>{t(todayCopy.forGoal)} · {t(goalCopy[progress.goal])}</small><strong>{t(practiceTitle[goalPractice[progress.goal]])}</strong></span><ArrowRight size={16} aria-hidden="true"/></Link>}
- </section>;}
-// The path shows the days around today; the full 90-day plan is one tap away.
-const pathCopy={all:text('Show the full 90-day plan','पूरी 90 दिन की योजना दिखाएँ','اعرض خطة الأيام التسعين كاملة','পুরো ৯০ দিনের পরিকল্পনা দেখাও','Ver el plan completo de 90 días','پورا 90 دن کا منصوبہ دکھائیں'),less:text('Show fewer days','कम दिन दिखाएँ','اعرض أيامًا أقل','কম দিন দেখাও','Ver menos días','کم دن دکھائیں')};
-function Home(){const{progress,t}=useProgress();const today=currentDay(progress);
- // Keep today's and tomorrow's day pages available offline.
- useEffect(()=>{if(progress.language)void warmPages([`/day/${today}`,`/day/${Math.min(planDays,today+1)}`]);},[today,progress.language]);
-const[showAll,setShowAll]=useState(false);const windowStart=Math.max(1,today-2),windowEnd=Math.min(planDays,windowStart+6);const cert=challengeComplete(progress);const destination=progress.language?(progress.placement?'/day/$n':'/placement'):'/welcome';const done=daysDone(progress);return <>
- <div className="hero-welcome"><div className="hero-text"><div className="eyebrow"><Sparkles size={13}/>{t(planCopy.course)}</div><h1>{t(copy.greeting)}</h1>{progress.language&&<p className="hero-day">{t(planCopy.dayOf(today))} · {t(partInfo[partOf(today)].title)}</p>}{progress.placement&&progress.planStart&&(()=>{const [a,b]=profileWindow(progress.planStart);return <p className="hero-profile">{t(profileInfo[progress.placement].name)}{today>=a&&today<=b?` · ${t(placementCopy.dayOfWindow(today-a+1))}`:''}</p>;})()}<p>{t(copy.intro)}</p>{!progress.language&&<Button asChild variant="learn" size="lg">{destination==='/day/$n'?<Link to="/day/$n" params={{n:String(today)}}>{(n=>n?`${t(copy.continue)}: ${t(n)}`:t(copy.continue))(nextActivity(today,progress))}<ArrowRight/></Link>:<Link to={destination}>{t(progress.language?copy.continue:copy.start)}<ArrowRight/></Link>}</Button>}</div><span className="hero-spark">✦</span><span className="hero-spark second">✧</span><Mascot/></div>
- {progress.language&&<TodayCard/>}<SavePrompt/><PlusPrompt/><Stats/><div className="dashboard-grid"><section><div className="section-heading"><div><h2>{t(copy.journey)}</h2><p>{t(planCopy.journeySub)}</p></div><span className="section-label">{done} / {planDays} {t(planCopy.days)} · {progress.completed.length} / {totalLessons} {t(copy.lessons)}</span>{(()=>{const m=masterySummary(progress.skills,localDate());return m.seen>0&&<p className="mastery-line">{t(masteryCopy(m.mastered,m.due))}</p>;})()}</div>
- <div className="learning-path" id="learning-path">{plan.filter(d=>showAll||(d.day>=windowStart&&d.day<=windowEnd)).map(d=>{const isDone=dayComplete(d.day,progress);const known=testedOut(d.day,progress);const available=Boolean(progress.language)&&dayUnlocked(d.day,progress);const current=available&&!isDone;const kind=d.activities.some(a=>a.kind==='check')?'check':d.activities[0]?.kind==='review'?'practice':d.activities[0]?.kind==='story'?'story':'lesson';const part=partInfo[d.part];const lessonsToday=d.activities.filter(a=>a.kind==='lesson').length;
-  return <div key={d.day} className="contents">{(d.day===partDays[d.part][0]||(!showAll&&d.day===windowStart))&&<div className="week-banner plan-part-banner"><span className="week-icon">{d.part===1?<BookOpen size={21}/>:d.part===2?<Mic size={21}/>:<PenLine size={21}/>}</span><div><h3>{t(part.title)} · {t(planCopy.dayRange(...partDays[d.part]))}</h3><p>{t(part.summary)}</p></div>{partComplete(d.part,progress)&&<Award size={22}/>}</div>}
-  <div className={`path-row plan-${kind}`}><Button asChild={available} variant="ghost" className={`day-node ${current?'current':known?'known':isDone?'done':''}`} disabled={!available} aria-label={`${t(copy.calendarDay)} ${d.day}: ${t(isDone?copy.complete:available?dayTitle(d):copy.locked)}`}>{available?<Link to="/day/$n" params={{n:String(d.day)}}>{isDone?<Check size={30}/>:kind==='check'?<Trophy size={27}/>:kind==='practice'?<PenLine size={26}/>:kind==='story'?<BookOpen size={26}/>:<Star size={29} fill="currentColor"/>}</Link>:<span lang="ur" className="urdu">{dayGlyph(d)}</span>}</Button><div className="node-info"><strong>{t(copy.calendarDay)} {d.day}{lessonsToday>1&&<small> · {lessonsToday} {t(copy.lessons)}</small>}</strong><p>{t(dayTitle(d))}</p>{current?<div className="current-tag">{t(copy.start)}</div>:known?<div className="current-tag known">{t(placementCopy.testedOut)}</div>:isDone?<div className="current-tag">{t(copy.complete)}</div>:null}</div></div></div>;})}</div><button type="button" className="path-toggle" aria-expanded={showAll} aria-controls="learning-path" onClick={()=>setShowAll(v=>!v)}>{showAll?<ChevronUp size={18} aria-hidden="true"/>:<ChevronDown size={18} aria-hidden="true"/>}{t(showAll?pathCopy.less:pathCopy.all)}</button></section><aside className="right-rail"><h2 className="rail-title">{t(copy.daily)}</h2>{cert&&<Link to="/certificate" className="cert-cta"><span className="cert-cta-icon"><Award size={20}/></span><div><strong>{t(copy.challengeDone)}</strong><p>{t(copy.viewCertificate)}</p></div><ArrowRight size={17}/></Link>}<Link to={progress.language?'/read':'/welcome'} className="practice-card read-card"><span className="practice-icon"><Mic size={21}/></span><span className="tiny-tag"><Zap size={12}/> +20 XP</span><h3>{t(copy.read)}</h3><p>{t(copy.readSub)}</p><ArrowRight className="practice-arrow" size={17}/></Link><Link to={progress.language?'/writing':'/welcome'} className="practice-card write-card"><span className="practice-icon"><PenLine size={21}/></span><h3>{t(copy.writing)}</h3><p>{t(copy.writeSub)}</p><ArrowRight className="practice-arrow" size={17}/></Link><div className="goal-section"><div className="rail-heading"><Target size={18}/>{t(copy.weekly)}</div><p>{t(copy.weeklySub)}</p><div className="progress-track"><span className={`goal-progress goal-${Math.min(progress.completed.length,5)}`}/></div><div className="goal-count"><span>{Math.min(progress.completed.length,5)} / 5 {t(copy.lessons)}</span><span>+150 XP</span></div></div><div className="badge-preview"><span className="badge-shape"><Trophy size={30}/></span><h3>{t(copy.firstBadge)}</h3><p>{t(progress.completed.length?copy.complete:copy.badgeHint)}</p></div></aside></div>
- </>;}
+import {needsOnboarding} from '@/lib/onboarding';
+import {languages,totalLessons} from '@/lib/learning';
+import {stages} from '@/lib/curriculum';
+import {planDays} from '@/lib/plan';
+import {nameOf} from '@/lib/plus';
+import mascot from '@/assets/alif-mascot.webp';
+import shotLearn from '@/assets/landing/learn.webp';
+import shotLesson from '@/assets/landing/lesson.webp';
+import shotFind from '@/assets/landing/lesson-find.webp';
+import shotStory from '@/assets/landing/story.webp';
+import shotRead from '@/assets/landing/read.webp';
+import shotPractice from '@/assets/landing/practice.webp';
 
-// After a first lesson, an adult learner without an account is offered one, once; it can be dismissed for good.
-const saveKey='alif-save-dismissed';
-// One gentle invitation, only for a signed-in adult after five lessons, only while Alif Plus is on sale; never for children.
-function PlusPrompt(){const{progress,t}=useProgress();const acc=useAccount();const[show,setShow]=useState(false);
- const eligible=progress.learner==='adult'&&progress.completed.length>=5&&!!acc.user;
- useEffect(()=>{let gone=false;try{gone=localStorage.getItem('alif-plus-dismissed')==='1';}catch{/* storage optional */}
-  if(eligible&&!gone)void fetch('/api/billing',{cache:'no-store'}).then(r=>r.json()).then((b:{open?:boolean;tier?:string})=>setShow(!!b.open&&b.tier!=='premium')).catch(()=>{});},[eligible]);
- if(!show)return null;
- return <div className="save-prompt"><Link to="/premium"><Sparkles size={18} aria-hidden="true"/><span>{t(plusCopy.nudge)}</span><ArrowRight size={16} aria-hidden="true"/></Link><button type="button" aria-label={t(plusCopy.notNow)} onClick={()=>{setShow(false);try{localStorage.setItem('alif-plus-dismissed','1');}catch{/* storage optional */}}}>×</button></div>;
+// The public website. The app itself starts at /learn; this page is for people deciding whether to start.
+// Every claim here is checked against the app and the privacy page: no ratings, testimonials or invented numbers.
+const title='Alif — Learn to read and write Urdu, free';
+const description=`A free Urdu reading and writing course: ${totalLessons} short lessons, complete stories, writing practice and revision. No account needed. Guidance in six languages.`;
+export const Route=createFileRoute('/')({head:()=>({meta:[{title},{name:'description',content:description},{property:'og:title',content:title},{property:'og:description',content:description},{property:'og:url',content:'https://alif.arusa.app/'}],links:[{rel:'canonical',href:'https://alif.arusa.app/'}]}),component:Landing});
+
+const stageCount=stages.length;
+const methods:{icon:typeof Ear;title:string;body:string;shot:string;alt:string}[]=[
+ {icon:Ear,title:'Meet each letter, then find it',body:'Tap a letter to hear it, then pick it out from letters that look almost the same. A mistake shows you why, and you try again.',shot:shotFind,alt:'Alif lesson asking the learner to find the letter Alif among four similar letters'},
+ {icon:BookOpenText,title:'Read real stories',body:'Complete stories from the course books, line by line, with roman letters and meanings you can turn on or off.',shot:shotStory,alt:'The story reader showing The thirsty crow in Urdu with transliteration and meaning'},
+ {icon:Mic,title:'Read aloud, if you want to',body:'Read a short line aloud and see which words were recognised. The microphone is optional, and for children it needs a grown-up’s check first.',shot:shotRead,alt:'The read aloud screen with an Urdu sentence and a microphone button'},
+ {icon:RefreshCw,title:'Revise what is due',body:'Alif remembers what you found easy and what needed a clue, and brings the shaky ones back before you forget them.',shot:shotPractice,alt:'The practice hub with today’s plan, revision, how letters join, read aloud and writing'},
+];
+const audiences:{who:string;title:string;points:string[]}[]=[
+ {who:'Adults',title:'Finally read the script',points:['Calmer screens, fewer decorations','Go at your own pace, a few minutes a day','Optional free account to sync your devices']},
+ {who:'Parents',title:'Learn alongside your child',points:['No ads, no tracking cookies','Accounts and the microphone sit behind a grown-up check','Children never need an account or an email address']},
+ {who:'Children',title:'Learn with a friend',points:['Alif the bulbul cheers along','Stars, streaks and badges for steady effort','Short activities with a clear next step']},
+];
+const faqs:[string,ReactNode][]=[
+ ['Is Alif really free?',<>Yes. All {totalLessons} lessons, the stories, writing practice, revision and offline downloads are free, with no account needed.</>],
+ ['Do I need to create an account?',<>No. Progress is saved on your device. Adults (18 and over) can create a free account with an email code or Google to keep progress safe and use it on other devices. You can export or delete it at any time.</>],
+ ['Who is Alif for?',<>Complete beginners and people who already know some letters. A short level check at the start finds the right place. Screens adapt for children, teenagers and adults.</>],
+ ['Which languages are the instructions in?',<>{languages.map(l=>l.name).join(', ')}. You can switch at any time. The course itself teaches Urdu in Nastaliq script.</>],
+ ['Does Alif work offline?',<>Lessons and pages you have opened keep working without a connection, and you can download parts of the course with their recordings. Speech recognition and account sync need the internet, and the very first visit needs a connection.</>],
+ ['Is it suitable for children?',<>Alif is made for learners of every age. It shows no advertising, children cannot buy anything, and no children’s names, emails or voice recordings are collected. Details are in the <Link to="/privacy">privacy policy</Link>.</>],
+ ['Where do the lessons come from?',<>Lessons, stories and recordings are quoted from the Urdu course books of Nazarat Nashr-o-Isha’at, with permission, for learning.</>],
+ ['Will I learn to speak Urdu?',<>Alif focuses on reading and writing the script, with listening and reading aloud along the way. It is not a conversation course.</>],
+];
+
+function useReturning(){
+ const{progress,ready}=useProgress();const navigate=useNavigate();
+ const returning=ready&&!needsOnboarding(progress);
+ // An installed app opens straight into learning; the website is for the browser.
+ useEffect(()=>{if(!ready)return;const standalone=window.matchMedia?.('(display-mode: standalone)').matches||(navigator as Navigator&{standalone?:boolean}).standalone===true;
+  if(standalone)void navigate({to:returning?'/learn':'/welcome',replace:true});},[ready,returning,navigate]);
+ return returning;
 }
-function SavePrompt(){const{progress,t}=useProgress();const acc=useAccount();const[hidden,setHidden]=useState(true);
- const eligible=progress.learner==='adult'&&progress.completed.length>0&&acc.loaded&&!acc.user;
- useEffect(()=>{try{setHidden(localStorage.getItem(saveKey)==='1');}catch{/* storage optional */}},[]);
- useEffect(()=>{if(eligible&&!hidden&&!acc.status)void acc.refresh();},[eligible,hidden,acc.status,acc.refresh]);
- if(!eligible||hidden||!acc.status?.ready||!(acc.status.email||acc.status.google))return null;
- return <div className="save-prompt"><Link to="/account"><ShieldCheck size={18} aria-hidden="true"/><span>{t(accountCopy.save)}</span><ArrowRight size={16} aria-hidden="true"/></Link><button type="button" aria-label={t(accountCopy.cancel)} onClick={()=>{setHidden(true);try{localStorage.setItem(saveKey,'1');}catch{/* storage optional */}}}>×</button></div>;}
+
+function Landing(){
+ const returning=useReturning();const root=useRef<HTMLDivElement>(null);
+ // Sections rise in as they scroll into view; with reduced motion (or no script) they are simply there.
+ useEffect(()=>{const el=root.current;if(!el||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  el.classList.add('ld-anim');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});
+  el.querySelectorAll('[data-reveal]').forEach(n=>io.observe(n));return()=>io.disconnect();},[]);
+ const primary=returning?<Link to="/learn" className="ld-btn ld-primary">Continue learning<ArrowRight size={18} aria-hidden="true"/></Link>:<Link to="/welcome" className="ld-btn ld-primary">Start learning free<ArrowRight size={18} aria-hidden="true"/></Link>;
+ return <div className="landing" ref={root}>
+  <a href="#ld-main" className="skip-link">Skip to content</a>
+  <header className="ld-header"><div className="ld-wrap ld-header-row">
+   <Link to="/" className="brand" dir="ltr" aria-label="Alif home"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>
+   <nav className="ld-nav" aria-label="Website"><a href="#how">How it works</a><a href="#course">Course</a><a href="#families">Families</a><a href="#faq">FAQ</a></nav>
+   <div className="ld-header-actions">{returning?<Link to="/learn" className="ld-btn ld-small ld-primary">Continue learning</Link>:<><Link to="/account" className="ld-link">Sign in</Link><Link to="/welcome" className="ld-btn ld-small ld-primary">Start free</Link></>}</div>
+  </div></header>
+
+  <main id="ld-main">
+   <section className="ld-hero"><div className="ld-wrap ld-hero-grid">
+    <div className="ld-hero-copy">
+     <p className="ld-eyebrow"><Sparkles size={15} aria-hidden="true"/>Free Urdu course · no account needed</p>
+     <h1>Read and write Urdu, <span className="ld-ink">one small step a day.</span></h1>
+     <p className="ld-lead">Alif takes you from the first letter, <span lang="ur" className="urdu">ا</span>, to reading complete stories: {totalLessons} short lessons with recordings, writing practice and revision that remembers what you found hard.</p>
+     <div className="ld-ctas">{primary}<Link to="/try" className="ld-btn ld-ghost"><Play size={17} aria-hidden="true"/>Try a sample lesson</Link></div>
+     <p className="ld-fine">{returning?<>Welcome back. Your progress is on this device.</>:<>Already learning on another device? <Link to="/account">Sign in</Link></>}</p>
+    </div>
+    <div className="ld-hero-art" aria-hidden="true">
+     <span lang="ur" className="ld-glyph g1 urdu">ب</span><span lang="ur" className="ld-glyph g2 urdu">ج</span><span lang="ur" className="ld-glyph g3 urdu">س</span>
+     <figure className="ld-phone ld-phone-main"><img src={shotLesson} alt="" width={540} height={1169} fetchPriority="high"/></figure>
+     <figure className="ld-phone ld-phone-back"><img src={shotLearn} alt="" width={540} height={1169}/></figure>
+     <img className="ld-mascot" src={mascot} alt="" width={400} height={400}/>
+    </div>
+   </div></section>
+
+   <section className="ld-facts" aria-label="At a glance"><div className="ld-wrap ld-facts-row">
+    <div><strong>{totalLessons}</strong><span>lessons</span></div><div><strong>{stageCount}</strong><span>stages, letters to stories</span></div><div><strong>{languages.length}</strong><span>guide languages</span></div><div><strong>₹0</strong><span>the whole course</span></div>
+   </div></section>
+
+   <section id="how" className="ld-section"><div className="ld-wrap">
+    <div className="ld-head" data-reveal><p className="ld-kicker">How you learn</p><h2>Short activities that teach, not just test</h2><p>Every screen below is the real app.</p></div>
+    <div className="ld-methods">{methods.map((m,i)=>{const Icon=m.icon;return <article key={m.title} className={`ld-method ${i%2?'flip':''}`} data-reveal>
+     <figure className="ld-phone"><img src={m.shot} alt={m.alt} width={540} height={1169} loading="lazy" decoding="async"/></figure>
+     <div><span className="ld-icon"><Icon size={22} aria-hidden="true"/></span><h3>{m.title}</h3><p>{m.body}</p></div></article>;})}
+    </div>
+   </div></section>
+
+   <section className="ld-section ld-tinted" aria-labelledby="ld-demo-title"><div className="ld-wrap ld-demo-grid">
+    <div data-reveal><p className="ld-kicker">Try it here</p><h2 id="ld-demo-title">Can you tell them apart?</h2><p>Many Urdu letters share a shape and differ only by their dots. This is the kind of practice Alif builds on. For the full experience, with sound, try the first lesson.</p>
+     <Link to="/try" className="ld-btn ld-primary">Try the first lesson<ArrowRight size={18} aria-hidden="true"/></Link></div>
+    <LetterDemo/>
+   </div></section>
+
+   <section id="course" className="ld-section"><div className="ld-wrap">
+    <div className="ld-head" data-reveal><p className="ld-kicker">The course</p><h2>From your first letter to complete stories</h2><p>A {planDays}-day plan keeps each day short. Take it faster or slower: nothing expires.</p></div>
+    <ol className="ld-path">{stages.map((s,i)=><li key={s.id} data-reveal><span className="ld-node">{i+1}</span><div><h3>{s.title.en}</h3><p>{s.summary.en}</p><small>Lessons {s.first}–{s.last}</small></div></li>)}</ol>
+    <div className="ld-langs" data-reveal><Globe size={20} aria-hidden="true"/><span>Instructions in</span><ul>{languages.map(l=><li key={l.id} lang={l.id} dir={l.id==='ar'||l.id==='ur'?'rtl':undefined}>{l.native}</li>)}</ul></div>
+   </div></section>
+
+   <section id="families" className="ld-section ld-tinted"><div className="ld-wrap">
+    <div className="ld-head" data-reveal><p className="ld-kicker">For every learner</p><h2>One course, three ways to see it</h2><p>Choose who is learning and the screens adapt. The lessons and progress stay the same.</p></div>
+    <div className="ld-audiences">{audiences.map(a=><article key={a.who} className="ld-card" data-reveal><p className="ld-who">{a.who}</p><h3>{a.title}</h3><ul>{a.points.map(p=><li key={p}><Check size={17} aria-hidden="true"/>{p}</li>)}</ul></article>)}</div>
+   </div></section>
+
+   <section className="ld-section ld-tight"><div className="ld-wrap ld-two">
+    <article className="ld-card ld-feature" data-reveal><span className="ld-icon"><Smartphone size={22} aria-hidden="true"/></span><h2>Free, with an optional account</h2>
+     <ul><li><Check size={17} aria-hidden="true"/>Start straight away: no sign-up, no email</li><li><Check size={17} aria-hidden="true"/>Progress is saved on your device</li><li><Check size={17} aria-hidden="true"/>Adults can add a free account to sync across devices</li><li><Check size={17} aria-hidden="true"/>Export or delete your account whenever you like</li></ul></article>
+    <article className="ld-card ld-feature" data-reveal><span className="ld-icon"><WifiOff size={22} aria-hidden="true"/></span><h2>Works offline, with limits</h2>
+     <ul><li><Check size={17} aria-hidden="true"/>Lessons and pages you have opened keep working</li><li><Check size={17} aria-hidden="true"/>Download parts of the course with their recordings</li><li className="ld-limit"><X size={17} aria-hidden="true"/>Reading aloud needs the internet for speech recognition</li><li className="ld-limit"><X size={17} aria-hidden="true"/>Syncing needs the internet; the first visit needs a connection</li></ul></article>
+   </div></section>
+
+   <section className="ld-section ld-safe"><div className="ld-wrap ld-safe-row" data-reveal>
+    <ShieldCheck size={34} aria-hidden="true"/><div><h2>Made with families in mind</h2><p>No advertising and no tracking cookies. Children learn without an account, cannot buy anything, and a grown-up must pass a quick check before the microphone or account settings can be used. <Link to="/privacy">Read the privacy policy</Link></p></div>
+   </div></section>
+
+   <section id="faq" className="ld-section"><div className="ld-wrap ld-faq-wrap">
+    <div className="ld-head" data-reveal><p className="ld-kicker">Questions</p><h2>Frequently asked</h2></div>
+    <div className="ld-faq">{faqs.map(([q,a])=><details key={q} data-reveal><summary>{q}</summary><div>{a}</div></details>)}</div>
+   </div></section>
+
+   <section className="ld-final"><div className="ld-wrap ld-final-row" data-reveal>
+    <img src={mascot} alt="" width={400} height={400} loading="lazy"/><div><h2>Your first letter is one tap away</h2><p>Free, no sign-up, and your progress stays on your device.</p>
+     <div className="ld-ctas">{primary}<Link to="/try" className="ld-btn ld-ghost on-dark"><PenLine size={17} aria-hidden="true"/>Try a sample lesson</Link></div></div>
+   </div></section>
+  </main>
+
+  <footer className="ld-footer"><div className="ld-wrap ld-footer-row">
+   <div><span className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></span><p>An ARUSA product. Small steps, real progress.</p></div>
+   <nav aria-label="Legal and contact"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href="mailto:alif@arusa.app">alif@arusa.app</a><Link to="/account">Sign in</Link></nav>
+  </div></footer>
+ </div>;
+}
+
+// A three-question look-alike drill built from the alphabet alone: the same idea as the lessons, no licensed content.
+const rounds:{g:string;opts:string[]}[]=[{g:'ت',opts:['ث','ب','ت','پ']},{g:'خ',opts:['ج','خ','ح','چ']},{g:'ش',opts:['س','ص','ض','ش']}];
+function LetterDemo(){
+ const[i,setI]=useState(0);const[picked,setPicked]=useState<string|null>(null);const[score,setScore]=useState(0);
+ if(i>=rounds.length)return <div className="ld-demo" data-reveal><p className="ld-demo-q">You got {score} of {rounds.length}.</p><p>The lessons add sound, words and mistakes that teach.</p>
+  <button type="button" className="ld-btn ld-ghost" onClick={()=>{setI(0);setScore(0);setPicked(null);}}><RefreshCw size={16} aria-hidden="true"/>Play again</button></div>;
+ const{g,opts}=rounds[i]!;
+ return <div className="ld-demo" data-reveal>
+  <p className="ld-demo-count">{i+1} / {rounds.length}</p><p className="ld-demo-q">Which one is <strong>{nameOf(g)}</strong>?</p>
+  <div className="ld-demo-opts">{opts.map((o,n)=>{const state=picked?(o===g?'right':o===picked?'wrong':''):'';return <button key={o} type="button" lang="ur" aria-label={`Option ${n+1}`} className={`urdu ${state}`} disabled={!!picked} onClick={()=>{setPicked(o);if(o===g)setScore(s=>s+1);}}>{o}</button>;})}</div>
+  <p className="ld-demo-feedback" role="status">{picked?(picked===g?`Right: ${nameOf(g)}.`:`That one is ${nameOf(picked)}. ${nameOf(g)} is highlighted.`):'\u00a0'}</p>
+  <button type="button" className="ld-btn ld-small ld-primary" disabled={!picked} onClick={()=>{setI(i+1);setPicked(null);}}>Next</button>
+ </div>;
+}

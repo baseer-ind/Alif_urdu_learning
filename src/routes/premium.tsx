@@ -50,6 +50,6 @@ function Premium(){
      <Button variant="learn" size="lg" disabled={busy} onClick={()=>void buy()}>{t(c.pay)}</Button>
     </div>}
   {msg&&<p className="account-note" role="status">{msg}</p>}
-  <Link to="/" className="account-guest">{t(accountCopy.guest)}</Link>
+  <Link to="/learn" className="account-guest">{t(accountCopy.guest)}</Link>
  </div>;
 }

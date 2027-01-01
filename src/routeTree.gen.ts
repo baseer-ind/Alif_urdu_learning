@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CertificateRouteImport } from './routes/certificate'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as JoiningRouteImport } from './routes/joining'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PlacementRouteImport } from './routes/placement'
 import { Route as PlusRouteImport } from './routes/plus'
 import { Route as PracticeRouteImport } from './routes/practice'
@@ -26,11 +27,13 @@ import { Route as ReviseRouteImport } from './routes/revise'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TryRouteImport } from './routes/try'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WritingRouteImport } from './routes/writing'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as ApiAdminRouteImport } from './routes/api/admin'
 import { Route as ApiBillingRouteImport } from './routes/api/billing'
+import { Route as ApiPlusRouteImport } from './routes/api/plus'
 import { Route as DayNRouteImport } from './routes/day.$n'
 import { Route as LessonDayRouteImport } from './routes/lesson.$day'
 import { Route as LessonJoinRouteImport } from './routes/lesson.join'
@@ -75,6 +78,11 @@ const FeedbackRoute = FeedbackRouteImport.update({
 const JoiningRoute = JoiningRouteImport.update({
   id: '/joining',
   path: '/joining',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlacementRoute = PlacementRouteImport.update({
@@ -132,6 +140,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TryRoute = TryRouteImport.update({
+  id: '/try',
+  path: '/try',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -155,6 +168,11 @@ const ApiAdminRoute = ApiAdminRouteImport.update({
 const ApiBillingRoute = ApiBillingRouteImport.update({
   id: '/api/billing',
   path: '/api/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPlusRoute = ApiPlusRouteImport.update({
+  id: '/api/plus',
+  path: '/api/plus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DayNRoute = DayNRouteImport.update({
@@ -240,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
+  '/learn': typeof LearnRoute
   '/placement': typeof PlacementRoute
   '/plus': typeof PlusRoute
   '/practice': typeof PracticeRoute
@@ -251,11 +270,13 @@ export interface FileRoutesByFullPath {
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/terms': typeof TermsRoute
+  '/try': typeof TryRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/billing': typeof ApiBillingRouteWithChildren
+  '/api/plus': typeof ApiPlusRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -279,6 +300,7 @@ export interface FileRoutesByTo {
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
+  '/learn': typeof LearnRoute
   '/placement': typeof PlacementRoute
   '/plus': typeof PlusRoute
   '/practice': typeof PracticeRoute
@@ -290,11 +312,13 @@ export interface FileRoutesByTo {
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/terms': typeof TermsRoute
+  '/try': typeof TryRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/billing': typeof ApiBillingRouteWithChildren
+  '/api/plus': typeof ApiPlusRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -319,6 +343,7 @@ export interface FileRoutesById {
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
+  '/learn': typeof LearnRoute
   '/placement': typeof PlacementRoute
   '/plus': typeof PlusRoute
   '/practice': typeof PracticeRoute
@@ -330,11 +355,13 @@ export interface FileRoutesById {
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/terms': typeof TermsRoute
+  '/try': typeof TryRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
   '/api/admin': typeof ApiAdminRoute
   '/api/billing': typeof ApiBillingRouteWithChildren
+  '/api/plus': typeof ApiPlusRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -360,6 +387,7 @@ export interface FileRouteTypes {
     | '/certificate'
     | '/feedback'
     | '/joining'
+    | '/learn'
     | '/placement'
     | '/plus'
     | '/practice'
@@ -371,11 +399,13 @@ export interface FileRouteTypes {
     | '/rewards'
     | '/stories'
     | '/terms'
+    | '/try'
     | '/welcome'
     | '/writing'
     | '/api/account'
     | '/api/admin'
     | '/api/billing'
+    | '/api/plus'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -399,6 +429,7 @@ export interface FileRouteTypes {
     | '/certificate'
     | '/feedback'
     | '/joining'
+    | '/learn'
     | '/placement'
     | '/plus'
     | '/practice'
@@ -410,11 +441,13 @@ export interface FileRouteTypes {
     | '/rewards'
     | '/stories'
     | '/terms'
+    | '/try'
     | '/welcome'
     | '/writing'
     | '/api/account'
     | '/api/admin'
     | '/api/billing'
+    | '/api/plus'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -438,6 +471,7 @@ export interface FileRouteTypes {
     | '/certificate'
     | '/feedback'
     | '/joining'
+    | '/learn'
     | '/placement'
     | '/plus'
     | '/practice'
@@ -449,11 +483,13 @@ export interface FileRouteTypes {
     | '/rewards'
     | '/stories'
     | '/terms'
+    | '/try'
     | '/welcome'
     | '/writing'
     | '/api/account'
     | '/api/admin'
     | '/api/billing'
+    | '/api/plus'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -478,6 +514,7 @@ export interface RootRouteChildren {
   CertificateRoute: typeof CertificateRoute
   FeedbackRoute: typeof FeedbackRoute
   JoiningRoute: typeof JoiningRoute
+  LearnRoute: typeof LearnRoute
   PlacementRoute: typeof PlacementRoute
   PlusRoute: typeof PlusRoute
   PracticeRoute: typeof PracticeRoute
@@ -489,11 +526,13 @@ export interface RootRouteChildren {
   RewardsRoute: typeof RewardsRoute
   StoriesRoute: typeof StoriesRoute
   TermsRoute: typeof TermsRoute
+  TryRoute: typeof TryRoute
   WelcomeRoute: typeof WelcomeRoute
   WritingRoute: typeof WritingRoute
   ApiAccountRoute: typeof ApiAccountRoute
   ApiAdminRoute: typeof ApiAdminRoute
   ApiBillingRoute: typeof ApiBillingRouteWithChildren
+  ApiPlusRoute: typeof ApiPlusRoute
   DayNRoute: typeof DayNRoute
   LessonDayRoute: typeof LessonDayRoute
   LessonJoinRoute: typeof LessonJoinRoute
@@ -552,6 +591,13 @@ declare module '@tanstack/react-router' {
       path: '/joining'
       fullPath: '/joining'
       preLoaderRoute: typeof JoiningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/placement': {
@@ -631,6 +677,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/try': {
+      id: '/try'
+      path: '/try'
+      fullPath: '/try'
+      preLoaderRoute: typeof TryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/welcome': {
       id: '/welcome'
       path: '/welcome'
@@ -664,6 +717,13 @@ declare module '@tanstack/react-router' {
       path: '/api/billing'
       fullPath: '/api/billing'
       preLoaderRoute: typeof ApiBillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/plus': {
+      id: '/api/plus'
+      path: '/api/plus'
+      fullPath: '/api/plus'
+      preLoaderRoute: typeof ApiPlusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/day/$n': {
@@ -793,6 +853,7 @@ const rootRouteChildren: RootRouteChildren = {
   CertificateRoute: CertificateRoute,
   FeedbackRoute: FeedbackRoute,
   JoiningRoute: JoiningRoute,
+  LearnRoute: LearnRoute,
   PlacementRoute: PlacementRoute,
   PlusRoute: PlusRoute,
   PracticeRoute: PracticeRoute,
@@ -804,11 +865,13 @@ const rootRouteChildren: RootRouteChildren = {
   RewardsRoute: RewardsRoute,
   StoriesRoute: StoriesRoute,
   TermsRoute: TermsRoute,
+  TryRoute: TryRoute,
   WelcomeRoute: WelcomeRoute,
   WritingRoute: WritingRoute,
   ApiAccountRoute: ApiAccountRoute,
   ApiAdminRoute: ApiAdminRoute,
   ApiBillingRoute: ApiBillingRouteWithChildren,
+  ApiPlusRoute: ApiPlusRoute,
   DayNRoute: DayNRoute,
   LessonDayRoute: LessonDayRoute,
   LessonJoinRoute: LessonJoinRoute,

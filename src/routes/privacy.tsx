@@ -19,6 +19,6 @@ function Privacy(){
   <section className="legal-section"><h2>Children</h2><p>Alif is made for learners of every age, including children. It does not knowingly collect personal information from anyone, including children. Accounts are for adults (18 and over) only. A child or teen learns without an account, with progress kept only on their device, so no personal profile of a child is created; a parent or guardian may create an account to keep that progress, after a grown-up check. There are no ads, chats or purchases in Alif.</p></section>
   <section className="legal-section"><h2>Changes &amp; contact</h2><p>If this policy changes, the date above will be updated. Questions about privacy can be sent to <a href="mailto:privacy@arusa.app"><strong>privacy@arusa.app</strong></a>. For anything else about Alif, write to <a href="mailto:alif@arusa.app">alif@arusa.app</a>.</p></section>
   <p className="legal-lead">See also the <Link to="/terms"><strong>Terms of Service</strong></Link>.</p>
-  <Button asChild variant="learn"><Link to="/"><ArrowLeft/>Back to learning</Link></Button>
+  <Button asChild variant="learn"><Link to="/learn"><ArrowLeft/>Back to learning</Link></Button>
  </div>;
 }

@@ -8,7 +8,7 @@ export async function registerOfflineShell() {
 }
 // Pages are cached when visited under the offline worker, but the first visit comes before it takes over.
 // So once it is ready, fetch the main pages into its page cache: a cold start offline then still opens them.
-const core=['/','/practice','/stories','/profile','/revise','/joining'];
+const core=['/','/learn','/practice','/stories','/profile','/revise','/joining'];
 // Warm-up waits until the page has loaded and the browser is idle, so on a slow connection it never competes with
 // what the learner is opening. With Data Saver or a 2G connection it is skipped (pages are still cached as they are visited).
 const quiet=()=>new Promise<void>(done=>{const idle=()=>('requestIdleCallback' in window?window.requestIdleCallback(()=>done(),{timeout:8000}):setTimeout(done,3000));
