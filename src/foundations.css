@@ -971,3 +971,4 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .save-prompt{display:flex;align-items:center;gap:6px;margin:0 0 14px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--secondary)}
 .save-prompt a{display:flex;flex:1;align-items:center;gap:8px;min-height:44px;color:inherit;font-weight:700;text-decoration:none}.save-prompt svg{color:var(--primary)}
 .save-prompt button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted-foreground)}
+.welcome-legal{display:flex;gap:4px;justify-content:center;font-size:13px;color:var(--muted-foreground)}.welcome-legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;text-decoration:underline}

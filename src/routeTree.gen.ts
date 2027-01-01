@@ -22,6 +22,7 @@ import { Route as ReadRouteImport } from './routes/read'
 import { Route as ReviseRouteImport } from './routes/revise'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as StoriesRouteImport } from './routes/stories'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WritingRouteImport } from './routes/writing'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
@@ -103,6 +104,11 @@ const RewardsRoute = RewardsRouteImport.update({
 const StoriesRoute = StoriesRouteImport.update({
   id: '/stories',
   path: '/stories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -205,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
+  '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
+  '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
+  '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
@@ -304,6 +313,7 @@ export interface FileRouteTypes {
     | '/revise'
     | '/rewards'
     | '/stories'
+    | '/terms'
     | '/welcome'
     | '/writing'
     | '/api/account'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/revise'
     | '/rewards'
     | '/stories'
+    | '/terms'
     | '/welcome'
     | '/writing'
     | '/api/account'
@@ -368,6 +379,7 @@ export interface FileRouteTypes {
     | '/revise'
     | '/rewards'
     | '/stories'
+    | '/terms'
     | '/welcome'
     | '/writing'
     | '/api/account'
@@ -401,6 +413,7 @@ export interface RootRouteChildren {
   ReviseRoute: typeof ReviseRoute
   RewardsRoute: typeof RewardsRoute
   StoriesRoute: typeof StoriesRoute
+  TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
   WritingRoute: typeof WritingRoute
   ApiAccountRoute: typeof ApiAccountRoute
@@ -511,6 +524,13 @@ declare module '@tanstack/react-router' {
       path: '/stories'
       fullPath: '/stories'
       preLoaderRoute: typeof StoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -649,6 +669,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReviseRoute: ReviseRoute,
   RewardsRoute: RewardsRoute,
   StoriesRoute: StoriesRoute,
+  TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
   WritingRoute: WritingRoute,
   ApiAccountRoute: ApiAccountRoute,

@@ -1,0 +1,21 @@
+import {createFileRoute,Link} from '@tanstack/react-router';
+import {ArrowLeft,ScrollText} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {PageTitle} from '@/components/alif/shell';
+export const Route=createFileRoute('/terms')({head:()=>({meta:[{title:'Terms of Service — Alif'},{name:'description',content:'The terms for using Alif, the free course for learning to read and write Urdu at alif.arusa.app.'},{property:'og:title',content:'Terms of Service — Alif'},{property:'og:type',content:'website'}]}),component:Terms});
+function Terms(){
+ return <div className="legal">
+  <div className="legal-badge"><ScrollText size={26}/></div>
+  <PageTitle title="Terms of Service" subtitle="Last updated 1 January 2027"/>
+  <p className="legal-lead">These terms apply when you use Alif at alif.arusa.app, a free course for learning to read and write Urdu, offered by ARUSA (“we”). By using Alif you agree to them. If you do not agree, please do not use Alif.</p>
+  <section className="legal-section"><h2>The service</h2><p>Alif is free to use, with no ads and no purchases. You can learn without an account. We may change, add or remove lessons and features, and we may pause or end the service; we will try to give notice of changes that matter to you. Alif is an educational tool: we do our best to make it accurate and helpful, but we do not promise any particular learning result.</p></section>
+  <section className="legal-section"><h2>Accounts</h2><p>Accounts are optional and only for adults (18 and over). When you create one, you confirm that you are 18 or older. Sign-in uses a one-time code sent to your email address, or your Google account; keep access to that email or Google account safe, because anyone who can use it can sign in to your Alif account. You can download your data, sign out on all devices, or delete your account at any time from the account page. We may suspend or delete an account that is used to break these terms.</p></section>
+  <section className="legal-section"><h2>Children</h2><p>Children and teens can learn with Alif without an account. A parent, guardian or teacher is responsible for a child’s use of Alif and may create an account for themselves to keep that child’s progress. Please see the <Link to="/privacy"><strong>Privacy Policy</strong></Link> for how information is handled.</p></section>
+  <section className="legal-section"><h2>Acceptable use</h2><p>Please use Alif only for learning. Do not try to break, overload or get around the security or usage limits of the service; do not access it with automated tools except ordinary search-engine indexing; do not use another person’s email or account; and do not use Alif in a way that breaks the law.</p></section>
+  <section className="legal-section"><h2>Content</h2><p>The lessons, stories, audio recordings, illustrations, the Alif name, logo and mascot belong to ARUSA or the people who licensed them to us. You may use them for your own learning, or to teach learners you look after, including printing worksheets for that purpose. You may not copy, sell, republish or use them to build another product without our written permission.</p></section>
+  <section className="legal-section"><h2>No warranty</h2><p>Alif is provided “as is” and “as available”. We work to keep it running and your progress safe, but we cannot promise it will always be available, error-free or that progress can never be lost; keeping an account or using the backup in My profile reduces that risk. To the extent the law allows, we are not liable for indirect or consequential loss arising from your use of Alif. Nothing in these terms limits any rights you have under the law that cannot be limited.</p></section>
+  <section className="legal-section"><h2>Changes &amp; contact</h2><p>If these terms change, the date above will be updated, and for important changes we will show a notice in the app. Continuing to use Alif after a change means you accept the new terms. Questions can be sent to <a href="mailto:privacy@arusa.app"><strong>privacy@arusa.app</strong></a>.</p></section>
+  <p className="legal-lead">See also the <Link to="/privacy"><strong>Privacy Policy</strong></Link>.</p>
+  <Button asChild variant="learn"><Link to="/"><ArrowLeft/>Back to learning</Link></Button>
+ </div>;
+}

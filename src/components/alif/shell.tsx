@@ -37,7 +37,7 @@ export function Shell({children}:{children:ReactNode}){
  // Until onboarding is finished, every page but the welcome steps (and privacy, feedback, review tools) leads back to them;
  // the level check opens only once the earlier steps are answered.
  const navigate=useNavigate();
- useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/account'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
+ useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/terms'||path==='/account'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
 const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
  useEffect(()=>{const update=()=>setOffline(!navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  // The approved four destinations, the same on every screen size. Read aloud, writing and revision live in
@@ -61,7 +61,7 @@ const [offline,setOffline]=useState(false);const [settings,setSettings]=useState
     <Link to="/profile" className="avatar" aria-label={t(copy.profile)}><CharacterAvatar id={progress.avatar??'fox'}/></Link></div></header>
    {ready&&!storageOk&&<div className="storage-warning" role="alert"><TriangleAlert size={16} aria-hidden="true"/>{t(shellCopy.storageBlocked)}</div>}{offline&&<div className="offline-note" role="status"><WifiOff size={16} aria-hidden="true"/>{t(copy.offlineNote)}</div>}
    <main id="main" tabIndex={-1} className="page-content"><div key={path} className="page-enter">{children}</div></main>
-   <footer className="page-footer"><span>alif. <span lang="ur" className="urdu">اردو</span></span><Link to="/privacy" className="footer-link">{t(copy.privacy)}</Link><span>{t(copy.goal)} <Heart size={12} aria-hidden="true"/></span></footer></div>
+   <footer className="page-footer"><span>alif. <span lang="ur" className="urdu">اردو</span></span><span><Link to="/privacy" className="footer-link">{t(copy.privacy)}</Link><Link to="/terms" className="footer-link">{t(copy.terms)}</Link></span><span>{t(copy.goal)} <Heart size={12} aria-hidden="true"/></span></footer></div>
   <nav className="bottom-nav" aria-label={t(shellCopy.main)}>{tabs.map(({to,label,icon:Icon})=>{const on=isActive(to);return <Link key={to} to={target(to)} className={on?'active':''} aria-current={on?'page':undefined}><span className="tab-icon"><Icon size={22} aria-hidden="true"/></span><span className="tab-label">{t(label)}</span></Link>;})}</nav>
   <Sheet open={settings} onClose={()=>setSettings(false)} title={t(shellCopy.settings)} closeLabel={t(shellCopy.close)}>
    <label className="field language-select"><span className="field-label"><Globe size={16} aria-hidden="true"/>{t(shellCopy.guideLanguage)}</span><select value={language} onChange={e=>{const id=languages.find(l=>l.id===e.target.value)?.id;if(id)setProgress(p=>({...p,language:id}));}}>{languages.map(l=><option key={l.id} value={l.id} lang={l.id}>{l.native}</option>)}</select></label>
