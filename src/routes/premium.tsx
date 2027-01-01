@@ -20,7 +20,7 @@ const loadCheckout=()=>new Promise<void>((ok,fail)=>{if(window.Razorpay)return o
 const call=async(body:object)=>{const r=await fetch('/api/billing',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return {ok:r.ok,d:await r.json() as {error?:string;subscriptionId?:string;key?:string}};};
 
 // Only what exists today, plus stories clearly marked as coming. Family profiles wait for a privacy review.
-const perks:[Text,Text][]=[[c.practice,c.practiceSub],[c.insights,c.insightsSub],[c.worksheets,c.worksheetsSub],[c.report,c.reportSub],[c.test,c.testSub],[c.stories,c.storiesSoon]];
+const perks:[Text,Text][]=[[c.practice,c.practiceSub],[c.insights,c.insightsSub],[c.worksheets,c.worksheetsSub],[c.report,c.reportSub],[c.test,c.testSub]];
 
 function Premium(){
  const{progress,t}=useProgress();const acc=useAccount();

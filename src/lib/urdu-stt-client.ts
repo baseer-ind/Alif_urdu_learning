@@ -3,6 +3,7 @@
 // onUnavailable/onError (with a short reason, for diagnostics) so the caller can
 // fall back to the browser recognizer. Nothing throws out of startCloudRecognition.
 
+import {watchVoice} from './voice-activity';
 import {accessHeaders, reviewBuild} from './review';
 
 // The cloud check sends a voice recording to Google, so it is used only for an adult learner who turned it
@@ -91,30 +92,7 @@ export function startCloudRecognition(h: CloudHandlers): {stop: () => void; canc
     } catch {/* pacing optional */}
   }
   // Live word-by-word pacing: walk the highlight forward at reading cadence while the mic hears you.
-  const startPace = (s: MediaStream) => {
-    if (!ctx) return;
-    try {
-      void ctx.resume?.();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 512;
-      ctx.createMediaStreamSource(s).connect(analyser);
-      const buf = new Uint8Array(analyser.fftSize);
-      let noise = 0.01, last = 0;
-      const tick = () => {
-        if (stopped || !ctx || ctx.state === 'closed') return;
-        analyser.getByteTimeDomainData(buf);
-        let sum = 0;
-        for (let i = 0; i < buf.length; i++) {const v = (buf[i]! - 128) / 128; sum += v * v;}
-        const rms = Math.sqrt(sum / buf.length);
-        noise = noise * 0.997 + rms * 0.003; // slow noise floor
-        const hi = Math.max(0.02, noise * 1.9);
-        const now = performance.now();
-        if (rms > hi && now - last > 190) {last = now; h.onPace?.();}
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    } catch {/* pace tracking is optional */}
-  };
+  const startPace = (s: MediaStream) => {if (ctx && h.onPace) watchVoice(ctx, s, h.onPace);}; // stops when cleanup closes ctx
   const stop = () => {
     if (stopped) return;
     stopped = true;

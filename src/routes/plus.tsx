@@ -1,6 +1,6 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useEffect,useMemo,useState} from 'react';
-import {ArrowLeft,BarChart3,BookOpenText,CalendarDays,Check,ClipboardCheck,FileText,Lock,Printer,Sparkles,Target,X} from 'lucide-react';
+import {ArrowLeft,BarChart3,CalendarDays,Check,ClipboardCheck,FileText,Lock,Printer,Sparkles,Target,X} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {PageTitle,Logo} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
@@ -30,7 +30,7 @@ function Plus(){
  if(!premium||!tool)return <div className="plus-page"><PageTitle title={t(c.tools)} subtitle={t(c.sub)}/>
   <div className="plus-grid">{tools.map(x=>{const Icon=x.icon;const inner=<><Icon size={22} aria-hidden="true"/><strong>{t(x.title)}</strong><span>{t(x.sub)}</span>{!premium&&<em><Lock size={13} aria-hidden="true"/>{t(c.locked)}</em>}</>;
    return premium?<Link key={x.id} to="/plus" search={{tool:x.id}} className="plus-tool">{inner}</Link>:<div key={x.id} className="plus-tool locked">{inner}</div>;})}
-   <div className="plus-tool locked"><BookOpenText size={22} aria-hidden="true"/><strong>{t(c.stories)}</strong><span>{t(c.storiesSoon)}</span></div></div>
+</div>
   {!premium&&progress.learner==='adult'&&<Button asChild variant="learn" size="lg"><Link to="/premium"><Sparkles/>{t(c.seePlus)}</Link></Button>}
  </div>;
  return <div className="plus-page"><Link to="/plus" className="account-guest plus-back"><ArrowLeft size={15} aria-hidden="true"/>{t(c.back)}</Link>

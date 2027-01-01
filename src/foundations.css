@@ -1049,3 +1049,8 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .ld-header-actions .ld-btn{white-space:nowrap}
 .landing[lang=ur] .ld-hero h1{font-size:clamp(32px,4.6vw,52px)}
 @media(max-width:430px){.ld-header-actions .ld-btn.ld-small{display:none}}
+/* Until the page can respond (slow connections), show a loading bar and a busy cursor instead of silently ignoring taps. */
+html:not([data-ready]) body::before{content:"";position:fixed;z-index:9999;top:0;left:0;height:3px;width:35%;background:var(--primary,#0f766e);animation:alif-loading 1.2s ease-in-out infinite}
+html:not([data-ready]) button,html:not([data-ready]) [role=radio]{cursor:progress}
+@keyframes alif-loading{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){html:not([data-ready]) body::before{animation:none;width:100%;opacity:.5}}

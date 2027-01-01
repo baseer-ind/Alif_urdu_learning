@@ -139,7 +139,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(() => { void registerOfflineShell().catch(() => {}); }, []);
+  useEffect(() => { void registerOfflineShell().catch(() => {}); document.documentElement.dataset["ready"] = "1"; }, []); // ends the loading bar: taps work from here
 
   return (
     <QueryClientProvider client={queryClient}>
