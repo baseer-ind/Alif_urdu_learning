@@ -1,4 +1,16 @@
-# Urdu Steps Alif
+# ARUSA – Alif
+
+Learn to read and write Urdu, one lesson at a time. **Live at https://alif.arusa.app**
+
+- How production runs, how to deploy and roll back: [`docs/release/production-launch.md`](docs/release/production-launch.md)
+- Monitoring and bug reports: [`docs/release/monitoring.md`](docs/release/monitoring.md)
+- Content still waiting for native-speaker or educator review: [`docs/release/backlog.md`](docs/release/backlog.md)
+
+Checks: `bun run test`, `npx tsc --noEmit`, `bun run build`.
+
+## Original brief (historical)
+
+The first Lovable prompt the project started from, kept for context. The app has grown well past it; the docs above describe what ships.
 
 Build a mobile-first Progressive Web App (installable PWA, works great on phones and desktop) for learning to READ and WRITE Urdu. The app teaches Urdu to speakers of OTHER languages (Hindi, English, Arabic, etc.), so the learner first picks their own language and all instructions/explanations appear in THAT language, while the Urdu content stays in Urdu script.
 
@@ -30,7 +42,7 @@ Build the full UI and flows now with local state/mock data for progress; we will
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://urdu-steps-alif.lovable.app
+**Live app**: https://alif.arusa.app
 
 ## Build with Lovable
 

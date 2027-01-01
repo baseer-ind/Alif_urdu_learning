@@ -2,8 +2,13 @@
 
 Alif is a TanStack Start app that builds to a **Cloudflare Worker**. It runs
 fully on Cloudflare's **free** tier — no paid services are required. Progress
-is stored on each device; narration uses the browser's built-in Urdu/Arabic
-voice unless you add a Google key.
+is stored on each device; narration comes from the static audio library in
+`public/audio/`.
+
+> **Production today:** https://alif.arusa.app, deployed automatically from `main` by
+> `.github/workflows/deploy.yml`, which also attaches the custom domain. See
+> `docs/release/production-launch.md` for how it actually runs; the sections below are the
+> general self-hosting guide.
 
 ---
 
