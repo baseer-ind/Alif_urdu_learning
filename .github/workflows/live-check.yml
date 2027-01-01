@@ -1,0 +1,47 @@
+# Hourly check of the live site. On failure it opens one GitHub issue (or comments on the open one),
+# which emails the repository's watchers. Free: public repositories have unlimited Actions minutes.
+name: Live check
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check alif.arusa.app
+        id: check
+        run: |
+          set -u
+          base=https://alif.arusa.app
+          fail=""
+          expect() { # path, expected status, [method]
+            code=$(curl -s -L -o /dev/null -w '%{http_code}' --max-time 30 ${3:+-X $3 -H 'content-type: application/json' -d '{}'} "$base$1") || code=000
+            echo "$1 -> $code (want $2)"
+            [ "$code" = "$2" ] || fail="$fail $1=$code"
+          }
+          expect / 200
+          expect /lesson/1 200
+          expect /stories 200
+          expect /privacy 200
+          expect /offline.html 200
+          expect /sw.js 200
+          expect /audio/algieba-v1/008b477b693636ab3c95d58099d25d49dd40f30edf2ee2a2a2675844350c4157.mp3 200
+          expect /api/public/urdu-tts 503 POST   # paid speech must stay refused
+          expect /lesson/join 404                 # review-only lesson must stay hidden
+          echo "fail=$fail" >> "$GITHUB_OUTPUT"
+          [ -z "$fail" ]
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ steps.check.outputs.fail }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Live check failing on alif.arusa.app"
+          body="Failed:${FAILED:- (check step did not finish)}. Run: $RUN. Rollback steps: docs/release/production-launch.md#rollback"
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
