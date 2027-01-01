@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://alif.arusa.app/</loc></url>
+  <url><loc>https://alif.arusa.app/?lang=ur</loc></url>
+  <url><loc>https://alif.arusa.app/?lang=hi</loc></url>
+  <url><loc>https://alif.arusa.app/?lang=ar</loc></url>
+  <url><loc>https://alif.arusa.app/?lang=bn</loc></url>
+  <url><loc>https://alif.arusa.app/?lang=es</loc></url>
   <url><loc>https://alif.arusa.app/try</loc></url>
   <url><loc>https://alif.arusa.app/stories</loc></url>
   <url><loc>https://alif.arusa.app/practice</loc></url>

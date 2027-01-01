@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -20,6 +21,7 @@ import { registerOfflineShell } from "../lib/pwa";
 import { Toaster } from "../components/ui/sonner";
 import {ReportPronunciation} from '@/components/alif/report-pronunciation';
 import {reviewBuild} from '@/lib/review';
+import {siteLang,rtl} from '@/lib/site-copy';
 
 function NotFoundComponent() {
   return (
@@ -120,8 +122,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // The public website has a page per language (/?lang=ur); the document says which, for search engines and screen readers.
+  const lang = useRouterState({ select: (r) => (r.location.pathname === "/" ? siteLang((r.location.search as { lang?: unknown }).lang) : "en") });
   return (
-    <html lang="en">
+    <html lang={lang} dir={rtl(lang) ? "rtl" : "ltr"}>
       <head>
         <HeadContent />
       </head>

@@ -46,7 +46,8 @@ async function planId(db: DB, code: PlanCode) {
 type SubRow = {plan: string; status: string; provider_id: string | null; current_end: number | null; cancel_at_end: number; lock_at: number | null; updated_at: number};
 export const loadSub = (userId: string) => accountsDb()!.prepare('SELECT plan, status, provider_id, current_end, cancel_at_end, lock_at, updated_at FROM billing_subs WHERE user_id = ? AND test = ?').bind(userId, mode()).first<SubRow>();
 // Premium needs the latest payment on this subscription to be captured and not fully refunded.
-const latestPaid = async (providerId: string | null) => !!providerId && !!(await accountsDb()!.prepare("SELECT 1 AS x FROM (SELECT status, amount, refunded FROM payments WHERE subscription_id = ? AND test = ? ORDER BY created_at DESC LIMIT 1) WHERE status = 'captured' AND refunded < amount").bind(providerId, mode()).first());
+// A failed attempt (e.g. a renewal Razorpay is still retrying) never ends paid time: the period end and 'halted' do.
+const latestPaid = async (providerId: string | null) => !!providerId && !!(await accountsDb()!.prepare("SELECT 1 AS x FROM (SELECT status, amount, refunded FROM payments WHERE subscription_id = ? AND test = ? AND status != 'failed' ORDER BY created_at DESC LIMIT 1) WHERE status = 'captured' AND refunded < amount").bind(providerId, mode()).first());
 const terminal = ['cancelled', 'completed', 'expired'];
 const granting = ['active', 'authenticated', 'pending'];
 
