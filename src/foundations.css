@@ -1091,3 +1091,9 @@ html:not([data-ready]) button,html:not([data-ready]) [role=radio]{cursor:progres
 @media(max-width:640px){.ld-float{display:none}.ld-hero-art{padding-bottom:24px}}
 .ld-sample{text-align:right}
 .ld-hero h1{margin-bottom:14px}.ld-support{font-family:Nunito,sans-serif;font-weight:800;font-size:clamp(18px,1.8vw,21px);line-height:1.5;color:var(--foreground);max-width:32em;margin:0 0 14px}
+.ld-menu{display:none;position:relative}.ld-menu summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--foreground)}.ld-menu summary::-webkit-details-marker{display:none}.ld-menu[open] summary{background:var(--secondary)}
+.ld-menu nav{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:60;min-width:200px;display:grid;padding:6px;background:var(--background);border:1px solid var(--border);border-radius:16px;box-shadow:var(--panel-shadow)}.ld-menu nav a{padding:12px 14px;min-height:44px;border-radius:10px;font-weight:700;color:var(--foreground)}.ld-menu nav a:hover{background:var(--secondary)}
+@media(max-width:920px){.ld-menu{display:block}}
+@media print{body>canvas{display:none!important}}
+.ld-menu nav .ld-menu-only{display:none}
+@media(max-width:430px){.ld-header-row{gap:8px}.ld-header-actions{gap:6px;margin-inline-start:auto}.ld-header-actions>.ld-link{display:none}.ld-menu nav .ld-menu-only{display:block;color:var(--primary)}.ld-lang>svg{display:none}.ld-lang select{max-width:96px}}

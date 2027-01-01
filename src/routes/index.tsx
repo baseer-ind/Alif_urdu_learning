@@ -1,6 +1,6 @@
 import {createFileRoute,Link,useNavigate} from '@tanstack/react-router';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,Check,Globe,PenLine,Play,RefreshCw,ShieldCheck,Smartphone,Sparkles,WifiOff,X} from 'lucide-react';
+import {ArrowRight,Check,Menu,Globe,PenLine,Play,RefreshCw,ShieldCheck,Smartphone,Sparkles,WifiOff,X} from 'lucide-react';
 import {useProgress} from '@/lib/progress';
 import {needsOnboarding} from '@/lib/onboarding';
 import {languages,totalLessons} from '@/lib/learning';
@@ -75,13 +75,14 @@ function Landing(){
  const arrow=<ArrowRight size={18} aria-hidden="true" className="ld-arrow"/>;
  const primary=returning?<Link to="/learn" className="ld-btn ld-primary">{t(site.continue)}{arrow}</Link>:<Link to="/welcome" className="ld-btn ld-primary">{t(site.startLearning)}{arrow}</Link>;
  const [leadA,leadB]=fill(t(site.lead),{n:totalLessons}).split('{alif}');
+ const links=<><a href="#how">{t(site.navHow)}</a><a href="#course">{t(site.navCourse)}</a><a href="#families">{t(site.navFamilies)}</a><a href="#faq">{t(site.navFaq)}</a></>;
  const privacyLink=<Link to="/privacy">{t(site.privacyPolicy)}</Link>;
  return <div className="landing" ref={root} lang={l} dir={rtl(l)?'rtl':'ltr'}>
   <a href="#ld-main" className="skip-link">{t(site.skip)}</a>
   <header className="ld-header"><div className="ld-wrap ld-header-row">
    <Link to="/" search={l==='en'?{}:{lang:l as SiteLang}} className="brand" dir="ltr" aria-label={t(site.home)}><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>
-   <nav className="ld-nav" aria-label={t(site.websiteNav)}><a href="#how">{t(site.navHow)}</a><a href="#course">{t(site.navCourse)}</a><a href="#families">{t(site.navFamilies)}</a><a href="#faq">{t(site.navFaq)}</a></nav>
-   <div className="ld-header-actions"><LanguagePicker l={l} choose={choose} t={t}/>{returning?<Link to="/learn" className="ld-btn ld-small ld-primary">{t(site.continue)}</Link>:<><Link to="/account" className="ld-link">{t(site.signIn)}</Link><Link to="/welcome" className="ld-btn ld-small ld-primary">{t(site.startFree)}</Link></>}</div>
+   <nav className="ld-nav" aria-label={t(site.websiteNav)}>{links}</nav>
+   <div className="ld-header-actions"><LanguagePicker l={l} choose={choose} t={t}/><details className="ld-menu"><summary aria-label={t(site.websiteNav)}><Menu size={22} aria-hidden="true"/></summary><nav aria-label={t(site.websiteNav)} onClick={e=>{(e.currentTarget.parentElement as HTMLDetailsElement).open=false;}}>{links}{!returning&&<Link to="/account" className="ld-menu-only">{t(site.signIn)}</Link>}</nav></details>{returning?<Link to="/learn" className="ld-btn ld-small ld-primary">{t(site.continue)}</Link>:<><Link to="/account" className="ld-link">{t(site.signIn)}</Link><Link to="/welcome" className="ld-btn ld-small ld-primary">{t(site.startFree)}</Link></>}</div>
   </div></header>
 
   <main id="ld-main">

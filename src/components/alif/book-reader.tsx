@@ -204,8 +204,9 @@ export function BookReader({story}:{story:Story}) {
         await playWord(words[i]!);
       }
     }
-    if(playingRef.current)setCur(words.length);
+    const heardAll=playingRef.current; // not stopped or failed: listening to the whole page counts as reading it, like Read along
     playingRef.current=false;setPlaying(false);
+    if(heardAll)finishPage();
   };
 
   // Read along. Where the browser can recognise speech, the highlight follows the words the learner actually

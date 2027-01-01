@@ -33,12 +33,9 @@ State on 2027-01-01, after PR 37. Alif is public at https://alif.arusa.app as a 
 
 ## 3. Known limitations (true today, not hidden)
 - **Read-aloud exercise:** if the device lacks Urdu voice typing, the error message mentions Android settings, even on desktop. This needs a device check before the wording changes.
-- **Stories:** reaching the last page with Listen and the arrows gives no completion screen. Read along and tapping the words do complete the page.
-- **Phones:** the website's section links are hidden (there is no menu); sections are reached by scrolling.
 - **Small screens and offline:**
   - At 320 px, a lesson's example word starts under the sticky bar.
   - Offline, Latin text falls back to the system font.
-- **Certificates:** printed right after unlocking, they carry the confetti.
 - **Speech recognition:** depends on the browser. Firefox and some iPhones have no Urdu recognition, so Read along falls back to the loudness mode, and the read-aloud exercise may not work there.
 - **No claims made:**
   - educational effectiveness;
