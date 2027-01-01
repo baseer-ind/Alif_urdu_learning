@@ -58,5 +58,31 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json
+      # Public address. Attached only when the arusa.app zone is on this Cloudflare account and the token
+      # may manage it; otherwise the Worker stays live on workers.dev and this step says what is missing.
+      - name: Attach alif.arusa.app
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          zones=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?name=arusa.app" | jq -r '.result | length // 0')
+          echo "arusa.app zones visible to the deploy token: $zones"
+          echo "Public DNS for arusa.app:"; getent hosts arusa.app || echo "  (no address)"
+          if [ "$zones" = "0" ]; then
+            echo "::warning::alif.arusa.app not attached: the arusa.app zone is not on this Cloudflare account, or the token cannot read it."
+            exit 0
+          fi
+          jq '.routes = [{pattern: "alif.arusa.app", custom_domain: true}]' .output/server/wrangler.json > wrangler.domain.json
+          mv wrangler.domain.json .output/server/wrangler.domain.json
+          bunx wrangler deploy --config .output/server/wrangler.domain.json || echo "::warning::Custom domain could not be attached (token permissions?). The Worker is live on workers.dev."
+      - name: Check production
+        run: |
+          set -u
+          for host in baseer-ind-alif-urdu-learning.ataulnadeem.workers.dev alif.arusa.app; do
+            for i in 1 2 3 4 5 6; do code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/") && [ "$code" = 200 ] && break; sleep 10; done
+            tts=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"text":"سلام"}' "https://$host/api/public/urdu-tts")
+            echo "$host: home $code, cloud speech $tts (503 expected)"
+          done
       # Production makes no paid Google calls: no speech keys are copied to it, and its speech routes
       # refuse every request (no PREVIEW_ACCESS_CODE). Narration comes from the static audio library.

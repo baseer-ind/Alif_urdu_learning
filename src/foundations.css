@@ -662,7 +662,7 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 @media (prefers-reduced-motion:reduce){.compose-line span{animation:none!important}}
 /* The day's next activity stands out; finished ones step back. */
 .plan-activity.next{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--primary) 14%,transparent);background:var(--background)}
-.plan-activity.done{opacity:.72}
+.plan-activity.done{opacity:1} /* done cards are marked by their green background; fading them broke text contrast */
 /* Completion: a check that draws itself */
 .finish-check{width:64px;height:64px;margin:-8px auto 4px;fill:none;stroke:var(--primary);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .finish-check circle{stroke-dasharray:151;stroke-dashoffset:151;animation:hw-draw .5s var(--ease-out) forwards}
