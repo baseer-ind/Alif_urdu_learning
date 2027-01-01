@@ -91,3 +91,40 @@ The four Plus features (each still has to be built after approval):
 - **Browser:** the dashboard, plan and payments, admin page, grown-up gate and no child upsell were all checked.
 
 **Not tested:** the real Razorpay checkout and the real API calls (api.razorpay.com is not reachable from this build machine). Section 6 covers them.
+
+## 8. Status after the owner's provisional approval (January 2027)
+
+Provisionally approved: **₹149/month and ₹999/year**, subject to product validation and content-rights clearance. Real payments are **not** approved yet.
+
+**Built:** every tool runs on the learner's own device data and uses only the alphabet (letter shapes and names) and the learner's own words and answers. None of them uses lesson words, book stories or recorded audio.
+
+| Priority feature | State | Source material |
+|---|---|---|
+| 1. Adaptive extra practice | Built: `/plus?tool=practice`. Letters are weighted by mastery, and distractors come from look-alike letter groups. | The alphabet only |
+| 2. Detailed mastery insights | Built: level, first-try accuracy and due status for every letter, plus what to practise next. | The learner's own records |
+| 3. Custom printable worksheets | Built: from the learner's own typed Urdu words (Urdu script only) or their weakest letters. | The learner's input |
+| 4. Weekly progress report | Built: in-app and printable. Active days, answers, accuracy, strongest letters and letters that need work. | The learner's own records |
+| 5. Original interactive stories | **Not built.** Shown as "coming soon". Needs stories written for Alif and reviewed by a native speaker, then served from the server with a server-side premium check. | Must be commissioned |
+| 6. Advanced skill assessment | Built: 20 letters with no hints, covering all 14 look-alike groups, with a score per group. | The alphabet only |
+| Family profiles | Deliberately not built: waits for the privacy review. | — |
+
+**Billing hardening (PR 31, deployed with billing off):**
+- one checkout reservation per account;
+- a paid duplicate subscription is cancelled and refunded automatically;
+- webhooks are recorded only after they have been processed;
+- state is re-read from Razorpay (after checkout, when a renewal is overdue, and from an admin button);
+- test and live records are kept separate;
+- premium requires a captured, unrefunded payment.
+
+**Translations:** the premium page, the plan card, the Plus tools and the dashboard prompt are in all six languages.
+
+**Shortcut in the premium check:**
+- The tools are gated in the browser, because they only reorganise the learner's own local data and nothing on the server can be taken from them.
+- Anything served from the server, such as original stories, must check the tier on the server.
+
+**Still required before real payments (the owner's part, unless noted):**
+1. A test against the real Razorpay sandbox: test keys and webhook secret as GitHub secrets, and the webhook URL set in Razorpay. This session cannot reach the Razorpay API.
+2. Legal review of the Terms (refund policy, legal entity, governing law), payment compliance (GST, invoices, RBI e-mandate reminders via Razorpay) and content-rights confirmation from the licensor.
+3. A real test of sign-in, sync and deletion on the owner's own devices.
+4. Original stories commissioned and reviewed, or feature 5 removed from the offer.
+5. Switch `BILLING_MODE` to `live` only after items 1–4 are done.

@@ -12,6 +12,7 @@ import {plan,planDays,partDays,partInfo,partOf,planCopy,currentDay,daysDone,dayC
 import {todayPlan,planProgress,goalPractice,type TodayItem} from '@/lib/today';
 import {goalCopy} from '@/lib/onboarding';
 import {useAccount} from '@/lib/account';
+import {plusCopy} from '@/lib/plus-copy';
 import {accountCopy} from '@/lib/account-copy';
 import {storyCopy} from '@/lib/stories';
 import {practiceCopy} from '@/routes/practice';
@@ -59,12 +60,12 @@ const[showAll,setShowAll]=useState(false);const windowStart=Math.max(1,today-2),
 // After a first lesson, an adult learner without an account is offered one, once; it can be dismissed for good.
 const saveKey='alif-save-dismissed';
 // One gentle invitation, only for a signed-in adult after five lessons, only while Alif Plus is on sale; never for children.
-function PlusPrompt(){const{progress}=useProgress();const acc=useAccount();const[show,setShow]=useState(false);
+function PlusPrompt(){const{progress,t}=useProgress();const acc=useAccount();const[show,setShow]=useState(false);
  const eligible=progress.learner==='adult'&&progress.completed.length>=5&&!!acc.user;
  useEffect(()=>{let gone=false;try{gone=localStorage.getItem('alif-plus-dismissed')==='1';}catch{/* storage optional */}
   if(eligible&&!gone)void fetch('/api/billing',{cache:'no-store'}).then(r=>r.json()).then((b:{open?:boolean;tier?:string})=>setShow(!!b.open&&b.tier!=='premium')).catch(()=>{});},[eligible]);
  if(!show)return null;
- return <div className="save-prompt"><Link to="/premium"><Sparkles size={18} aria-hidden="true"/><span>Enjoying Alif? Alif Plus adds insights, worksheets and new stories.</span><ArrowRight size={16} aria-hidden="true"/></Link><button type="button" aria-label="Not now" onClick={()=>{setShow(false);try{localStorage.setItem('alif-plus-dismissed','1');}catch{/* storage optional */}}}>×</button></div>;
+ return <div className="save-prompt"><Link to="/premium"><Sparkles size={18} aria-hidden="true"/><span>{t(plusCopy.nudge)}</span><ArrowRight size={16} aria-hidden="true"/></Link><button type="button" aria-label={t(plusCopy.notNow)} onClick={()=>{setShow(false);try{localStorage.setItem('alif-plus-dismissed','1');}catch{/* storage optional */}}}>×</button></div>;
 }
 function SavePrompt(){const{progress,t}=useProgress();const acc=useAccount();const[hidden,setHidden]=useState(true);
  const eligible=progress.learner==='adult'&&progress.completed.length>0&&acc.loaded&&!acc.user;
