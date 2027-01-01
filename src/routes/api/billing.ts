@@ -23,7 +23,7 @@ export const Route = createFileRoute('/api/billing')({
       try {
         if (body.action === 'subscribe') return await b.subscribe(user.id, body.plan);
         if (body.action === 'verify') return await b.verifyCheckout(user.id, body);
-        if (body.action === 'cancel') return await b.cancel(user.id, false);
+        if (body.action === 'cancel') return await b.cancel(user.id);
       } catch {return a.json({error: 'The payment service could not be reached. Nothing was charged; try again.'}, 502);}
       return a.json({error: 'Unknown action.'}, 400);
     },

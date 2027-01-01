@@ -18,9 +18,10 @@ const premium = [...registered, 'insights', 'worksheets.custom', 'stories.origin
 export type Feature = (typeof premium)[number];
 export const features: Record<Tier, readonly Feature[]> = {free, registered, premium};
 
-// Statuses that still grant premium: active, or a renewal being retried (Razorpay 'pending') until its period ends.
-export type Sub = {status: string; current_end: number | null; cancel_at_end?: number} | null;
+// Premium needs BOTH a subscription state that still grants it (active; a renewal being retried, 'pending'; or
+// cancelled with paid time left) AND a latest payment that was captured and not refunded (paid).
+export type Sub = {status: string; current_end: number | null; paid?: boolean} | null;
 export const tierOf = (signedIn: boolean, sub: Sub, now = Date.now()): Tier =>
-  !signedIn ? 'free' : sub && (['active', 'authenticated', 'pending'].includes(sub.status) || (sub.status === 'cancelled' && (sub.current_end ?? 0) > now)) && (sub.current_end === null || sub.current_end > now) ? 'premium' : 'registered';
+  !signedIn ? 'free' : sub && sub.paid && (['active', 'authenticated', 'pending'].includes(sub.status) || (sub.status === 'cancelled' && (sub.current_end ?? 0) > now)) && (sub.current_end === null || sub.current_end > now) ? 'premium' : 'registered';
 export const can = (tier: Tier, f: Feature) => features[tier].includes(f);
 export const money = (amount: number, currency: string) => new Intl.NumberFormat('en-IN', {style: 'currency', currency, maximumFractionDigits: amount % 100 ? 2 : 0}).format(amount / 100);

@@ -5,7 +5,7 @@ import {Button} from '@/components/ui/button';
 import {money,plans,type Tier} from '@/lib/plans';
 
 // shortcut: English only while Alif Plus is in admin-only test mode; translate into the six languages before BILLING_MODE=live.
-export type Billing={tier:Tier;open:boolean;test?:boolean;key?:string;admin?:boolean;sub?:{plan:string;period:string;status:string;currentEnd:number|null;cancelAtEnd:boolean;test:boolean}|null;payments?:{id:string;amount:number;currency:string;status:string;refunded:number;created_at:number}[]};
+export type Billing={tier:Tier;open:boolean;test?:boolean;key?:string;admin?:boolean;sub?:{plan:string;status:string;currentEnd:number|null;cancelAtEnd:boolean;test:boolean}|null;payments?:{id:string;amount:number;currency:string;status:string;refunded:number;created_at:number}[]};
 export const getBilling=async():Promise<Billing>=>{const r=await fetch('/api/billing',{cache:'no-store'});return r.ok?await r.json() as Billing:{tier:'free',open:false};};
 const date=(ms:number)=>new Date(ms).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
 

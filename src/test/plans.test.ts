@@ -7,14 +7,16 @@ describe('entitlements',()=>{
   expect(features.premium.filter(f=>!features.free.includes(f as never))).toEqual(['sync','dashboard','export','insights','worksheets.custom','stories.original','family']);
  });
  it('tiers follow sign-in and subscription state',()=>{
-  expect(tierOf(false,{status:'active',current_end:now+day},now)).toBe('free');
+  expect(tierOf(false,{status:'active',current_end:now+day,paid:true},now)).toBe('free');
   expect(tierOf(true,null,now)).toBe('registered');
-  expect(tierOf(true,{status:'active',current_end:now+day},now)).toBe('premium');
-  expect(tierOf(true,{status:'pending',current_end:now+day},now)).toBe('premium');
-  expect(tierOf(true,{status:'cancelled',current_end:now+day},now)).toBe('premium');
+  expect(tierOf(true,{status:'active',current_end:now+day,paid:true},now)).toBe('premium');
+  expect(tierOf(true,{status:'pending',current_end:now+day,paid:true},now)).toBe('premium');
+  expect(tierOf(true,{status:'cancelled',current_end:now+day,paid:true},now)).toBe('premium');
   expect(tierOf(true,{status:'cancelled',current_end:now-1},now)).toBe('registered');
   expect(tierOf(true,{status:'halted',current_end:now+day},now)).toBe('registered');
   expect(tierOf(true,{status:'active',current_end:now-1},now)).toBe('registered');
   expect(tierOf(true,{status:'created',current_end:null},now)).toBe('registered');
+  expect(tierOf(true,{status:'active',current_end:now+day,paid:false},now)).toBe('registered'); // refunded or unpaid
+  expect(tierOf(true,{status:'active',current_end:now+day},now)).toBe('registered');
  });
 });
