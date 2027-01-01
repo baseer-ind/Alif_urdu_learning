@@ -1054,3 +1054,4 @@ html:not([data-ready]) body::before{content:"";position:fixed;z-index:9999;top:0
 html:not([data-ready]) button,html:not([data-ready]) [role=radio]{cursor:progress}
 @keyframes alif-loading{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 @media(prefers-reduced-motion:reduce){html:not([data-ready]) body::before{animation:none;width:100%;opacity:.5}}
+.book-word.wrong{color:var(--destructive,#c2410c);text-decoration:underline wavy;text-underline-offset:6px}

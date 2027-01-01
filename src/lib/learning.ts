@@ -147,6 +147,16 @@ export function nextLesson(p:Progress) {return Array.from({length:totalLessons},
 export function normalizeWords(s:string) {return s.normalize('NFC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N}\s]/gu,'').trim().split(/\s+/).filter(Boolean);}
 export function getLetter(index:number):Letter {const item=letters[index];if(!item)throw new Error('Unknown letter');return item;}
 export function getSentence(index:number) {const item=sentences[index];if(!item)throw new Error('Unknown sentence');return item;}
+// Follows a reading in progress, left to right: each heard word moves the reader on if it matches one of the
+// next few words; the words it jumps over were skipped or misread. Unlike compareWords it never jumps ahead to
+// a later copy of a common word.
+export function followReading(expected:string[],spoken:string[],from=0,look=3) {
+ const key=(w:string)=>normalizeWords(w).join('').toLowerCase();
+ const want=expected.map(key);let next=from;const wrong:number[]=[];
+ for(const w of spoken){const s=key(w);if(!s)continue;
+  for(let k=next;k<Math.min(next+look,want.length);k++)if(want[k]===s){for(let m=next;m<k;m++)wrong.push(m);next=k+1;break;}}
+ return {next,wrong};
+}
 export function compareWords(expected:string,spoken:string) {
  const a=normalizeWords(expected),b=normalizeWords(spoken); const dp=Array.from({length:a.length+1},()=>Array<number>(b.length+1).fill(0));
  const value=(i:number,j:number)=>dp[i]?.[j]??0;

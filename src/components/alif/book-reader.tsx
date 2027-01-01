@@ -10,11 +10,12 @@ import {inContext} from '@/lib/pronunciation';
 import {noteSpoken} from '@/lib/pronunciation-report';
 import {requestUrduAudio,cloudAudioReason,prewarmUrduAudio} from '@/lib/urdu-tts-client';
 import {toast} from 'sonner';
-import {award,localDate,text,personaOf} from '@/lib/learning';
+import {award,localDate,text,personaOf,followReading} from '@/lib/learning';
 import {curriculum} from '@/lib/curriculum';
 import {recordAttempt} from '@/lib/mastery';
 import {shuffled} from '@/lib/reading';
 import {startVoiceWatch} from '@/lib/voice-activity';
+import {followSupported,startFollow} from '@/lib/follow-speech';
 import {sourceLabel} from '@/lib/curriculum';
 import {stories,storyCopy,storyTask,bookPageTask,sentenceTask,type Story,type BookPage} from '@/lib/stories';
 
@@ -32,6 +33,7 @@ const R = {
   hint:text('Tap any word to hear it. Tap Read along, then read aloud: the words light up as you read and wait when you pause.','किसी भी शब्द को सुनने के लिए उस पर टैप करें। "साथ पढ़ें" दबाकर ज़ोर से पढ़ें: आप पढ़ते हैं तो शब्द चमकते हैं और रुकते हैं तो रुक जाते हैं।','اضغط أي كلمة لتسمعها. اضغط «اقرأ معنا» ثم اقرأ بصوت عالٍ: تضيء الكلمات وأنت تقرأ وتنتظر حين تتوقف.','যেকোনো শব্দ শুনতে তাতে ট্যাপ করুন। "সাথে পড়ুন" চেপে জোরে পড়ুন: আপনি পড়লে শব্দ জ্বলে ওঠে, থামলে অপেক্ষা করে।','Toca cualquier palabra para oírla. Toca Lee conmigo y lee en voz alta: las palabras se iluminan mientras lees y esperan cuando paras.','کوئی بھی لفظ سننے کے لیے اسے ٹیپ کریں۔ "ساتھ پڑھیں" دبا کر بلند آواز سے پڑھیں: آپ پڑھیں تو الفاظ روشن ہوتے ہیں، رکیں تو رک جاتے ہیں۔'),
   waiting:text('Start reading aloud. The words move when you read.','ज़ोर से पढ़ना शुरू करें। आप पढ़ेंगे तो शब्द आगे बढ़ेंगे।','ابدأ القراءة بصوت عالٍ. تتحرك الكلمات عندما تقرأ.','জোরে পড়া শুরু করুন। আপনি পড়লে শব্দ এগোবে।','Empieza a leer en voz alta. Las palabras avanzan cuando lees.','بلند آواز سے پڑھنا شروع کریں۔ آپ پڑھیں گے تو الفاظ آگے بڑھیں گے۔'),
   noMic:text('The microphone is off, so the words can’t follow your voice. Press Next word as you read each word.','माइक्रोफ़ोन बंद है, इसलिए शब्द आपकी आवाज़ के साथ नहीं चल सकते। हर शब्द पढ़ते समय "अगला शब्द" दबाएँ।','الميكروفون مغلق، فلا تستطيع الكلمات متابعة صوتك. اضغط «الكلمة التالية» كلما قرأت كلمة.','মাইক্রোফোন বন্ধ, তাই শব্দ আপনার কণ্ঠ অনুসরণ করতে পারবে না। প্রতিটি শব্দ পড়ার সময় "পরের শব্দ" চাপুন।','El micrófono está apagado, así que las palabras no pueden seguir tu voz. Pulsa Siguiente palabra al leer cada una.','مائیکروفون بند ہے، اس لیے الفاظ آپ کی آواز کے ساتھ نہیں چل سکتے۔ ہر لفظ پڑھتے ہوئے "اگلا لفظ" دبائیں۔'),
+  follow:text('Read aloud. The highlight follows the words you read. A red word wasn’t heard clearly: tap it to hear it.','ज़ोर से पढ़ें। आप जो शब्द पढ़ते हैं, निशान उनके साथ चलता है। लाल शब्द साफ़ नहीं सुना गया: उसे सुनने के लिए टैप करें।','اقرأ بصوت عالٍ. يتبع التظليل الكلمات التي تقرؤها. الكلمة الحمراء لم تُسمع بوضوح: اضغطها لتسمعها.','জোরে পড়ুন। আপনি যে শব্দ পড়েন, চিহ্ন তার সাথে চলে। লাল শব্দ স্পষ্ট শোনা যায়নি: শুনতে তাতে ট্যাপ করুন।','Lee en voz alta. El resaltado sigue las palabras que lees. Una palabra roja no se oyó con claridad: tócala para oírla.','بلند آواز سے پڑھیں۔ آپ جو لفظ پڑھتے ہیں، نشان ان کے ساتھ چلتا ہے۔ سرخ لفظ صاف نہیں سنا گیا: سننے کے لیے اسے ٹیپ کریں۔'),
   nextWord:text('Next word','अगला शब्द','الكلمة التالية','পরের শব্দ','Siguiente palabra','اگلا لفظ'),
   roman:text('Roman','रोमन','لاتيني','রোমান','Romano','رومن'),
   meaning:text('Meaning','अर्थ','المعنى','অর্থ','Significado','مطلب'),
@@ -88,14 +90,14 @@ export function BookReader({story}:{story:Story}) {
   useEffect(()=>{document.documentElement.toggleAttribute('data-focus-reading',focus);return ()=>document.documentElement.removeAttribute('data-focus-reading');},[focus]);
   useEffect(()=>{setGloss(null);setAsk(null);},[page,lang]);
   const readRef=useRef<ReturnType<typeof setInterval>|null>(null);
-  const voiceRef=useRef<{stop:()=>void}|null>(null);const heard=useRef(0);const [manual,setManual]=useState(false);const [voiced,setVoiced]=useState(false);
+  const voiceRef=useRef<{stop:()=>void}|null>(null);const heard=useRef(0);const [mode,setMode]=useState<'follow'|'voice'|'manual'>('voice');const [wrong,setWrong]=useState<number[]>([]);const followRef=useRef<{stop:()=>void}|null>(null);const fol=useRef({base:0,from:0,heard:[] as string[],wrong:[] as number[]});const [voiced,setVoiced]=useState(false);
   const STEP={slow:950,normal:620,fast:300}; // ms per word
 
   const current=book[page]!;
   const words=useMemo(()=>current.lines.flatMap(l=>(lang==='ur'?l.ur:l.en).split(/\s+/).filter(Boolean)),[current,lang]);
   const stopKaraoke=()=>{playingRef.current=false;setPlaying(false);try{audioRef.current?.pause();window.speechSynthesis?.cancel();}catch{/* audio is optional */}};
-  const stopReadAlong=()=>{if(readRef.current){clearInterval(readRef.current);readRef.current=null;}voiceRef.current?.stop();voiceRef.current=null;setReading(false);setManual(false);setVoiced(false);};
-  useEffect(()=>{setCur(0);stopKaraoke();stopReadAlong();},[page,lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stopReadAlong=()=>{if(readRef.current){clearInterval(readRef.current);readRef.current=null;}voiceRef.current?.stop();voiceRef.current=null;followRef.current?.stop();followRef.current=null;setReading(false);setVoiced(false);};
+  useEffect(()=>{setCur(0);setWrong([]);stopKaraoke();stopReadAlong();},[page,lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>()=>{stopKaraoke();stopReadAlong();},[]); // stop on unmount
   // Fetch this page's line recordings ahead (from the library, kept offline), so Listen starts at once.
   useEffect(()=>{if(lang==='ur')void prewarmUrduAudio(current.lines.map(l=>l.ur)).catch(()=>{});},[current,lang]);
@@ -206,21 +208,35 @@ export function BookReader({story}:{story:Story}) {
     playingRef.current=false;setPlaying(false);
   };
 
-  // Read along: the highlight moves only while the microphone hears the learner reading (loudness only, on
-  // the device; nothing is recorded or sent) and waits when they pause. Without a microphone, the learner
-  // moves it word by word.
+  // Read along. Where the browser can recognise speech, the highlight follows the words the learner actually
+  // reads and marks words skipped or misheard (same recogniser as the read-aloud exercise). Elsewhere it moves
+  // only while the microphone hears them (loudness, on the device). Next word always moves it by hand.
   const at=useRef(0);
-  const step=()=>{at.current++;if(at.current>words.length-1){stopReadAlong();finishPage();return;}setCur(at.current);};
-  const readAlong=()=>{
-    if(reading){stopReadAlong();return;}
-    stopKaraoke();
-    at.current=0;setCur(0);setReading(true);heard.current=0;
+  const step=()=>{at.current++;if(at.current>words.length-1){stopReadAlong();finishPage();return;}setCur(at.current);
+    const f=fol.current;f.base=at.current;f.from=f.heard.length;};
+  const loudness=()=>{
+    setMode('voice');
     const v=startVoiceWatch(()=>{heard.current=performance.now();});voiceRef.current=v;
     void v.ready.then(ok=>{
       if(voiceRef.current!==v)return; // stopped meanwhile
-      if(!ok){setManual(true);return;}
+      if(!ok){setMode('manual');return;}
       readRef.current=setInterval(()=>{const live=performance.now()-heard.current<450;setVoiced(live);if(live)step();},STEP[speed]);
     });
+  };
+  const readAlong=()=>{
+    if(reading){stopReadAlong();return;}
+    stopKaraoke();
+    at.current=0;setCur(0);setWrong([]);setReading(true);heard.current=0;
+    if(!followSupported()){loudness();return;}
+    setMode('follow');fol.current={base:0,from:0,heard:[],wrong:[]};
+    const h={stop:()=>{}};followRef.current=h; // set first: startFollow may fail at once
+    h.stop=startFollow(lang,all=>{
+      if(followRef.current!==h)return;
+      const f=fol.current;f.heard=all;const r=followReading(words,all.slice(f.from),f.base);
+      f.wrong=[...new Set([...f.wrong,...r.wrong])];setWrong(f.wrong);at.current=r.next;
+      if(r.next>words.length-1){stopReadAlong();finishPage();return;}
+      setCur(r.next);
+    },why=>{if(followRef.current!==h)return;followRef.current=null;if(why==='denied')setMode('manual');else loudness();});
   };
 
   if (finished) return (
@@ -259,7 +275,7 @@ export function BookReader({story}:{story:Story}) {
           <div className={`book-lines ${lang==='en'?'en':'ur'}`} lang={lang} dir={lang==='ur'?'rtl':'ltr'}>
             {(()=>{let at=0;return current.lines.map((l,li)=>{const ws=(lang==='ur'?l.ur:l.en).split(/\s+/).filter(Boolean);const start=at;at+=ws.length;const on=cur>=start&&cur<at;
               return <div key={`${page}-${lang}-${li}`} className={`book-line ${on?'line-current':''} ${cur>=at?'line-done':''}`}>
-                <div className="book-line-words">{ws.map((w,k)=>{const i=start+k;return <button type="button" key={i} className={`book-word ${i<cur?'done':''} ${i===cur?'current':''}`} onClick={()=>tapWord(i)}>{w}{gloss?.i===i&&<span className="word-gloss" role="status">{gloss.text}</span>}</button>;})}</div>
+                <div className="book-line-words">{ws.map((w,k)=>{const i=start+k;return <button type="button" key={i} className={`book-word ${i<cur?'done':''} ${i===cur?'current':''} ${wrong.includes(i)?'wrong':''}`} onClick={()=>tapWord(i)}>{w}{gloss?.i===i&&<span className="word-gloss" role="status">{gloss.text}</span>}</button>;})}</div>
                 {lang==='ur'&&showRoman&&<p className="book-aid roman" dir="ltr" lang="ur-Latn">{l.roman}</p>}
                 {lang==='ur'&&showMeaning&&<p className="book-aid" dir="ltr" lang="en">{l.en}</p>}
               </div>;});})()}
@@ -273,7 +289,7 @@ export function BookReader({story}:{story:Story}) {
           <div className="book-controls">
             <Button variant="outline" onClick={listenPage} aria-pressed={playing}>{playing?<Square size={17}/>:<Volume2 size={17}/>}{t(playing?R.stop:R.listen)}</Button>
             <Button variant="learn" onClick={readAlong} aria-pressed={reading}>{reading?<Square size={17}/>:<Play size={17}/>}{t(reading?R.stop:R.readAlong)}</Button>
-            {manual&&<Button variant="outline" onClick={step}><ArrowRight size={17} className="ld-arrow"/>{t(R.nextWord)}</Button>}
+            {reading&&<Button variant="outline" onClick={step}><ArrowRight size={17} className="ld-arrow"/>{t(R.nextWord)}</Button>}
           </div>
           <div className="book-speed" role="group" aria-label={t(R.pace)}>
             <span>{t(R.pace)}</span>
@@ -281,7 +297,7 @@ export function BookReader({story}:{story:Story}) {
               <button key={s} type="button" className={`book-speed-btn ${speed===s?'on':''}`} aria-pressed={speed===s} onClick={()=>setSpeed(s)}>{t(R[s])}</button>
             ))}
           </div>
-          <p className="book-hint" aria-live="polite">{t(!reading?R.hint:manual?R.noMic:voiced?R.hint:R.waiting)}</p>
+          <p className="book-hint" aria-live="polite">{t(!reading?R.hint:mode==='manual'?R.noMic:mode==='follow'?R.follow:voiced?R.hint:R.waiting)}</p>
           <div className="book-nav">
             <Button variant="outline" aria-label={t(storyCopy.previous)} disabled={page===0} onClick={()=>{setDir(-1);setPage(p=>p-1);}}><ArrowLeft/></Button>
             <div className="book-dots">{book.map((_,i)=>(
