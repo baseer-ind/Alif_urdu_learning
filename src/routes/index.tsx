@@ -137,7 +137,7 @@ function Landing(){
   </main>
 
   <footer className="ld-footer"><div className="ld-wrap ld-footer-row">
-   <div><span className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></span><p>An ARUSA product. Small steps, real progress.</p></div>
+   <div><span className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></span><p>ARUSA — Alif. Small steps, real progress.</p></div>
    <nav aria-label="Legal and contact"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href="mailto:alif@arusa.app">alif@arusa.app</a><Link to="/account">Sign in</Link></nav>
   </div></footer>
  </div>;

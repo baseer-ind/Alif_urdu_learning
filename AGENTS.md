@@ -23,3 +23,9 @@
 - Optional narration requests resolve without audio on any failure, and all prewarm/playback callers isolate synchronous and asynchronous errors; learning must never depend on narration availability.
 - Check narration cache objects with bounded exact-name storage listings rather than HEAD existence checks; storage can report a normal missing object as a HEAD error.
 - Report the actual synthesis voice and hash storage by that voice, with bounded config retry and voice fallback; this prevents fallback clips from masquerading as the preferred voice.
+
+## ARUSA product standards
+- Alif follows the ARUSA Product Standards. The canonical copy is `ARUSA_PRODUCT_STANDARDS.md` in `baseer-ind/mission-5l`: link to it, do not copy it here. It covers the 5-stage journey, the landing page, honesty, branding, WCAG 2.1 AA, navigation and the 8-stage status tracker.
+- Owner ruling (2027-01-01): `/` is the public website and the app lives at `/learn`. Returning learners get "Continue learning", and the installed app starts at `/learn`.
+- No Alif Plus, pricing or unbuilt features on public pages until the owner approves and the licensor confirms in writing.
+- Report feature status honestly in `docs/FEATURE_STATUS.md`.
