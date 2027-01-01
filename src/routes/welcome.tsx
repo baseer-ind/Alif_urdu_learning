@@ -31,7 +31,7 @@ function Welcome(){
     <li><CalendarDays size={18} aria-hidden="true"/>{t(welcomeCopy.p1)}</li><li><Headphones size={18} aria-hidden="true"/>{t(welcomeCopy.p2)}</li><li><ShieldCheck size={18} aria-hidden="true"/>{t(welcomeCopy.p3)}</li><li><WifiOff size={18} aria-hidden="true"/>{t(welcomeCopy.p4)}</li></ul></div>
    <h2 className="onboarding-q">{t(copy.languageTitle)}</h2>
    <div className="language-grid" role="radiogroup" aria-label={t(copy.languageTitle)}>{languages.map(l=><Button key={l.id} role="radio" aria-checked={progress.language===l.id} variant="outline" className={`language-button ${progress.language===l.id?'selected':''}`} onClick={()=>setProgress(p=>({...p,language:l.id}))}><span lang={l.id}>{l.native}</span>{l.name!==l.native&&<span className="language-name">{l.name}</span>}{progress.language===l.id&&<CheckCircle2 size={17} className="selection-check"/>}</Button>)}</div>
-   {footer(!progress.language)}<Link to="/account" className="account-link">{t(accountCopy.haveAccount)}</Link></>}
+   {footer(!progress.language)}<Link to="/account" className="account-link">{t(accountCopy.haveAccount)}</Link><nav className="welcome-legal" aria-label="Policies"><Link to="/privacy">{t(copy.privacy)}</Link><Link to="/terms">{t(copy.terms)}</Link></nav></>}
   {step===1&&<><PageTitle title={t(welcomeWho)}/><LearnerChoice value={progress.learner} onChange={v=>setProgress(p=>({...p,learner:v}))}/>
    {progress.learner&&progress.learner!=='adult'&&<div className="guardian-note" role="note"><HeartHandshake size={22} aria-hidden="true"/><div><strong>{t(welcomeCopy.guardianTitle)}</strong><p>{t(welcomeCopy.guardian)}</p></div></div>}
    {footer(!progress.learner)}</>}
