@@ -44,6 +44,8 @@ export const Route = createFileRoute('/api/account')({
       if (a.foreign(request)) return a.json({error: 'Refused.'}, 403);
       const user = a.accountsDb() ? await a.currentUser(request) : null;
       if (!user) return a.json({error: 'Signed out.'}, 401);
+      // Cancel any subscription first, so nobody is charged for an account that no longer exists.
+      try {await (await import('@/lib/billing.server')).forgetBilling(user.id);} catch {return a.json({error: 'Your subscription could not be cancelled, so the account was not deleted. Try again in a minute.'}, 502);}
       await a.deleteAccount(user.id);
       return a.json({deleted: true}, 200, {'Set-Cookie': await a.endSession(request, user.id, true, user.token)});
     },

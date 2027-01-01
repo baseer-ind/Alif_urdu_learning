@@ -34,4 +34,8 @@ export const accountCopy={
  welcomeIn:text('You are signed in. This device’s progress is saved to your account.','आप साइन इन हैं। इस डिवाइस की प्रगति आपके खाते में सहेजी गई है।','تم تسجيل دخولك. حُفظ تقدّم هذا الجهاز في حسابك.','আপনি সাইন ইন করেছেন। এই ডিভাইসের অগ্রগতি আপনার অ্যাকাউন্টে সংরক্ষিত।','Has iniciado sesión. El progreso de este dispositivo está guardado en tu cuenta.','آپ سائن ان ہیں۔ اس ڈیوائس کی پیش رفت آپ کے اکاؤنٹ میں محفوظ ہے۔'),
  haveAccount:text('Already learning on another device? Sign in','किसी और डिवाइस पर सीख रहे हैं? साइन इन करें','تتعلّم على جهاز آخر؟ سجّل الدخول','অন্য ডিভাইসে শিখছেন? সাইন ইন করুন','¿Ya aprendes en otro dispositivo? Entra','کسی اور ڈیوائس پر سیکھ رہے ہیں؟ سائن ان کریں'),
  save:text('Save your progress with a free account','मुफ़्त खाते से अपनी प्रगति सहेजें','احفظ تقدّمك بحساب مجاني','বিনামূল্যে অ্যাকাউন্টে অগ্রগতি সংরক্ষণ করুন','Guarda tu progreso con una cuenta gratis','مفت اکاؤنٹ سے اپنی پیش رفت محفوظ کریں'),
+ yourLearning:text('Your learning','आपकी पढ़ाई','تعلّمك','আপনার শেখা','Tu aprendizaje','آپ کی پڑھائی'),
+ lessonsDone:text('Lessons done','पूरे पाठ','دروس مكتملة','শেষ করা পাঠ','Lecciones hechas','مکمل اسباق'),
+ daysLearned:text('Days learned','सीखने के दिन','أيام التعلّم','শেখার দিন','Días de estudio','سیکھنے کے دن'),
+ continueLearning:text('Continue learning','पढ़ाई जारी रखें','واصل التعلّم','শেখা চালিয়ে যান','Seguir aprendiendo','پڑھائی جاری رکھیں'),
 };
