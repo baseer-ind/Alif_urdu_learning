@@ -6,7 +6,7 @@ import {Mascot} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
 import {currentDay} from '@/lib/plan';
 import {reviewBuild} from '@/lib/review';
-import {FeedbackEmail} from '@/components/alif/feedback-email';
+import {FeedbackEmail,mailCopy} from '@/components/alif/feedback-email';
 import type {Text} from '@/lib/learning';
 import {feedbackRoles,visibleSteps,childFaces,type Role,type Answers,type Step,type WordNote} from '@/lib/feedback-flow';
 import {FC,roleCopy,Q,H,O,faces3,faces5,pick} from '@/lib/feedback-copy';
@@ -55,7 +55,7 @@ function Feedback(){
  const visible=useMemo(()=>visibleSteps(role,draft.answers),[role,draft.answers]);
  const at=Math.min(draft.at,visible.length-1);const step=visible[at]!;
  useEffect(()=>{heading.current?.focus();},[at,phase]);
- if(!reviewBuild)return <div className="fb fb-end"><Mascot className="fb-mascot"/><div className="hub-grid"><FeedbackEmail/></div><Button asChild size="lg"><Link to="/learn">{t(FC.toLearning)}</Link></Button></div>;
+ if(!reviewBuild)return <div className="fb fb-end"><h1 className="sr-only">{t(mailCopy.title)}</h1><Mascot className="fb-mascot"/><div className="hub-grid"><FeedbackEmail/></div><Button asChild variant="learn" size="lg"><Link to="/learn">{t(FC.toLearning)}</Link></Button></div>;
 
  const start=(r:Role)=>{setDraft({role:r,answers:{days:currentDay(progress)},at:0,id:crypto.randomUUID(),...(invite?{code:invite}:{})});setResume(null);setBubble(null);setDir(1);setPhase('q');};
  const go=(to:number,b:Text|null=null)=>{setDir(to<at?-1:1);setBubble(b);if(to>=visible.length){setPhase('review');return;}if(to<0){setPhase('who');return;}setDraft(d=>({...d,at:to}));};
@@ -86,14 +86,14 @@ function Feedback(){
  </div>;
 
  if(phase==='declined')return <div className="fb fb-end" data-role={role}><Mascot className="fb-mascot"/><h1 ref={heading} tabIndex={-1} className="fb-q">{t(FC.declinedT)}</h1>
-  <p className="fb-lead">{t(FC.declinedB)}</p><Button asChild size="lg"><Link to="/learn">{t(FC.toLearning)}</Link></Button></div>;
+  <p className="fb-lead">{t(FC.declinedB)}</p><Button asChild variant="learn" size="lg"><Link to="/learn">{t(FC.toLearning)}</Link></Button></div>;
 
  if(phase==='review')return <Review role={role} answers={draft.answers} visible={visible} heading={heading} send={send}
   onEdit={i=>{setSend({busy:false});setPhase('q');setDraft(d=>({...d,at:i}));}} onSend={submit}/>;
 
  if(phase==='done')return <div className="fb fb-end" data-role={role}><Mascot className="fb-mascot fb-bob"/><h1 ref={heading} tabIndex={-1} className="fb-q">{t(kid(role)?FC.doneKid:FC.done)}</h1>
   <p className="fb-lead">{t(FC.doneB)}</p>
-  <div className="fb-row"><Button asChild size="lg"><Link to="/learn">{t(FC.toLearning)}</Link></Button><Button variant="outline" size="lg" onClick={()=>{setDraft({answers:{},at:0,id:''});setPhase('who');}}>{t(FC.another)}</Button></div></div>;
+  <div className="fb-row"><Button asChild variant="learn" size="lg"><Link to="/learn">{t(FC.toLearning)}</Link></Button><Button variant="outline" size="lg" onClick={()=>{setDraft({answers:{},at:0,id:''});setPhase('who');}}>{t(FC.another)}</Button></div></div>;
 
  const value=draft.answers[step.id];
  const label=(v:string)=>{const x=O[step.id]?.[v];return x?t(x):v;};
