@@ -93,9 +93,6 @@ export function revisionQueue(skills:Record<string,Skill>|undefined,today:string
 }
 // Skill challenge: things nearly mastered (level 2) and not yet due; answering them now proves them, so they move to mastered sooner.
 export const challengeQueue = (skills:Record<string,Skill>|undefined,today:string) => Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&levelOf(s)===2&&!isDue(s,today)?[{id,item,s}]:[];}).sort((a,b)=>a.s.due.localeCompare(b.s.due));
-// Today's goal: the day's activities, plus a revision session when something is due.
-export function dailyGoal(day:number,p:Progress,today:string){const acts=planDay(day)?.activities??[];const revise=revisionQueue(p.skills,today).length>0;
- return {done:acts.filter(a=>activityDone(a,day,p)).length+Number(revise&&p.tasks.includes(`revise:${today}`)),total:acts.length+Number(revise||p.tasks.includes(`revise:${today}`))};}
 // The learner's weak spots: missed more than once in a while and still not familiar.
 export const weaknesses = (skills:Record<string,Skill>|undefined) => Object.entries(skills??{}).flatMap(([id,s])=>{const item=itemOfSkill(id);return item&&s.wrong>0&&levelOf(s)<=1?[{id,item,s}]:[];}).sort((a,b)=>b.s.wrong/b.s.n-a.s.wrong/a.s.n).slice(0,5);
 // Two wrong choices of the same kind: look-alike letters, other lines of the same story, or other words.
@@ -289,7 +286,9 @@ export function parentNote(d:PlanDay):Text {
 // One-line summary of a day for the path.
 // The activity a learner should do next on a day, named for the Continue button.
 export function nextActivity(day:number,p:Progress):Text|undefined {
- const a=planDay(day)?.activities.find(x=>!activityDone(x,day,p));if(!a)return undefined;
+ const a=planDay(day)?.activities.find(x=>!activityDone(x,day,p));return a&&activityTitle(a);
+}
+export function activityTitle(a:Activity):Text|undefined {
  if(a.kind==='lesson')return dayInfo(a.lesson).title;
  if(a.kind==='story')return stories.find(x=>x.id===a.id)?.title;
  return {review:planCopy.review,dictation:planCopy.dictation,check:planCopy.check,build:planCopy.build,understand:planCopy.understand,trace:planCopy.trace,forms:planCopy.forms,compose:planCopy.compose,pairs:planCopy.pairs,cloze:planCopy.cloze,mistake:planCopy.mistake}[a.kind];

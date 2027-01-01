@@ -1,5 +1,5 @@
 import {createFileRoute,Link,useNavigate} from '@tanstack/react-router';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {ArrowRight,Check,CheckCircle2,CircleSlash,PenLine,Sparkles,Target} from 'lucide-react';
 import {welcomeCopy,goalCopy} from '@/lib/onboarding';
 import {Button} from '@/components/ui/button';
@@ -16,7 +16,8 @@ export const Route=createFileRoute('/placement')({head:()=>({meta:[{title:'Find 
 type Phase = {kind:'reading';step:number;question:number;right:number}|{kind:'writing';stepsPassed:number}|{kind:'result';result:Result};
 
 function Placement(){
- const{progress,t,setProgress}=useProgress();const{level}=Route.useSearch();
+ const{progress,ready,t,setProgress}=useProgress();const{level}=Route.useSearch();
+ useEffect(()=>{if(ready&&level==='new'&&!progress.placement&&progress.language)setProgress(p=>applyProfile(p,'beginner'));},[ready,level,progress.placement,progress.language,setProgress]);
  // Onboarding already placed a self-declared beginner: show the plan without a test.
  const[phase,setPhase]=useState<Phase>(level==='new'?{kind:'result',result:{stepsPassed:0,writing:null}}:{kind:'reading',step:0,question:0,right:0});
  if(!progress.language)return <div className="onboarding"><Mascot/><PageTitle title={t(copy.languageTitle)}/><Button asChild variant="learn"><Link to="/welcome">{t(copy.start)}<ArrowRight/></Link></Button></div>;

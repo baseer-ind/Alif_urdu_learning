@@ -1,4 +1,5 @@
-import {Link,useRouterState} from '@tanstack/react-router';
+import {Link,useNavigate,useRouterState} from '@tanstack/react-router';
+import {needsOnboarding,firstOpenStep} from '@/lib/onboarding';
 import {BookOpen,BookOpenText,UserRound,Flame,Zap,ChevronRight,Heart,WifiOff,Star,Globe,TriangleAlert,Settings2,Check,Dumbbell} from 'lucide-react';
 import {practiceCopy} from '@/routes/practice';
 import {useEffect,useState,type ReactNode} from 'react';
@@ -32,7 +33,12 @@ export function LearnerChoice({value,onChange}:{value:Learner|undefined;onChange
 export function Mascot({className=''}:{className?:string}){return <img className={`mascot ${className}`} src={mascot} alt="Alif" width={400} height={400}/>;}
 export function Logo(){return <Link to="/" className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>;}
 export function Shell({children}:{children:ReactNode}){
- const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
+ const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});
+ // Until onboarding is finished, every page but the welcome steps (and privacy, feedback, review tools) leads back to them;
+ // the level check opens only once the earlier steps are answered.
+ const navigate=useNavigate();
+ useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
+const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
  useEffect(()=>{const update=()=>setOffline(!navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  // The approved four destinations, the same on every screen size. Read aloud, writing and revision live in
  // Practise; progress, rewards, certificate and settings live in Me. Nothing is more than two taps away.
