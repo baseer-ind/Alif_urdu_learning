@@ -31,3 +31,12 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// The paid speech routes refuse every call without the usage database (fail closed, in production too).
+// Tests get a small in-memory stand-in with the same SQL contract; a test can replace __env__ to check
+// the closed path.
+import {beforeEach} from "vitest";
+beforeEach(() => {
+  const counts = new Map<string, number>();
+  (globalThis as {__env__?: unknown}).__env__ = {PREVIEW_USAGE: {prepare: () => ({bind: (day: string, kind: string) => ({first: async () => {const n = (counts.get(day + kind) ?? 0) + 1; counts.set(day + kind, n); return {n};}})})}};
+});

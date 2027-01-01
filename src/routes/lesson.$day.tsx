@@ -1,5 +1,6 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useEffect,useState} from 'react';
+import {useLessonResume} from '@/lib/lesson-resume';
 import {ArrowLeft,ArrowRight,Eye,CheckCircle2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {ListenButton} from '@/components/alif/listen-button';
@@ -35,6 +36,7 @@ function getLetterSafe(index:number){try{return getLetter(index);}catch{return u
 function GenericLesson({day,def}:{day:number;def:Extract<Day,{kind:'build'|'marks'|'words'|'sentence'}>}){
  const{t}=useProgress();const items=def.items;const[step,setStep]=useState(0);const[revealed,setRevealed]=useState(false);const[quiz,setQuiz]=useState(false);const[selected,setSelected]=useState<number|null>(null);const[checked,setChecked]=useState(false);const[done,setDone]=useState(false);const[earned,setEarned]=useState(0);
  const{finish}=useFinish(day);
+ useLessonResume({lesson:day,kind:def.kind,state:{step},started:step>0,say:t,valid:(d:unknown):d is {step:number}=>{const s=(d as {step?:unknown})?.step;return typeof s==='number'&&Number.isInteger(s)&&s>=0&&s<items.length;},restore:d=>setStep(d.step)});
  if(!items.length)return <DoneScreen day={day} earned={earned}/>;
  const item=items[step] as Item;const options=glossOptions(items,step,day);const correct=options[selected??-1]?.correct===true;
  const next=()=>{if(step===items.length-1){setEarned(finish());setDone(true);}else{setStep(v=>v+1);setQuiz(false);setSelected(null);setChecked(false);setRevealed(false);}};

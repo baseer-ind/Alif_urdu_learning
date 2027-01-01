@@ -1,0 +1,1060 @@
+{
+ "ب": {
+  "status": "correct"
+ },
+ "ا": {
+  "status": "correct"
+ },
+ "پ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ت": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ث": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ٹ": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "ج": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "چ": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "ح": {
+  "status": "correct",
+  "choice": "original"
+ },
+ "خ": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "د": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ذ": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "ڈ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ر": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ز": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ڑ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ژ": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "س": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ش": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ص": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ض": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "ط": {
+  "status": "correct",
+  "choice": "original"
+ },
+ "ظ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ع": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "غ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ف": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ق": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ک": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "گ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ل": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "م": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ن": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ں": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ھ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ہ": {
+  "status": "incorrect",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+ },
+ "و": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ی": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ے": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "آ": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "اٹھانا": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "اس": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "اسے": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "ان": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "کوا": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "کوے": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "منزل": {
+  "status": "correct",
+  "choice": "candidate"
+ },
+ "آؤ": {
+  "status": "pending"
+ },
+ "اب": {
+  "status": "incorrect"
+ },
+ "ابا": {
+  "status": "incorrect"
+ },
+ "اٹھ": {
+  "status": "incorrect"
+ },
+ "اٹھا": {
+  "status": "correct"
+ },
+ "اچھل": {
+  "status": "correct"
+ },
+ "ادھر": {
+  "status": "incorrect"
+ },
+ "اسی": {
+  "status": "correct"
+ },
+ "اگر": {
+  "status": "correct"
+ },
+ "امی": {
+  "status": "correct"
+ },
+ "اور": {
+  "status": "correct"
+ },
+ "ایک": {
+  "status": "correct"
+ },
+ "اے": {
+  "status": "incorrect"
+ },
+ "با": {
+  "status": "incorrect"
+ },
+ "باب": {
+  "status": "incorrect"
+ },
+ "باپ": {
+  "status": "correct"
+ },
+ "بات": {
+  "status": "correct"
+ },
+ "بار": {
+  "status": "correct"
+ },
+ "باغ": {
+  "status": "correct"
+ },
+ "بحث": {
+  "status": "incorrect"
+ },
+ "بد": {
+  "status": "correct"
+ },
+ "بری": {
+  "status": "correct"
+ },
+ "بڑا": {
+  "status": "correct"
+ },
+ "بڑے": {
+  "status": "correct"
+ },
+ "بس": {
+  "status": "incorrect"
+ },
+ "بعد": {
+  "status": "correct"
+ },
+ "بلب": {
+  "status": "incorrect"
+ },
+ "بلی": {
+  "status": "incorrect"
+ },
+ "بھر": {
+  "status": "incorrect"
+ },
+ "بہت": {
+  "status": "correct"
+ },
+ "بہن": {
+  "status": "correct"
+ },
+ "بو": {
+  "status": "correct"
+ },
+ "بول": {
+  "status": "correct"
+ },
+ "بی": {
+  "status": "correct"
+ },
+ "بیت": {
+  "status": "incorrect"
+ },
+ "بیج": {
+  "status": "correct"
+ },
+ "بیس": {
+  "status": "correct"
+ },
+ "بیل": {
+  "status": "incorrect"
+ },
+ "پاس": {
+  "status": "correct"
+ },
+ "پر": {
+  "status": "correct"
+ },
+ "پری": {
+  "status": "incorrect"
+ },
+ "پڑ": {
+  "status": "correct"
+ },
+ "پڑا": {
+  "status": "correct"
+ },
+ "پڑھ": {
+  "status": "correct"
+ },
+ "پڑی": {
+  "status": "correct"
+ },
+ "پکڑ": {
+  "status": "correct"
+ },
+ "پھر": {
+  "status": "incorrect"
+ },
+ "پھل": {
+  "status": "correct"
+ },
+ "پیا": {
+  "status": "correct"
+ },
+ "تک": {
+  "status": "correct"
+ },
+ "تم": {
+  "status": "incorrect"
+ },
+ "تنا": {
+  "status": "incorrect"
+ },
+ "تنگ": {
+  "status": "correct"
+ },
+ "تھا": {
+  "status": "incorrect"
+ },
+ "تھی": {
+  "status": "incorrect"
+ },
+ "تھے": {
+  "status": "incorrect"
+ },
+ "تو": {
+  "status": "incorrect"
+ },
+ "تیر": {
+  "status": "correct"
+ },
+ "تیز": {
+  "status": "correct"
+ },
+ "تین": {
+  "status": "correct"
+ },
+ "ثمر": {
+  "status": "correct"
+ },
+ "ٹڈا": {
+  "status": "incorrect"
+ },
+ "ٹڈے": {
+  "status": "incorrect"
+ },
+ "جال": {
+  "status": "correct"
+ },
+ "جب": {
+  "status": "correct"
+ },
+ "جڑ": {
+  "status": "correct"
+ },
+ "جس": {
+  "status": "correct"
+ },
+ "جمع": {
+  "status": "correct"
+ },
+ "جو": {
+  "status": "correct"
+ },
+ "جون": {
+  "status": "correct"
+ },
+ "جیت": {
+  "status": "correct"
+ },
+ "چار": {
+  "status": "correct"
+ },
+ "چڑھ": {
+  "status": "correct"
+ },
+ "چگ": {
+  "status": "incorrect"
+ },
+ "چل": {
+  "status": "correct"
+ },
+ "چلا": {
+  "status": "correct"
+ },
+ "چلانے": {
+  "status": "correct"
+ },
+ "چلے": {
+  "status": "correct"
+ },
+ "چند": {
+  "status": "correct"
+ },
+ "چھت": {
+  "status": "correct"
+ },
+ "حصہ": {
+  "status": "correct"
+ },
+ "حل": {
+  "status": "correct"
+ },
+ "خدا": {
+  "status": "correct"
+ },
+ "خود": {
+  "status": "correct"
+ },
+ "درد": {
+  "status": "correct"
+ },
+ "دس": {
+  "status": "incorrect"
+ },
+ "دل": {
+  "status": "correct"
+ },
+ "دن": {
+  "status": "incorrect"
+ },
+ "دو": {
+  "status": "correct"
+ },
+ "دور": {
+  "status": "incorrect"
+ },
+ "دوڑ": {
+  "status": "correct"
+ },
+ "دی": {
+  "status": "correct"
+ },
+ "دیا": {
+  "status": "correct"
+ },
+ "دیر": {
+  "status": "correct"
+ },
+ "دیں": {
+  "status": "correct"
+ },
+ "دے": {
+  "status": "correct"
+ },
+ "ذرہ": {
+  "status": "correct"
+ },
+ "ذکر": {
+  "status": "correct"
+ },
+ "ذہن": {
+  "status": "incorrect"
+ },
+ "ڈبہ": {
+  "status": "incorrect"
+ },
+ "رات": {
+  "status": "correct"
+ },
+ "راگ": {
+  "status": "correct"
+ },
+ "رفت": {
+  "status": "correct"
+ },
+ "رنج": {
+  "status": "correct"
+ },
+ "رہا": {
+  "status": "correct"
+ },
+ "رہی": {
+  "status": "correct"
+ },
+ "رہے": {
+  "status": "correct"
+ },
+ "روز": {
+  "status": "correct"
+ },
+ "زرد": {
+  "status": "correct"
+ },
+ "زور": {
+  "status": "correct"
+ },
+ "زید": {
+  "status": "incorrect"
+ },
+ "سا": {
+  "status": "incorrect"
+ },
+ "سب": {
+  "status": "correct"
+ },
+ "سبب": {
+  "status": "correct"
+ },
+ "سبز": {
+  "status": "correct"
+ },
+ "سبق": {
+  "status": "correct"
+ },
+ "سچ": {
+  "status": "correct"
+ },
+ "سر": {
+  "status": "correct"
+ },
+ "سرخ": {
+  "status": "correct"
+ },
+ "سڑک": {
+  "status": "correct"
+ },
+ "سست": {
+  "status": "correct"
+ },
+ "سطح": {
+  "status": "incorrect"
+ },
+ "سکی": {
+  "status": "correct"
+ },
+ "سمت": {
+  "status": "incorrect"
+ },
+ "سن": {
+  "status": "incorrect"
+ },
+ "سنا": {
+  "status": "incorrect"
+ },
+ "سو": {
+  "status": "correct"
+ },
+ "سیب": {
+  "status": "incorrect"
+ },
+ "سیر": {
+  "status": "incorrect"
+ },
+ "سے": {
+  "status": "correct"
+ },
+ "شاخ": {
+  "status": "correct"
+ },
+ "شام": {
+  "status": "correct"
+ },
+ "شرط": {
+  "status": "correct"
+ },
+ "شہر": {
+  "status": "incorrect"
+ },
+ "شور": {
+  "status": "correct"
+ },
+ "شیر": {
+  "status": "incorrect"
+ },
+ "صاف": {
+  "status": "correct"
+ },
+ "صبح": {
+  "status": "incorrect"
+ },
+ "صبر": {
+  "status": "correct"
+ },
+ "صحن": {
+  "status": "incorrect"
+ },
+ "ضرب": {
+  "status": "correct"
+ },
+ "طرح": {
+  "status": "incorrect"
+ },
+ "طرف": {
+  "status": "correct"
+ },
+ "طے": {
+  "status": "correct"
+ },
+ "ظرف": {
+  "status": "correct"
+ },
+ "عصر": {
+  "status": "correct"
+ },
+ "عقل": {
+  "status": "correct"
+ },
+ "علم": {
+  "status": "correct"
+ },
+ "علی": {
+  "status": "correct"
+ },
+ "غسل": {
+  "status": "correct"
+ },
+ "فقر": {
+  "status": "correct"
+ },
+ "فیل": {
+  "status": "correct"
+ },
+ "قلم": {
+  "status": "correct"
+ },
+ "کا": {
+  "status": "correct"
+ },
+ "کاٹ": {
+  "status": "correct"
+ },
+ "کام": {
+  "status": "correct"
+ },
+ "کتا": {
+  "status": "incorrect"
+ },
+ "کچھ": {
+  "status": "correct"
+ },
+ "کر": {
+  "status": "correct"
+ },
+ "کرو": {
+  "status": "correct"
+ },
+ "کسی": {
+  "status": "incorrect"
+ },
+ "کہ": {
+  "status": "correct"
+ },
+ "کہا": {
+  "status": "correct"
+ },
+ "کو": {
+  "status": "correct"
+ },
+ "کوٹ": {
+  "status": "correct"
+ },
+ "کود": {
+  "status": "correct"
+ },
+ "کی": {
+  "status": "correct"
+ },
+ "کیا": {
+  "status": "incorrect"
+ },
+ "کے": {
+  "status": "correct"
+ },
+ "گئی": {
+  "status": "incorrect"
+ },
+ "گئے": {
+  "status": "correct"
+ },
+ "گا": {
+  "status": "correct"
+ },
+ "گر": {
+  "status": "correct"
+ },
+ "گرم": {
+  "status": "correct"
+ },
+ "گرا": {
+  "status": "correct"
+ },
+ "گزر": {
+  "status": "correct"
+ },
+ "گلی": {
+  "status": "correct"
+ },
+ "گھر": {
+  "status": "correct"
+ },
+ "گی": {
+  "status": "incorrect"
+ },
+ "گیا": {
+  "status": "correct"
+ },
+ "گیت": {
+  "status": "correct"
+ },
+ "گے": {
+  "status": "incorrect"
+ },
+ "لئے": {
+  "status": "correct"
+ },
+ "لال": {
+  "status": "correct"
+ },
+ "لطف": {
+  "status": "correct"
+ },
+ "لکھ": {
+  "status": "correct"
+ },
+ "لگا": {
+  "status": "correct"
+ },
+ "لگی": {
+  "status": "correct"
+ },
+ "لگے": {
+  "status": "correct"
+ },
+ "لی": {
+  "status": "correct"
+ },
+ "لیا": {
+  "status": "correct"
+ },
+ "لیے": {
+  "status": "correct"
+ },
+ "لے": {
+  "status": "correct"
+ },
+ "ماں": {
+  "status": "correct"
+ },
+ "ماہ": {
+  "status": "correct"
+ },
+ "مت": {
+  "status": "correct"
+ },
+ "مدد": {
+  "status": "correct"
+ },
+ "مرد": {
+  "status": "correct"
+ },
+ "مزا": {
+  "status": "correct"
+ },
+ "مگر": {
+  "status": "correct"
+ },
+ "مل": {
+  "status": "correct"
+ },
+ "ملا": {
+  "status": "incorrect"
+ },
+ "منت": {
+  "status": "incorrect"
+ },
+ "منڈیر": {
+  "status": "incorrect"
+ },
+ "منہ": {
+  "status": "correct"
+ },
+ "میز": {
+  "status": "incorrect"
+ },
+ "میل": {
+  "status": "correct"
+ },
+ "میں": {
+  "status": "incorrect"
+ },
+ "ناک": {
+  "status": "correct"
+ },
+ "نام": {
+  "status": "correct"
+ },
+ "نرم": {
+  "status": "correct"
+ },
+ "نظر": {
+  "status": "correct"
+ },
+ "نکل": {
+  "status": "correct"
+ },
+ "نمک": {
+  "status": "correct"
+ },
+ "نہ": {
+  "status": "incorrect"
+ },
+ "نیک": {
+  "status": "correct"
+ },
+ "نیم": {
+  "status": "incorrect"
+ },
+ "نے": {
+  "status": "correct"
+ },
+ "ہار": {
+  "status": "correct"
+ },
+ "ہاں": {
+  "status": "incorrect"
+ },
+ "ہر": {
+  "status": "correct"
+ },
+ "ہرا": {
+  "status": "correct"
+ },
+ "ہم": {
+  "status": "incorrect"
+ },
+ "ہمت": {
+  "status": "correct"
+ },
+ "ہنس": {
+  "status": "incorrect"
+ },
+ "ہو": {
+  "status": "incorrect"
+ },
+ "ہوا": {
+  "status": "correct"
+ },
+ "ہوں": {
+  "status": "incorrect"
+ },
+ "ہی": {
+  "status": "correct"
+ },
+ "ہیں": {
+  "status": "incorrect"
+ },
+ "ہے": {
+  "status": "incorrect"
+ },
+ "وجہ": {
+  "status": "correct"
+ },
+ "وقت": {
+  "status": "correct"
+ },
+ "وہ": {
+  "status": "correct"
+ },
+ "وہی": {
+  "status": "correct"
+ },
+ "یا": {
+  "status": "correct"
+ },
+ "یاد": {
+  "status": "incorrect"
+ },
+ "یہ": {
+  "status": "incorrect"
+ },
+ "یہی": {
+  "status": "incorrect"
+ },
+ "یوم": {
+  "status": "correct"
+ },
+ "۱۸۴۷ء": {
+  "status": "correct"
+ },
+ "آئیں": {
+  "status": "correct"
+ },
+ "آدمی": {
+  "status": "correct"
+ },
+ "آزاد": {
+  "status": "correct"
+ },
+ "آسمان": {
+  "status": "correct"
+ },
+ "آسمانی": {
+  "status": "correct"
+ },
+ "آغاز": {
+  "status": "correct"
+ },
+ "آنکھ": {
+  "status": "correct"
+ },
+ "آہستہ": {
+  "status": "correct"
+ },
+ "آواز": {
+  "status": "correct"
+ },
+ "ابھی": {
+  "status": "correct"
+ },
+ "ابواب": {
+  "status": "correct"
+ },
+ "ابیض": {
+  "status": "incorrect"
+ },
+ "اپریل": {
+  "status": "incorrect"
+ },
+ "اپنا": {
+  "status": "correct"
+ },
+ "اپنی": {
+  "status": "correct"
+ },
+ "اپنے": {
+  "status": "correct"
+ },
+ "اتار": {
+  "status": "correct"
+ },
+ "اتنی": {
+  "status": "correct"
+ },
+ "اٹکا": {
+  "status": "correct"
+ },
+ "اُٹھ": {
+  "status": "correct"
+ },
+ "اُٹھا": {
+  "status": "correct"
+ },
+ "اُٹھانا": {
+  "status": "correct"
+ },
+ "اچھا": {
+  "status": "correct"
+ },
+ "اُچھل": {
+  "status": "correct"
+ },
+ "اچھی": {
+  "status": "correct"
+ },
+ "اخبار": {
+  "status": "correct"
+ },
+ "اُدھر": {
+  "status": "correct"
+ },
+ "اِدھر": {
+  "status": "correct"
+ },
+ "اردو": {
+  "status": "correct"
+ },
+ "اُس": {
+  "status": "incorrect"
+ },
+ "اساتذہ": {
+  "status": "correct"
+ },
+ "اسباب": {
+  "status": "correct"
+ },
+ "استاد": {
+  "status": "correct"
+ },
+ "استانی": {
+  "status": "incorrect"
+ },
+ "استعمال": {
+  "status": "correct"
+ },
+ "اسکول": {
+  "status": "correct"
+ },
+ "اُسے": {
+  "status": "correct"
+ },
+ "اعلان": {
+  "status": "incorrect"
+ },
+ "اقرار": {
+  "status": "correct"
+ },
+ "اکتوبر": {
+  "status": "correct"
+ },
+ "اگست": {
+  "status": "correct"
+ },
+ "الخلاء": {
+  "status": "correct"
+ },
+ "السلام": {
+  "status": "correct"
+ },
+ "الماری": {
+  "status": "correct"
+ },
+ "امریکہ": {
+  "status": "correct"
+ },
+ "اُن": {
+  "status": "correct"
+ },
+ "انار": {
+  "status": "correct"
+ },
+ "انجام": {
+  "status": "correct"
+ },
+ "انسان": {
+  "status": "correct"
+ },
+ "انعام": {
+  "status": "correct"
+ },
+ "انکار": {
+  "status": "correct"
+ }
+}

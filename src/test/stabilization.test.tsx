@@ -21,7 +21,7 @@ class QuotaStorage implements Storage {
  clear(){this.data.clear();}
  [name:string]:unknown;
 }
-const narration=(text:string)=>`alif-urdu-audio-v1:ur-IN-Chirp3-HD-Aoede:${text}`;
+const narration=(text:string)=>`alif-urdu-audio-v2:ur-IN-Chirp3-HD-Algieba:${text}`;
 const signed=(expires=Date.now()+1e6)=>JSON.stringify({url:'https://audio.example/a.mp3',expires});
 const inline=(size:number)=>JSON.stringify({url:'data:audio/mp3;base64,'+'A'.repeat(size),expires:Date.now()+1e6});
 const progress={...initialProgress,language:'en' as const,xp:250,completed:[1,2,3],tasks:['lesson-1','lesson-2','lesson-3']};
@@ -75,12 +75,12 @@ const fired=(h:ReturnType<typeof handlers>)=>h.onTranscript.mock.calls.length+h.
 const record=async(h:ReturnType<typeof handlers>)=>{const s=startCloudRecognition(h);await flush();s.stop();await flush();return s;};
 
 beforeEach(()=>{
- resetCloudSttState();recorders.length=0;
+ resetCloudSttState();recorders.length=0;localStorage.setItem('alif-cloud-speech-consent','yes');localStorage.setItem('alif-progress-v1',JSON.stringify({learner:'adult'}));
  track={stop:vi.fn()};getUserMedia=vi.fn().mockResolvedValue({getTracks:()=>[track]});
  vi.stubGlobal('MediaRecorder',FakeRecorder);vi.stubGlobal('Blob',NodeBlob);
  Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia},configurable:true});
 });
-afterEach(()=>{vi.unstubAllGlobals();vi.restoreAllMocks();Object.defineProperty(navigator,'mediaDevices',{value:undefined,configurable:true});});
+afterEach(()=>{localStorage.removeItem('alif-cloud-speech-consent');localStorage.removeItem('alif-progress-v1');vi.unstubAllGlobals();vi.restoreAllMocks();Object.defineProperty(navigator,'mediaDevices',{value:undefined,configurable:true});});
 
 describe('Cloud recognition falls back instead of failing',()=>{
  it.each([[429,'cloud-429'],[500,'cloud-500'],[502,'cloud-502'],[504,'cloud-504'],[503,'cloud-503']])('HTTP %s hands over to the browser recognizer once, after the mic is released',async(status,reason)=>{
@@ -179,8 +179,8 @@ describe('Speech endpoints keep provider details out of the browser',()=>{
   const logger=vi.spyOn(console,'error').mockImplementation(()=>{});
   vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({error:{message:providerText}}),{status:403})));
   const {handleUrduStt}=await import('@/lib/urdu-stt.server');
-  const audio='B'.repeat(500);
-  const res=await handleUrduStt(new Request('http://localhost/api/public/urdu-stt',{method:'POST',body:JSON.stringify({audio})}));
+  const audio=(await import('node:fs')).readFileSync('src/test/fixtures/short3.ogg').toString('base64');
+  const res=await handleUrduStt(new Request('http://localhost/api/public/urdu-stt',{method:'POST',headers:{'x-alif-cloud-consent':'adult'},body:JSON.stringify({audio})}));
   expect(res.status).toBe(502);const body=await res.text();
   expect(body).toBe(JSON.stringify({error:'Speech checking is not available right now.'}));
   const line=String(logger.mock.calls[0]?.[0]);

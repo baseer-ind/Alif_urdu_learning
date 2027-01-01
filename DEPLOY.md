@@ -39,6 +39,8 @@ for you. No local wrangler needed after that.
 
 ## 3. (Optional) Turn on Google cloud narration
 
+> **Production no longer uses sections 3 and 3b.** Production builds refuse the cloud speech routes and the deploy does not copy Google keys, so they cannot cost money. They work only in the tester preview (`VITE_ALIF_REVIEW=1`). See `docs/release/production-launch.md`.
+
 Skip this and the app still talks, using the device's built-in voice. To use
 your Google Cloud Text-to-Speech credits instead:
 

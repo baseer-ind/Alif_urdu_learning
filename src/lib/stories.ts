@@ -164,3 +164,5 @@ export function daysUntilStory(story:Story,p:Progress,today=new Date()):number|n
 }
 export const coreStories=stories.filter(s=>!isWeeklyStory(s));
 export const weeklyStories=stories.filter(isWeeklyStory).sort((a,b)=>(a.releaseWeek??0)-(b.releaseWeek??0));
+// Parts of a story for reading practice: up to 8 lines each, as even as possible ([start, end) line ranges).
+export function storyParts(n:number):[number,number][]{const k=Math.max(1,Math.ceil(n/8)),size=Math.ceil(n/k);return Array.from({length:k},(_,i)=>[i*size,Math.min(n,(i+1)*size)] as [number,number]).filter(([a,b])=>a<b);}

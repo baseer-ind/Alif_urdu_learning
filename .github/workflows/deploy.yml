@@ -2,8 +2,6 @@
 # Pull requests run the same test + build gate but never deploy.
 # One-time setup in GitHub → Settings → Secrets and variables → Actions:
 #   CLOUDFLARE_API_TOKEN   (Cloudflare → My Profile → API Tokens → "Edit Cloudflare Workers" template)
-#   GOOGLE_TTS_API_KEY     (optional; narration. Synced to the Worker on deploy)
-#   GOOGLE_STT_API_KEY     (optional; pronunciation check. Synced on deploy)
 # The account is auto-detected from the token (it is scoped to one account). If
 # your token ever covers multiple accounts, also add a CLOUDFLARE_ACCOUNT_ID
 # secret and pass it in the Deploy step env.
@@ -37,23 +35,54 @@ jobs:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
       - run: bun run build
+      # Daily limits for the paid speech routes (free D1 table). The Worker refuses every paid
+      # speech call when this binding is missing (fail closed), so if this step cannot run
+      # (for example the token lacks D1 Edit), cloud speech stays off and learning is unaffected.
+      - name: Prepare usage limits
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          db=alif-usage
+          find_id() { bunx wrangler d1 list --json | jq -r --arg n "$db" '.[] | select(.name == $n) | .uuid'; }
+          id=$(find_id)
+          if [ -z "$id" ]; then bunx wrangler d1 create "$db" > /dev/null; id=$(find_id); fi
+          [ -n "$id" ]
+          jq --arg id "$id" --arg n "$db" '.d1_databases = [{binding: "PREVIEW_USAGE", database_name: $n, database_id: $id}]' \
+            .output/server/wrangler.json > wrangler.tmp && mv wrangler.tmp .output/server/wrangler.json
+          bunx wrangler d1 execute "$db" --remote --config .output/server/wrangler.json \
+            --command "CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind))" > /dev/null
+          echo "Usage database bound"
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json
-      # Copies the Google speech keys from GitHub secrets onto the Worker.
-      # Each key is skipped if its GitHub secret is not set, so a missing key
-      # never fails the deploy. Values are piped via stdin, never echoed.
-      - name: Sync Google speech keys to Worker
+      # Public address. Attached only when the arusa.app zone is on this Cloudflare account and the token
+      # may manage it; otherwise the Worker stays live on workers.dev and this step says what is missing.
+      - name: Attach alif.arusa.app
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
-          GOOGLE_STT_API_KEY: ${{ secrets.GOOGLE_STT_API_KEY }}
         run: |
-          for name in GOOGLE_TTS_API_KEY GOOGLE_STT_API_KEY; do
-            if [ -n "${!name}" ]; then
-              printf '%s' "${!name}" | bunx wrangler secret put "$name" --config .output/server/wrangler.json
-            else
-              echo "$name not set in GitHub secrets; skipping"
-            fi
+          set -uo pipefail
+          zones=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?name=arusa.app" | jq -r '.result | length // 0')
+          echo "arusa.app zones visible to the deploy token: $zones"
+          echo "Public DNS for arusa.app:"; getent hosts arusa.app || echo "  (no address)"
+          if [ "$zones" = "0" ]; then
+            echo "::warning::alif.arusa.app not attached: the arusa.app zone is not on this Cloudflare account, or the token cannot read it."
+            exit 0
+          fi
+          jq '.routes = [{pattern: "alif.arusa.app", custom_domain: true}]' .output/server/wrangler.json > wrangler.domain.json
+          mv wrangler.domain.json .output/server/wrangler.domain.json
+          bunx wrangler deploy --config .output/server/wrangler.domain.json || echo "::warning::Custom domain could not be attached (token permissions?). The Worker is live on workers.dev."
+      - name: Check production
+        run: |
+          set -u
+          for host in baseer-ind-alif-urdu-learning.ataulnadeem.workers.dev alif.arusa.app; do
+            for i in 1 2 3 4 5 6; do code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/") && [ "$code" = 200 ] && break; sleep 10; done
+            tts=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"text":"سلام"}' "https://$host/api/public/urdu-tts")
+            echo "$host: home $code, cloud speech $tts (503 expected)"
           done
+      # Production makes no paid Google calls: no speech keys are copied to it, and its speech routes
+      # refuse every request (no PREVIEW_ACCESS_CODE). Narration comes from the static audio library.

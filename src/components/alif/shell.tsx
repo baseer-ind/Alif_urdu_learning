@@ -6,7 +6,7 @@ import {useProgress} from '@/lib/progress';
 import {copy,text,streak,levelFor,languages} from '@/lib/learning';
 import {profileInfo} from '@/lib/placement';
 import {storyCopy} from '@/lib/stories';
-import mascot from '@/assets/alif-mascot.png';
+import mascot from '@/assets/alif-mascot.webp'; // 400 px WebP of alif-mascot.png (the master): shown at 190 px at most
 import {Sheet} from './learning-ui';
 import type {Learner} from '@/lib/learning';
 import {CharacterAvatar} from './character-avatar';
@@ -23,12 +23,13 @@ settings:text('Settings','सेटिंग्स','الإعدادات','সে
 };
 export const learnerCopy:Record<Learner,{name:ReturnType<typeof text>;sub:ReturnType<typeof text>}>={
  child:{name:text('A child','एक बच्चा','طفل','একটি শিশু','Un niño o una niña','ایک بچہ'),sub:text('Playful, with Alif the bulbul cheering along','खेल-खेल में, Alif बुलबुल के साथ','بأسلوب مرح، مع البلبل Alif','খেলার ছলে, বুলবুল Alif-এর সঙ্গে','Con juegos y con Alif, el bulbul','کھیل کھیل میں، Alif بلبل کے ساتھ')},
+ teen:{name:text('A teenager','एक किशोर','مراهق','একজন কিশোর','Un adolescente','ایک نوجوان'),sub:text('Faster pace, streaks and tougher challenges','तेज़ रफ़्तार, लगातार सही जवाब और कठिन चुनौतियाँ','وتيرة أسرع وسلاسل إجابات وتحديات أصعب','দ্রুত গতি, টানা সঠিক উত্তর আর কঠিন চ্যালেঞ্জ','Ritmo rápido, rachas y retos más difíciles','تیز رفتار، لگاتار درست جواب اور مشکل چیلنج')},
  adult:{name:text('An adult','एक वयस्क','شخص بالغ','একজন প্রাপ্তবয়স্ক','Una persona adulta','ایک بالغ'),sub:text('Calmer screens with fewer decorations','कम सजावट वाली शांत स्क्रीन','شاشات أهدأ بزخارف أقل','কম সাজসজ্জার শান্ত স্ক্রিন','Pantallas más tranquilas, con menos adornos','کم سجاوٹ والی پرسکون اسکرین')},
 };
 // Choice of learner type, used in onboarding and in Settings.
 export function LearnerChoice({value,onChange}:{value:Learner;onChange:(v:Learner)=>void}){const{t}=useProgress();
- return <div className="choice-list" role="radiogroup" aria-label={t(shellCopy.who)}>{(['child','adult'] as const).map(id=><button key={id} type="button" role="radio" aria-checked={value===id} className={`choice-card ${value===id?'selected':''}`} onClick={()=>onChange(id)}><span className={`choice-art ${id}`} aria-hidden="true">{id==='child'?<img className="mascot" src={mascot} alt="" width={768} height={768}/>:<BookOpen size={24}/>}</span><span className="choice-text"><strong>{t(learnerCopy[id].name)}</strong><small>{t(learnerCopy[id].sub)}</small></span><span className="choice-tick" aria-hidden="true">{value===id&&<Check size={16}/>}</span></button>)}</div>;}
-export function Mascot({className=''}:{className?:string}){return <img className={`mascot ${className}`} src={mascot} alt="Alif" width={768} height={768}/>;}
+ return <div className="choice-list" role="radiogroup" aria-label={t(shellCopy.who)}>{(['child','teen','adult'] as const).map(id=><button key={id} type="button" role="radio" aria-checked={value===id} className={`choice-card ${value===id?'selected':''}`} onClick={()=>onChange(id)}><span className={`choice-art ${id}`} aria-hidden="true">{id==='child'?<img className="mascot" src={mascot} alt="" width={768} height={768}/>:<BookOpen size={24}/>}</span><span className="choice-text"><strong>{t(learnerCopy[id].name)}</strong><small>{t(learnerCopy[id].sub)}</small></span><span className="choice-tick" aria-hidden="true">{value===id&&<Check size={16}/>}</span></button>)}</div>;}
+export function Mascot({className=''}:{className?:string}){return <img className={`mascot ${className}`} src={mascot} alt="Alif" width={400} height={400}/>;}
 export function Logo(){return <Link to="/" className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>;}
 export function Shell({children}:{children:ReactNode}){
  const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
@@ -52,7 +53,7 @@ export function Shell({children}:{children:ReactNode}){
    <div className="top-stats"><span className="top-chip top-streak" title={t(copy.streak)}><Flame size={17} aria-hidden="true"/><span className="sr-only">{t(copy.streak)}: </span>{streak(progress.dates)}</span><Link to="/rewards" className="top-chip top-stars" aria-label={`${t(rewardsCopy.stars)}: ${starsFor(progress.xp)}`}><Star size={17} aria-hidden="true"/>{starsFor(progress.xp)}</Link><span className="top-chip top-xp"><Zap size={17} aria-hidden="true"/>{progress.xp} XP</span>
     <button type="button" className="top-chip settings-button" aria-haspopup="dialog" aria-label={`${t(shellCopy.settings)} · ${current?.native??''}`} onClick={()=>setSettings(true)}><Globe size={17} aria-hidden="true"/><span className="settings-lang">{current?.native}</span><Settings2 size={16} aria-hidden="true" className="settings-cog"/></button>
     <Link to="/profile" className="avatar" aria-label={t(copy.profile)}><CharacterAvatar id={progress.avatar??'fox'}/></Link></div></header>
-   {ready&&!storageOk&&<div className="storage-warning" role="alert"><TriangleAlert size={16} aria-hidden="true"/>{t(shellCopy.storageBlocked)}</div>}{offline&&<div className="offline-note" role="status"><WifiOff size={16} aria-hidden="true"/>{t(copy.voiceNote)}</div>}
+   {ready&&!storageOk&&<div className="storage-warning" role="alert"><TriangleAlert size={16} aria-hidden="true"/>{t(shellCopy.storageBlocked)}</div>}{offline&&<div className="offline-note" role="status"><WifiOff size={16} aria-hidden="true"/>{t(copy.offlineNote)}</div>}
    <main id="main" tabIndex={-1} className="page-content"><div key={path} className="page-enter">{children}</div></main>
    <footer className="page-footer"><span>alif. <span lang="ur" className="urdu">اردو</span></span><Link to="/privacy" className="footer-link">{t(copy.privacy)}</Link><span>{t(copy.goal)} <Heart size={12} aria-hidden="true"/></span></footer></div>
   <nav className="bottom-nav" aria-label={t(shellCopy.main)}>{tabs.map(({to,label,icon:Icon})=>{const on=isActive(to);return <Link key={to} to={target(to)} className={on?'active':''} aria-current={on?'page':undefined}><span className="tab-icon"><Icon size={22} aria-hidden="true"/></span><span className="tab-label">{t(label)}</span></Link>;})}</nav>

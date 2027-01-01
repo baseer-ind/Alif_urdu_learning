@@ -3,6 +3,11 @@ import {plan,planDays,partDays,dayComplete,dayUnlocked,currentDay,daysDone,partC
 import {initialProgress,totalLessons,challengeLessons,certificateTask,type Progress} from '@/lib/learning';
 import {seededAudioTexts} from '@/lib/urdu-tts-content';
 import {storyTask,stories} from '@/lib/stories';
+import {planDay,personalize,skillOf,understandTask,choicesFor} from '@/lib/plan';
+import {withheld} from '@/lib/pronunciation';
+import {buildPool,formQuestions} from '@/lib/joining';
+import {curriculum,type Item} from '@/lib/curriculum';
+import {recordAttempt} from '@/lib/mastery';
 
 const learner = (patch:Partial<Progress>={}):Progress => ({...initialProgress,language:'en',placement:'beginner',...patch});
 const lessonsOf = (d:typeof plan[number]) => d.activities.flatMap(a=>a.kind==='lesson'?[a.lesson]:[]);
@@ -12,6 +17,7 @@ function finishDay(p:Progress,day:number):Progress {
  for(const a of d.activities){
   if(a.kind==='lesson')next={...next,completed:[...next.completed,a.lesson]};
   else if(a.kind==='story')next=awardDayTask(next,dayTask(day,'story'),20);
+  else if(a.kind==='understand')next=awardDayTask(next,understandTask(day,a.part),10);
   else next=awardDayTask(next,dayTask(day,a.kind),10);
  }
  return next;
@@ -42,7 +48,8 @@ describe('3-month plan',()=>{
  });
  it('only practises narrated text, with single short words for dictation',()=>{
   for(const d of plan)for(const a of d.activities){
-   if(a.kind==='lesson'||a.kind==='story')continue;
+   if(a.kind==='build')for(const w of a.words)expect(seededAudioTexts).toContain(w);
+   if(!('items' in a))continue;
    for(const it of a.items)expect(seededAudioTexts).toContain(it.main);
    if(a.kind==='dictation')for(const it of a.items){expect(it.main).not.toMatch(/[\s،]/);expect(it.main.length).toBeLessThanOrEqual(8);}
    if(a.kind==='review')for(const it of a.items)expect(it.main.length).toBeLessThanOrEqual(60);
@@ -99,4 +106,114 @@ describe('3-month plan',()=>{
  it('fades Roman letters out over the three parts',()=>{
   expect(romanMode(20)).toBe('show');expect(romanMode(36)).toBe('show');expect(romanMode(37)).toBe('tap');expect(romanMode(55)).toBe('tap');expect(romanMode(56)).toBe('hide');
  });
+});
+
+describe('personal revision', () => {
+  const practiceDay = Array.from({length: 90}, (_, k) => planDay(k + 1)!).find(d => d.activities.some(a => a.kind === 'dictation'))!;
+  const planned = (kind: 'review' | 'dictation') => (practiceDay.activities.find(a => a.kind === kind) as {items: Item[]}).items;
+  it('keeps the planned items when the learner has no records', () => {
+    expect(personalize('dictation', planned('dictation'), undefined, '2026-12-22')).toEqual(planned('dictation'));
+  });
+  it('brings a word answered wrongly back first, keeping the activity length', () => {
+    const missed = curriculum.flatMap(d => d.kind === 'letters' ? [] : d.items).find(it => it.main === 'بازار')!;
+    const skills = recordAttempt(undefined, skillOf(missed), {kind: 'recall', wrong: 1, hints: 0}, '2026-12-21');
+    const out = personalize('dictation', planned('dictation'), skills, '2026-12-22');
+    expect(out[0]!.main).toBe('بازار');
+    expect(out).toHaveLength(planned('dictation').length);
+    expect(personalize('dictation', planned('dictation'), recordAttempt(undefined, skillOf(missed), {kind: 'recall', wrong: 0, hints: 0}, '2026-12-21'), '2026-12-22')[0]!.main).not.toBe('بازار'); // right first time: due in 2 days, not yet
+  });
+});
+
+describe('word building and understanding in the plan', () => {
+  it('builds four curriculum words on every practice day, easiest words first', () => {
+    const builds = plan.flatMap(d => d.activities.flatMap(a => a.kind === 'build' ? [a.words] : []));
+    expect(builds.length).toBeGreaterThan(15);
+    for (const w of builds) expect(w).toHaveLength(4);
+    expect(new Set(builds.flat()).size).toBeGreaterThan(38); // beyond the letter words, into lesson vocabulary
+  });
+  it('follows every story with reading for meaning', () => {
+    for (const d of plan) {const s = d.activities.find(a => a.kind === 'story'); if (s) expect(d.activities.some(a => a.kind === 'understand' && a.id === (s as {id: string}).id)).toBe(true);}
+  });
+  it('keeps days finished before word building joined the plan finished', () => {
+    const d = plan.find(x => x.activities.some(a => a.kind === 'build'))!;
+    const tasks = d.activities.filter(a => a.kind !== 'build').map(a => dayTask(d.day, a.kind as 'review'));
+    const p = {...initialProgress, language: 'en' as const, tasks};
+    expect(dayComplete(d.day, p)).toBe(false); // still today's work
+    const next = plan.find(x => x.day > d.day && x.activities[0]?.kind === 'lesson')!;
+    const lesson = (next.activities[0] as {lesson: number}).lesson;
+    expect(dayComplete(d.day, {...p, completed: [lesson]})).toBe(true); // learner had moved on
+  });
+});
+
+describe('letters in personal revision', () => {
+  it('brings a letter answered wrongly back into review, with look-alike choices', async () => {
+    const {letterChoices} = await import('@/lib/plan');
+    const practiceDay = plan.find(d => d.activities.some(a => a.kind === 'review'))!;
+    const planned = (practiceDay.activities.find(a => a.kind === 'review') as {items: Item[]}).items;
+    const skills = recordAttempt(undefined, 'letter:ث', {kind: 'find', wrong: 2, hints: 0}, '2026-12-21');
+    const out = personalize('review', planned, skills, '2026-12-22');
+    expect(out[0]!.main).toBe('ث');
+    expect(skillOf(out[0]!)).toBe('letter:ث');
+    expect(letterChoices(out[0]!).map(l => l.main)).toEqual(['ج', 'ٹ']);
+    expect(personalize('dictation', planned, skills, '2026-12-22').some(it => it.main === 'ث')).toBe(false);
+  });
+});
+
+describe('withheld recordings in the plan', () => {
+  it('never dictates a word whose recording is withheld', async () => {
+    const {withheld} = await import('@/lib/pronunciation');
+    for (const d of plan) for (const a of d.activities) if (a.kind === 'dictation') for (const it of a.items) expect(withheld(it.main), it.main).toBe(false);
+  });
+});
+
+describe('unified revision engine', () => {
+  it('turns a missed story line into a revision question with other lines of the story as choices', async () => {
+    const {revisionQueue, choicesFor, skillOf} = await import('@/lib/plan');
+    const skills = recordAttempt(undefined, 'line:thirsty-crow:2', {kind: 'match', wrong: 1, hints: 0}, '2026-12-21');
+    const [first] = revisionQueue(skills, '2026-12-22');
+    const crow = stories.find(s => s.id === 'thirsty-crow')!;
+    expect(first!.item.main).toBe(crow.sentences[2]!.urdu);
+    expect(skillOf(first!.item)).toBe('line:thirsty-crow:2');
+    expect(choicesFor(first!.item, []).map(c => c.main)).toEqual([crow.sentences[3]!.urdu, crow.sentences[1]!.urdu]);
+  });
+  it('does not bring back a mastered word before it is due', () => {
+    const d = plan.find(x => x.activities.some(a => a.kind === 'review'))!;
+    const planned = (d.activities.find(a => a.kind === 'review') as {items: Item[]}).items;
+    const w = planned[0]!; let skills;
+    for (const [day, kind] of [['2026-12-01', 'match'], ['2026-12-03', 'recall'], ['2026-12-07', 'match']] as const) skills = recordAttempt(skills, skillOf(w), {kind, wrong: 0, hints: 0}, day);
+    expect(personalize('review', planned, skills, '2026-12-08').some(it => it.main === w.main)).toBe(false);
+    expect(personalize('review', planned, skills, '2027-01-30').some(it => it.main === w.main)).toBe(true); // interval up: retention check
+  });
+  it('splits every story into parts of at most 8 lines covering all of it', async () => {
+    const {storyParts} = await import('@/lib/stories');
+    for (const s of stories) {const parts = storyParts(s.sentences.length); expect(parts.flat().at(-1)).toBe(s.sentences.length); for (const [a, b] of parts) expect(b - a).toBeLessThanOrEqual(8);}
+  });
+});
+
+describe('the whole 90-day journey', () => {
+  it('can be finished in order, every day strictly completing (no moved-on shortcut)', () => {
+    let p = learner();
+    for (const d of plan) {
+      expect(dayUnlocked(d.day, p)).toBe(true);
+      p = finishDay(p, d.day);
+      expect(d.activities.every(a => activityDone(a, d.day, p))).toBe(true);
+    }
+    expect(daysDone(p)).toBe(planDays);
+  });
+  it('never asks for something impossible: withheld recordings, empty games, questions without choices', () => {
+    for (const d of plan) for (const a of d.activities) {
+      if (a.kind === 'dictation') for (const it of a.items) expect(withheld(it.main), `day ${d.day} dictates ${it.main}`).toBe(false);
+      if (a.kind === 'build') {expect(a.words.length).toBeGreaterThan(0); for (const w of a.words) expect(withheld(w)).toBe(false);}
+      if (a.kind === 'trace') expect(a.glyphs.length).toBeGreaterThan(0);
+      if (a.kind === 'forms') expect(formQuestions(buildPool.filter(w => a.words.includes(w.glyph)).length >= 6 ? buildPool.filter(w => a.words.includes(w.glyph)) : buildPool.slice(0, 40), 4, d.day).length).toBeGreaterThan(0);
+      if (a.kind === 'compose') for (const it of a.items) expect(it.main.trim().split(/\s+/).length).toBeGreaterThan(1);
+      if (a.kind === 'review') for (const it of a.items) expect(choicesFor(it, a.items).length, `day ${d.day} ${it.main}`).toBe(2);
+    }
+  });
+  it('keeps progress saved before stories had parts: the old understand task still counts as part 1', () => {
+    const d = plan.find(x => x.activities.filter(a => a.kind === 'understand').length > 1)!;
+    expect(understandTask(d.day, 0)).toBe(dayTask(d.day, 'understand'));
+    const old = learner({tasks: [dayTask(d.day, 'understand')]});
+    expect(activityDone(d.activities.find(a => a.kind === 'understand' && a.part === 0)!, d.day, old)).toBe(true);
+  });
 });

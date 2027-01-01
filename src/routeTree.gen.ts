@@ -11,18 +11,28 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CertificateRouteImport } from './routes/certificate'
+import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as JoiningRouteImport } from './routes/joining'
 import { Route as PlacementRouteImport } from './routes/placement'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReadRouteImport } from './routes/read'
+import { Route as ReviseRouteImport } from './routes/revise'
 import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WritingRouteImport } from './routes/writing'
 import { Route as DayNRouteImport } from './routes/day.$n'
 import { Route as LessonDayRouteImport } from './routes/lesson.$day'
+import { Route as LessonJoinRouteImport } from './routes/lesson.join'
+import { Route as LessonJourneyRouteImport } from './routes/lesson.journey'
+import { Route as LessonReadRouteImport } from './routes/lesson.read'
+import { Route as LessonWriteRouteImport } from './routes/lesson.write'
+import { Route as ReviewAudioRouteImport } from './routes/review.audio'
 import { Route as StoryIdRouteImport } from './routes/story.$id'
+import { Route as ApiPublicFeedbackRouteImport } from './routes/api/public/feedback'
+import { Route as ApiPublicPreviewCheckRouteImport } from './routes/api/public/preview-check'
 import { Route as ApiPublicUrduSttRouteImport } from './routes/api/public/urdu-stt'
 import { Route as ApiPublicUrduTtsRouteImport } from './routes/api/public/urdu-tts'
 
@@ -34,6 +44,16 @@ const IndexRoute = IndexRouteImport.update({
 const CertificateRoute = CertificateRouteImport.update({
   id: '/certificate',
   path: '/certificate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeedbackRoute = FeedbackRouteImport.update({
+  id: '/feedback',
+  path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoiningRoute = JoiningRouteImport.update({
+  id: '/joining',
+  path: '/joining',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlacementRoute = PlacementRouteImport.update({
@@ -59,6 +79,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const ReadRoute = ReadRouteImport.update({
   id: '/read',
   path: '/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviseRoute = ReviseRouteImport.update({
+  id: '/revise',
+  path: '/revise',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RewardsRoute = RewardsRouteImport.update({
@@ -91,9 +116,44 @@ const LessonDayRoute = LessonDayRouteImport.update({
   path: '/lesson/$day',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LessonJoinRoute = LessonJoinRouteImport.update({
+  id: '/lesson/join',
+  path: '/lesson/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonJourneyRoute = LessonJourneyRouteImport.update({
+  id: '/lesson/journey',
+  path: '/lesson/journey',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonReadRoute = LessonReadRouteImport.update({
+  id: '/lesson/read',
+  path: '/lesson/read',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonWriteRoute = LessonWriteRouteImport.update({
+  id: '/lesson/write',
+  path: '/lesson/write',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewAudioRoute = ReviewAudioRouteImport.update({
+  id: '/review/audio',
+  path: '/review/audio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StoryIdRoute = StoryIdRouteImport.update({
   id: '/story/$id',
   path: '/story/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFeedbackRoute = ApiPublicFeedbackRouteImport.update({
+  id: '/api/public/feedback',
+  path: '/api/public/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPreviewCheckRoute = ApiPublicPreviewCheckRouteImport.update({
+  id: '/api/public/preview-check',
+  path: '/api/public/preview-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicUrduSttRoute = ApiPublicUrduSttRouteImport.update({
@@ -110,36 +170,56 @@ const ApiPublicUrduTtsRoute = ApiPublicUrduTtsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
+  '/feedback': typeof FeedbackRoute
+  '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
+  '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
+  '/lesson/join': typeof LessonJoinRoute
+  '/lesson/journey': typeof LessonJourneyRoute
+  '/lesson/read': typeof LessonReadRoute
+  '/lesson/write': typeof LessonWriteRoute
+  '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/public/feedback': typeof ApiPublicFeedbackRoute
+  '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
+  '/feedback': typeof FeedbackRoute
+  '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
+  '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
+  '/lesson/join': typeof LessonJoinRoute
+  '/lesson/journey': typeof LessonJourneyRoute
+  '/lesson/read': typeof LessonReadRoute
+  '/lesson/write': typeof LessonWriteRoute
+  '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/public/feedback': typeof ApiPublicFeedbackRoute
+  '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
 }
@@ -147,18 +227,28 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/certificate': typeof CertificateRoute
+  '/feedback': typeof FeedbackRoute
+  '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
+  '/revise': typeof ReviseRoute
   '/rewards': typeof RewardsRoute
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
+  '/lesson/join': typeof LessonJoinRoute
+  '/lesson/journey': typeof LessonJourneyRoute
+  '/lesson/read': typeof LessonReadRoute
+  '/lesson/write': typeof LessonWriteRoute
+  '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/public/feedback': typeof ApiPublicFeedbackRoute
+  '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
 }
@@ -167,54 +257,84 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/certificate'
+    | '/feedback'
+    | '/joining'
     | '/placement'
     | '/practice'
     | '/privacy'
     | '/profile'
     | '/read'
+    | '/revise'
     | '/rewards'
     | '/stories'
     | '/welcome'
     | '/writing'
     | '/day/$n'
     | '/lesson/$day'
+    | '/lesson/join'
+    | '/lesson/journey'
+    | '/lesson/read'
+    | '/lesson/write'
+    | '/review/audio'
     | '/story/$id'
+    | '/api/public/feedback'
+    | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/certificate'
+    | '/feedback'
+    | '/joining'
     | '/placement'
     | '/practice'
     | '/privacy'
     | '/profile'
     | '/read'
+    | '/revise'
     | '/rewards'
     | '/stories'
     | '/welcome'
     | '/writing'
     | '/day/$n'
     | '/lesson/$day'
+    | '/lesson/join'
+    | '/lesson/journey'
+    | '/lesson/read'
+    | '/lesson/write'
+    | '/review/audio'
     | '/story/$id'
+    | '/api/public/feedback'
+    | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
   id:
     | '__root__'
     | '/'
     | '/certificate'
+    | '/feedback'
+    | '/joining'
     | '/placement'
     | '/practice'
     | '/privacy'
     | '/profile'
     | '/read'
+    | '/revise'
     | '/rewards'
     | '/stories'
     | '/welcome'
     | '/writing'
     | '/day/$n'
     | '/lesson/$day'
+    | '/lesson/join'
+    | '/lesson/journey'
+    | '/lesson/read'
+    | '/lesson/write'
+    | '/review/audio'
     | '/story/$id'
+    | '/api/public/feedback'
+    | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
   fileRoutesById: FileRoutesById
@@ -222,18 +342,28 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CertificateRoute: typeof CertificateRoute
+  FeedbackRoute: typeof FeedbackRoute
+  JoiningRoute: typeof JoiningRoute
   PlacementRoute: typeof PlacementRoute
   PracticeRoute: typeof PracticeRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ReadRoute: typeof ReadRoute
+  ReviseRoute: typeof ReviseRoute
   RewardsRoute: typeof RewardsRoute
   StoriesRoute: typeof StoriesRoute
   WelcomeRoute: typeof WelcomeRoute
   WritingRoute: typeof WritingRoute
   DayNRoute: typeof DayNRoute
   LessonDayRoute: typeof LessonDayRoute
+  LessonJoinRoute: typeof LessonJoinRoute
+  LessonJourneyRoute: typeof LessonJourneyRoute
+  LessonReadRoute: typeof LessonReadRoute
+  LessonWriteRoute: typeof LessonWriteRoute
+  ReviewAudioRoute: typeof ReviewAudioRoute
   StoryIdRoute: typeof StoryIdRoute
+  ApiPublicFeedbackRoute: typeof ApiPublicFeedbackRoute
+  ApiPublicPreviewCheckRoute: typeof ApiPublicPreviewCheckRoute
   ApiPublicUrduSttRoute: typeof ApiPublicUrduSttRoute
   ApiPublicUrduTtsRoute: typeof ApiPublicUrduTtsRoute
 }
@@ -252,6 +382,20 @@ declare module '@tanstack/react-router' {
       path: '/certificate'
       fullPath: '/certificate'
       preLoaderRoute: typeof CertificateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feedback': {
+      id: '/feedback'
+      path: '/feedback'
+      fullPath: '/feedback'
+      preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/joining': {
+      id: '/joining'
+      path: '/joining'
+      fullPath: '/joining'
+      preLoaderRoute: typeof JoiningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/placement': {
@@ -287,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/read'
       fullPath: '/read'
       preLoaderRoute: typeof ReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revise': {
+      id: '/revise'
+      path: '/revise'
+      fullPath: '/revise'
+      preLoaderRoute: typeof ReviseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rewards': {
@@ -331,11 +482,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LessonDayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lesson/join': {
+      id: '/lesson/join'
+      path: '/lesson/join'
+      fullPath: '/lesson/join'
+      preLoaderRoute: typeof LessonJoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lesson/journey': {
+      id: '/lesson/journey'
+      path: '/lesson/journey'
+      fullPath: '/lesson/journey'
+      preLoaderRoute: typeof LessonJourneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lesson/read': {
+      id: '/lesson/read'
+      path: '/lesson/read'
+      fullPath: '/lesson/read'
+      preLoaderRoute: typeof LessonReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lesson/write': {
+      id: '/lesson/write'
+      path: '/lesson/write'
+      fullPath: '/lesson/write'
+      preLoaderRoute: typeof LessonWriteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review/audio': {
+      id: '/review/audio'
+      path: '/review/audio'
+      fullPath: '/review/audio'
+      preLoaderRoute: typeof ReviewAudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/story/$id': {
       id: '/story/$id'
       path: '/story/$id'
       fullPath: '/story/$id'
       preLoaderRoute: typeof StoryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/feedback': {
+      id: '/api/public/feedback'
+      path: '/api/public/feedback'
+      fullPath: '/api/public/feedback'
+      preLoaderRoute: typeof ApiPublicFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/preview-check': {
+      id: '/api/public/preview-check'
+      path: '/api/public/preview-check'
+      fullPath: '/api/public/preview-check'
+      preLoaderRoute: typeof ApiPublicPreviewCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/urdu-stt': {
@@ -358,18 +558,28 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CertificateRoute: CertificateRoute,
+  FeedbackRoute: FeedbackRoute,
+  JoiningRoute: JoiningRoute,
   PlacementRoute: PlacementRoute,
   PracticeRoute: PracticeRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ReadRoute: ReadRoute,
+  ReviseRoute: ReviseRoute,
   RewardsRoute: RewardsRoute,
   StoriesRoute: StoriesRoute,
   WelcomeRoute: WelcomeRoute,
   WritingRoute: WritingRoute,
   DayNRoute: DayNRoute,
   LessonDayRoute: LessonDayRoute,
+  LessonJoinRoute: LessonJoinRoute,
+  LessonJourneyRoute: LessonJourneyRoute,
+  LessonReadRoute: LessonReadRoute,
+  LessonWriteRoute: LessonWriteRoute,
+  ReviewAudioRoute: ReviewAudioRoute,
   StoryIdRoute: StoryIdRoute,
+  ApiPublicFeedbackRoute: ApiPublicFeedbackRoute,
+  ApiPublicPreviewCheckRoute: ApiPublicPreviewCheckRoute,
   ApiPublicUrduSttRoute: ApiPublicUrduSttRoute,
   ApiPublicUrduTtsRoute: ApiPublicUrduTtsRoute,
 }

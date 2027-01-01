@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Offline — Alif</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#faf6ef;color:#17332e;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Naskh Arabic",sans-serif;line-height:1.5}
+ main{max-width:28rem;padding:2rem 1.25rem;text-align:center}
+ .logo{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:.9rem;background:#0f8f7e;color:#fff;font-size:1.6rem;font-weight:700}
+ h1{font-size:1.5rem;margin:1rem 0 .5rem}
+ p{margin:.5rem 0;color:#3d5753}
+ ul{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
+ a.page{display:block;padding:.75rem 1rem;border-radius:.9rem;background:#fff;border:1px solid #dfe7e4;color:#0b6f62;font-weight:600;text-decoration:none}
+ a.page:focus-visible,button:focus-visible{outline:3px solid #0b6f62;outline-offset:2px}
+ button{margin-top:1rem;min-height:2.75rem;padding:.6rem 1.4rem;border:0;border-radius:.9rem;background:#0f8f7e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+ .small{font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+ <div class="logo" aria-hidden="true">ا</div>
+ <h1 id="t-title">You're offline</h1>
+ <p id="t-body">This page isn't saved on this device yet. Pages you've opened before still work without internet.</p>
+ <p id="t-safe">Your progress is saved on this device.</p>
+ <h2 id="t-have" class="small" hidden>On this device:</h2>
+ <ul id="pages"></ul>
+ <p id="t-tip" class="small">To study a whole part offline, open My profile → Study offline while you are connected.</p>
+ <button id="retry" type="button">Try again</button>
+</main>
+<script>
+(function(){
+ // The app's six guide languages. Sentences here match the app's own wording where it already exists.
+ var T={
+  en:{title:"You're offline",body:"This page isn't saved on this device yet. Pages you've opened before still work without internet.",safe:"Your progress is saved on this device.",have:"On this device:",tip:"To study a whole part offline, open My profile → Study offline while you are connected.",retry:"Try again",home:"My learning",practice:"Practise",stories:"Stories",profile:"My profile",day:"Day",lesson:"Lesson",revise:"Revise"},
+  hi:{title:"आप ऑफ़लाइन हैं",body:"यह पेज अभी इस डिवाइस पर सेव नहीं है। जो पेज आप पहले खोल चुके हैं, वे बिना इंटरनेट के भी चलते हैं।",safe:"आपकी प्रगति इसी डिवाइस पर सेव है।",have:"इस डिवाइस पर:",tip:"पूरा भाग ऑफ़लाइन पढ़ने के लिए, इंटरनेट रहते हुए मेरी प्रोफ़ाइल → ऑफ़लाइन पढ़ें खोलें।",retry:"फिर कोशिश करें",home:"मेरी पढ़ाई",practice:"अभ्यास",stories:"कहानियाँ",profile:"मेरी प्रोफ़ाइल",day:"दिन",lesson:"पाठ",revise:"दोहराएँ"},
+  ar:{title:"أنت غير متصل بالإنترنت",body:"هذه الصفحة غير محفوظة على هذا الجهاز بعد. الصفحات التي فتحتها من قبل تعمل بدون إنترنت.",safe:"تقدّمك محفوظ على هذا الجهاز.",have:"على هذا الجهاز:",tip:"لتدرس قسمًا كاملًا دون اتصال، افتح ملفي الشخصي ← الدراسة دون اتصال وأنت متصل بالإنترنت.",retry:"حاول مجددًا",home:"تعلّمي",practice:"تدرّب",stories:"القصص",profile:"ملفي الشخصي",day:"اليوم",lesson:"الدرس",revise:"مراجعة"},
+  bn:{title:"তুমি অফলাইনে আছ",body:"এই পাতাটি এখনও এই ডিভাইসে সেভ হয়নি। আগে খোলা পাতাগুলো ইন্টারনেট ছাড়াই চলে।",safe:"তোমার অগ্রগতি এই ডিভাইসেই সেভ আছে।",have:"এই ডিভাইসে আছে:",tip:"পুরো একটি অংশ অফলাইনে পড়তে, ইন্টারনেট থাকা অবস্থায় আমার প্রোফাইল → অফলাইনে পড়ো খোলো।",retry:"আবার চেষ্টা করো",home:"আমার শেখা",practice:"অনুশীলন",stories:"গল্প",profile:"আমার প্রোফাইল",day:"দিন",lesson:"পাঠ",revise:"ঝালাই"},
+  es:{title:"Estás sin conexión",body:"Esta página aún no está guardada en este dispositivo. Las páginas que ya abriste funcionan sin internet.",safe:"Tu progreso está guardado en este dispositivo.",have:"En este dispositivo:",tip:"Para estudiar una parte completa sin conexión, abre Mi perfil → Estudia sin conexión mientras tengas internet.",retry:"Reintentar",home:"Mi aprendizaje",practice:"Practica",stories:"Cuentos",profile:"Mi perfil",day:"Día",lesson:"Lección",revise:"Repasar"},
+  ur:{title:"آپ آف لائن ہیں",body:"یہ صفحہ ابھی اس ڈیوائس پر محفوظ نہیں ہے۔ جو صفحات آپ پہلے کھول چکے ہیں وہ انٹرنیٹ کے بغیر بھی چلتے ہیں۔",safe:"آپ کی پیش رفت اسی ڈیوائس پر محفوظ ہے۔",have:"اس ڈیوائس پر:",tip:"پورا حصہ آف لائن پڑھنے کے لیے، انٹرنیٹ ہوتے ہوئے میری پروفائل ← آف لائن پڑھیں کھولیں۔",retry:"دوبارہ کوشش کریں",home:"میری تعلیم",practice:"مشق",stories:"کہانیاں",profile:"میری پروفائل",day:"دن",lesson:"سبق",revise:"دہرائیں"}
+ };
+ var lang='en';
+ try{var p=JSON.parse(localStorage.getItem('alif-progress-v1')||'{}');if(T[p.language])lang=p.language;}catch(e){}
+ var c=T[lang];
+ document.documentElement.lang=lang;
+ if(lang==='ar'||lang==='ur')document.documentElement.dir='rtl';
+ ['title','body','safe','have','tip'].forEach(function(k){document.getElementById('t-'+k).textContent=c[k];});
+ document.getElementById('retry').textContent=c.retry;
+ document.getElementById('retry').onclick=function(){location.reload();};
+ var fixed={'/':c.home,'/practice':c.practice,'/stories':c.stories,'/profile':c.profile,'/revise':c.revise};
+ function name(path){
+  if(fixed[path])return fixed[path];
+  var m=path.match(/^\/(day|lesson)\/(\d+)$/);if(m)return c[m[1]]+' '+m[2];
+  return null;
+ }
+ // List only the pages this device really has, from the offline worker's page cache.
+ if('caches' in window)caches.open('alif-pages').then(function(cache){return cache.keys();}).then(function(reqs){
+  var seen={},items=[];
+  reqs.forEach(function(r){var u=new URL(r.url);var n=name(u.pathname);if(n&&!seen[u.pathname]&&u.pathname!==location.pathname){seen[u.pathname]=1;items.push([u.pathname,n]);}});
+  items.sort(function(a,b){return a[0].localeCompare(b[0],undefined,{numeric:true});});
+  var ul=document.getElementById('pages');
+  items.slice(0,30).forEach(function(it){var li=document.createElement('li'),a=document.createElement('a');a.className='page';a.href=it[0];a.textContent=it[1];li.appendChild(a);ul.appendChild(li);});
+  if(items.length)document.getElementById('t-have').hidden=false;
+ }).catch(function(){});
+})();
+</script>
+</body>
+</html>

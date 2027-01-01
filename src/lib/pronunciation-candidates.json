@@ -1,0 +1,669 @@
+{
+ "ا": {
+  "say": "اَلِف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ب": {
+  "say": "بے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "پ": {
+  "say": "پے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ت": {
+  "say": "تے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ٹ": {
+  "say": "ٹے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ث": {
+  "say": "ثے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ج": {
+  "say": "جِیم",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "چ": {
+  "say": "چے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ح": {
+  "say": "بَڑی حے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "خ": {
+  "say": "خے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "د": {
+  "say": "دال",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ڈ": {
+  "say": "ڈال",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ذ": {
+  "say": "ذال",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ر": {
+  "say": "رے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ڑ": {
+  "say": "ڑے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ز": {
+  "say": "زے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ژ": {
+  "say": "ژے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "س": {
+  "say": "سِین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ش": {
+  "say": "شِین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ص": {
+  "say": "صُواد",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Not found on Rekhta; variant spellings exist (e.g. صاد/صواد). Listen."
+ },
+ "ض": {
+  "say": "ضُواد",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ط": {
+  "say": "طوئے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ظ": {
+  "say": "ظوئے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Not found on Rekhta; variant spellings exist (e.g. صاد/صواد). Listen."
+ },
+ "ع": {
+  "say": "عَین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "غ": {
+  "say": "غَین",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ف": {
+  "say": "فے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ق": {
+  "say": "قاف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ک": {
+  "say": "کاف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "گ": {
+  "say": "گاف",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ل": {
+  "say": "لام",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "م": {
+  "say": "مِیم",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ن": {
+  "say": "نُون",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ں": {
+  "say": "نُون غُنّہ",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "و": {
+  "say": "واؤ",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "ہ": {
+  "say": "ہے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2,
+  "check": "May still say the verb \"hai\"; if so, a native recording is the reliable fix."
+ },
+ "ھ": {
+  "say": "دو چَشمی ہے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Spelled like the verb ہے ('hai'): the voice may say 'hai' instead of the letter name 'hē'. If so, try another voice or a native recording."
+ },
+ "ی": {
+  "say": "یے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں).",
+  "check": "Often called چھوٹی یے; the app shows 'Ye'."
+ },
+ "ے": {
+  "say": "بَڑی یے",
+  "note": "Letter name, matching the name the lesson shows. Source: standard Urdu qaida; Rekhta confirms To.e (ط), nūn-ğunna (ں)."
+ },
+ "آ": {
+  "say": "اَلِف مَدّہ",
+  "note": "Alif with madd, spoken by name like the other letters.",
+  "check": "Not in the app's letter-name list: should it be the name (alif madda) or the sound (long aa)?"
+ },
+ "اس": {
+  "say": "اِس",
+  "note": "'this': the curriculum romanises it 'Is' (e.g. اس کہانی سے، اس میں)."
+ },
+ "اسے": {
+  "say": "اُسے",
+  "note": "'him/her': romanised 'use' in every story line. Rekhta lists both ise and use."
+ },
+ "ان": {
+  "say": "اِن",
+  "note": "'these': romanised 'in' (ان کنکریوں).",
+  "check": "Also in the grammar example ان سب عورتوں نے لکھا, where the reading is not romanised."
+ },
+ "کوا": {
+  "say": "کَوّا",
+  "note": "Crow: Rekhta kavvā; curriculum kawwā."
+ },
+ "کوے": {
+  "say": "کَوّے",
+  "note": "Crows: Rekhta kavve; curriculum Kawwe."
+ },
+ "منزل": {
+  "say": "مَنزِل",
+  "note": "Destination: Rekhta manzil; curriculum manzil."
+ },
+ "اٹھانا": {
+  "say": "اُٹھانا",
+  "note": "Rekhta uThaanaa (as in آسمان سر پر اٹھانا)."
+ },
+ "ڈبہ": {
+  "say": "ڈِبّہ",
+  "note": "Beginner word; marks follow the curriculum romanisation \"ḍibba\".",
+  "batch": 2
+ },
+ "شہر": {
+  "say": "شَہر",
+  "note": "Beginner word; marks follow the curriculum romanisation \"shahr\".",
+  "batch": 2
+ },
+ "میں → مَیں": {
+  "say": "مَیں",
+  "note": "\"I\" (maiñ): the curriculum romanises it \"main\" in these lines. Other voice, as Algieba was marked wrong on میں.",
+  "lines": [
+   "میں پانی پیتا ہوں۔",
+   "لومڑی نے جلدی سے وہ روٹی اُٹھا لی اور کہنے لگی: بس کر میں نے اپنا مقصد حاصل کر لیا۔",
+   "لڑکے نے جواب دیا میں تو مذاق کر رہا تھا۔",
+   "میرے گھر کے باہر ایک چھوٹا سا صحن ہے جہاں میں صبح صبح بیٹھتا ہوں۔",
+   "کمرے کے ایک کونے میں میز اور کرسی رکھی ہوئی ہے جس پر بیٹھ کر میں پڑھتا ہوں۔",
+   "اُن میں میں اپنے کپڑے رکھتا ہوں، نیچے والے خانے میں کتابیں رکھتا ہوں۔",
+   "میں کبھی کبھی شام کے وقت چھت پر تازہ ہوا میں بیٹھتا ہوں جس سے مجھے بڑا لطف آتا ہے۔"
+  ],
+  "batch": 2,
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "round": 2
+ },
+ "ہوا → ہُوا": {
+  "say": "ہُوا",
+  "note": "\"happened/was\" (huā): the curriculum romanises it \"huā\" in these lines.",
+  "lines": [
+   "اُس پر بستر بچھا ہوا ہوتا ہے۔",
+   "لڑکے کو جھوٹ بولنے کی وجہ سے بہت نقصان ہوا۔"
+  ],
+  "batch": 2
+ },
+ "ہوا → ہَوا": {
+  "say": "ہَوا",
+  "note": "\"air, wind\" (hawā): the curriculum romanises it \"hawā\" in these lines.",
+  "lines": [
+   "میں کبھی کبھی شام کے وقت چھت پر تازہ ہوا میں بیٹھتا ہوں جس سے مجھے بڑا لطف آتا ہے۔",
+   "سورج اور ہوا میں بحث ہوئی۔",
+   "ہوا نے زور سے پھونک ماری۔"
+  ],
+  "batch": 2
+ },
+ "اب": {
+  "say": "اَب",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "اے": {
+  "say": "اے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "با": {
+  "say": "با",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "باب": {
+  "say": "باب",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "بحث": {
+  "say": "بَحث",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "بس": {
+  "say": "بَس",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "بلب": {
+  "say": "بَلب",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "بلی": {
+  "say": "بِلّی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "بھر": {
+  "say": "بھَر",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "بیت": {
+  "say": "بیت",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2,
+  "check": "bait (verse/house) assumed."
+ },
+ "بیل": {
+  "say": "بیل",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "پری": {
+  "say": "پَری",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "پھر": {
+  "say": "پھِر",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "تم": {
+  "say": "تُم",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "تنا": {
+  "say": "تَنا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "تھا": {
+  "say": "تھا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "تھی": {
+  "say": "تھی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "تھے": {
+  "say": "تھے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "تو": {
+  "say": "تو",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ٹڈا": {
+  "say": "ٹِڈّا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ٹڈے": {
+  "say": "ٹِڈّے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "چگ": {
+  "say": "چُگ",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "دس": {
+  "say": "دَس",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "دن": {
+  "say": "دِن",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "دور": {
+  "say": "دُور",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ذہن": {
+  "say": "ذِہن",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "زید": {
+  "say": "زَید",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سا": {
+  "say": "سا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سطح": {
+  "say": "سَطح",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سمت": {
+  "say": "سَمت",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سن": {
+  "say": "سُن",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سنا": {
+  "say": "سُنا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سیب": {
+  "say": "سیب",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "سیر": {
+  "say": "سیر",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon). Read as ser (\"satisfied\"): it is tapped only in the crow story (سیر ہو کر).",
+  "round": 2
+ },
+ "شیر": {
+  "say": "شیر",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "صبح": {
+  "say": "صُبح",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "صحن": {
+  "say": "صَحن",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "طرح": {
+  "say": "طَرح",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "کتا": {
+  "say": "کُتّا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "کسی": {
+  "say": "کِسی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "کیا": {
+  "say": "کیا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon). Read as kyā (\"what\"), as in the questions یہ کیا ہے؟; lines where it means \"did\" have their own کِیا entry.",
+  "round": 2
+ },
+ "گئی": {
+  "say": "گئی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "گی": {
+  "say": "گی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "گے": {
+  "say": "گے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ملا": {
+  "say": "مِلا",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "منت": {
+  "say": "مِنّت",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2,
+  "check": "minnat (plea) assumed."
+ },
+ "میز": {
+  "say": "میز",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "میں": {
+  "say": "میں",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "نہ": {
+  "say": "نہ",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "نیم": {
+  "say": "نیم",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہاں": {
+  "say": "ہاں",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہم": {
+  "say": "ہَم",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہنس": {
+  "say": "ہَنس",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہو": {
+  "say": "ہو",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہوں": {
+  "say": "ہوں",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہیں": {
+  "say": "ہیں",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ہے": {
+  "say": "ہے",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "یاد": {
+  "say": "یاد",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "یہ": {
+  "say": "یہ",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "یہی": {
+  "say": "یہی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "ابیض": {
+  "say": "اَبیَض",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2,
+  "check": "Rare word; reading assumed abyaz."
+ },
+ "اپریل": {
+  "say": "اپریل",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "اُس": {
+  "say": "اُس",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "استانی": {
+  "say": "اُستانی",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "اعلان": {
+  "say": "اِعلان",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "note": "Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "اس → اُس": {
+  "say": "اُس",
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "lines": [
+   "اس کی کلہاڑی دریا میں گر گئی۔",
+   "اس نے ایک گھڑا دیکھا۔",
+   "اس کے پاس سونے کی کلہاڑی تھی۔",
+   "اس نے گھڑے میں کنکر ڈالے۔",
+   "ایک چوہا اس کے پاس آیا۔"
+  ],
+  "note": "\"he/his\" in these lines (romanised \"Us\"). Round 2: Algieba was marked wrong, so another Chirp3-HD voice (Charon).",
+  "round": 2
+ },
+ "کیا → کِیا": {
+  "say": "کِیا",
+  "note": "\"did\" (kiyā): the curriculum romanises it \"kiyā\" in these lines.",
+  "lines": [
+   "ایک دن اُسے خیال آیا کہ گاؤں والوں سے مذاق کیا جائے۔",
+   "جنگل میں ہر طرف پانی تلاش کیا۔ مگر کہیں نہ ملا۔",
+   "ٹڈے نے کوئی کھانا جمع نہیں کیا۔"
+  ],
+  "voice": "ur-IN-Chirp3-HD-Charon",
+  "round": 2
+ }
+}

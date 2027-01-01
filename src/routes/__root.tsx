@@ -17,6 +17,8 @@ import { ProgressProvider } from "../lib/progress";
 import { Shell } from "../components/alif/shell";
 import { registerOfflineShell } from "../lib/pwa";
 import { Toaster } from "../components/ui/sonner";
+import {ReportPronunciation} from '@/components/alif/report-pronunciation';
+import {reviewBuild} from '@/lib/review';
 
 function NotFoundComponent() {
   return (
@@ -30,6 +32,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
+            style={{ color: "#fff" }} // a global link colour otherwise overrides text-primary-foreground
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Go home
@@ -86,8 +89,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Alif — Learn Urdu" },
       { name: "description", content: "Learn to read and write Urdu with Alif, your friendly learning buddy." },
       { name: "theme-color", content: "#149F91" },
+      // The tester preview is shared by link only: search engines must not list it.
+      ...(reviewBuild ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "ARUSA – Alif" },
+      { property: "og:image", content: "https://alif.arusa.app/icon-512.png" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -132,7 +139,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ProgressProvider><Shell><Outlet /></Shell><Toaster position="bottom-center" /></ProgressProvider>
+      <ProgressProvider><Shell><Outlet /></Shell><Toaster position="bottom-center" /><ReportPronunciation /></ProgressProvider>
     </QueryClientProvider>
   );
 }
