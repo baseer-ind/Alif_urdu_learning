@@ -11,3 +11,6 @@ CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, user_id TEXT, subscrip
 CREATE INDEX IF NOT EXISTS payments_user ON payments(user_id);
 CREATE TABLE IF NOT EXISTS billing_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, received_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS billing_plans (code TEXT PRIMARY KEY, provider_plan_id TEXT NOT NULL);
+-- One subscription per user PER MODE (test keys vs live keys), so sandbox records can never grant live premium.
+-- Replaces the unused first-draft `subscriptions` table. status 'creating' is a short checkout reservation (lock_at).
+CREATE TABLE IF NOT EXISTS billing_subs (user_id TEXT NOT NULL, test INTEGER NOT NULL, plan TEXT NOT NULL, status TEXT NOT NULL, provider_id TEXT UNIQUE, current_end INTEGER, cancel_at_end INTEGER NOT NULL DEFAULT 0, lock_at INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, test));
