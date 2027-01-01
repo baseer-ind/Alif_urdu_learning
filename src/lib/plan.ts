@@ -217,6 +217,7 @@ export const planCopy = {
  storyCheck:text('Story check','कहानी की जाँच','اختبار القصة','গল্পের পরীক্ষা','Prueba del cuento','کہانی کی جانچ'),
  storyCheckSub:text('Read it, then read two sentences aloud.','पढ़ें, फिर दो वाक्य ज़ोर से पढ़ें।','اقرأها ثم اقرأ جملتين بصوت عالٍ.','পড়ো, তারপর দুটি বাক্য জোরে পড়ো।','Léelo y luego lee dos frases en voz alta.','پڑھیں، پھر دو جملے بلند آواز سے پڑھیں۔'),
  read:text('Read','पढ़ें','اقرأ','পড়ো','Leer','پڑھیں'),
+ copiedNotebook:text('I copied it in my notebook','मैंने कॉपी में लिख लिया','نسختُه في دفتري','আমি খাতায় লিখেছি','Lo copié en mi cuaderno','میں نے کاپی میں لکھ لیا'),
  sawNotebook:text('A grown-up saw the notebook','किसी बड़े ने कॉपी देखी','رأى شخص كبير الدفتر','বড় কেউ খাতা দেখেছেন','Un adulto vio el cuaderno','کسی بڑے نے کاپی دیکھی'),
  checkedPage:text('A grown-up checked the page','किसी बड़े ने पन्ना जाँचा','راجع شخص كبير الصفحة','বড় কেউ পাতাটি দেখেছেন','Un adulto revisó la página','کسی بڑے نے صفحہ جانچا'),
  grownUpsOnly:text('Grown-ups only:','सिर्फ़ बड़ों के लिए:','للكبار فقط:','শুধু বড়দের জন্য:','Solo adultos:','صرف بڑوں کے لیے:'),

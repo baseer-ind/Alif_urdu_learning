@@ -390,8 +390,6 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .il-adult .il-prompt{font-size:17px}
 .il-adult .speech-bubble{background:none;border:0;padding:0}
 @media (max-width:760px){
- .auto-toggle span{display:none}
- .auto-toggle{width:44px;padding:0;justify-content:center}
  .il-tile{min-height:92px;font-size:46px}
  .il-tiles.three .il-tile{font-size:40px}
  .il .lesson-guide .mascot{width:64px;height:64px}
@@ -901,3 +899,35 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .fb-error{min-height:1.5em;color:var(--error);font-weight:700;font-size:13px;line-height:1.6}
 .fb-actions{flex-wrap:wrap}.fb-actions .fb-error{flex-basis:100%;text-align:center;min-height:0;background:var(--error-soft);border-radius:12px;padding:8px 12px;margin-bottom:8px}
 .app-shell[lang=ur] .fb-face small{line-height:2;margin-top:6px}
+
+/* Onboarding steps: one question per screen, a slim progress bar, the next button at thumb height. */
+.onboarding-flow{max-width:560px;margin-inline:auto;gap:18px;animation:step-in var(--t-slow,.32s) var(--ease-out,ease-out) both}
+.onboarding-head{display:flex;align-items:center;gap:10px;width:100%;min-height:44px}
+.onboarding-head .progress-track{flex:1}
+.onboarding-count{font:800 12px var(--font-display);color:var(--muted-foreground);min-width:28px;text-align:end}
+.intro{display:grid;justify-items:center;gap:10px;text-align:center}
+.intro .mascot{width:104px;height:104px}
+.intro h1{font-size:clamp(24px,6vw,32px);line-height:1.15;margin:0}
+.intro-points{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;text-align:start}
+.intro-points li{display:flex;align-items:center;gap:10px;font-size:15px}
+.intro-points svg{color:var(--primary);flex:none}
+.onboarding-q{font-size:18px;margin:6px 0 0;align-self:flex-start}
+.onboarding-next{width:100%;max-width:360px;margin-top:6px}
+.guardian-note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--secondary);border:1px solid color-mix(in oklab,var(--primary) 25%,var(--background));text-align:start}
+.guardian-note svg{color:var(--primary);flex:none;margin-top:2px}.guardian-note p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.goal-chip,.minute-card{min-height:44px;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card,#fff);font:700 14px var(--font-sans);color:var(--foreground);cursor:pointer;transition:border-color var(--t-fast,.15s),background var(--t-fast,.15s),transform var(--t-fast,.15s)}
+.goal-chip:active,.minute-card:active{transform:scale(.97)}
+.goal-chip.selected,.minute-card.selected{background:var(--secondary);border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.minute-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.minute-card{display:grid;justify-items:center;gap:2px;padding:14px 8px}.minute-card strong{font:800 26px var(--font-display)}.minute-card span{font-size:12px;color:var(--muted-foreground)}
+.profile-daily{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--primary);margin:6px 0 0}
+.lesson-tip{margin:0 0 12px;padding:14px 16px;border-radius:16px;background:var(--secondary);border:1px solid color-mix(in oklab,var(--primary) 25%,var(--background));animation:step-in var(--t-slow,.32s) var(--ease-out,ease-out) both}
+.lesson-tip ol{margin:8px 0 10px;padding-inline-start:20px;display:grid;gap:4px;font-size:14px}
+@keyframes step-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.onboarding-flow,.lesson-tip{animation:none}.goal-chip,.minute-card{transition:none}}
+.onboarding-flow .choice-list{width:100%}
+.intro h1,.onboarding-q{font-family:var(--font-display);font-weight:800}
+/* Long "Continue learning: <lesson>" labels wrap inside the hero instead of running off the card. */
+.hero-text a,.hero-text button{white-space:normal;height:auto;min-height:48px;max-width:100%;text-align:start}
+@media (max-height:700px){.onboarding.placement>.mascot,.onboarding-flow .intro .mascot{display:none}}

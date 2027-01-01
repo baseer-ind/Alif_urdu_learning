@@ -1,4 +1,4 @@
-import {createFileRoute,Link} from '@tanstack/react-router';
+import {createFileRoute,Link,useNavigate} from '@tanstack/react-router';
 import {useEffect,useState} from 'react';
 import {warmPages} from '@/lib/pwa';
 import {RotateCcw,ArrowRight,Award,BookOpen,Check,ChevronDown,ChevronUp,Mic,PenLine,Sparkles,Star,Target,Trophy,Zap} from 'lucide-react';
@@ -22,7 +22,9 @@ function ReviseLink(){const{progress,t}=useProgress();const due=revisionQueue(pr
  return <>{goal}<Link to="/revise" className="revise-link"><RotateCcw size={16} aria-hidden="true"/><span><strong>{t(reviseCopy.due(due))}</strong>{weak.length>0&&<small>{t(reviseCopy.focus)}: <bdi lang="ur" className="urdu">{weak.map(w=>w.item.main.split(' ')[0]).join(' · ')}</bdi></small>}</span><ArrowRight size={16} aria-hidden="true"/></Link></>;}
 // The path shows the days around today; the full 90-day plan is one tap away.
 const pathCopy={all:text('Show the full 90-day plan','पूरी 90 दिन की योजना दिखाएँ','اعرض خطة الأيام التسعين كاملة','পুরো ৯০ দিনের পরিকল্পনা দেখাও','Ver el plan completo de 90 días','پورا 90 دن کا منصوبہ دکھائیں'),less:text('Show fewer days','कम दिन दिखाएँ','اعرض أيامًا أقل','কম দিন দেখাও','Ver menos días','کم دن دکھائیں')};
-function Home(){const{progress,t}=useProgress();const today=currentDay(progress);
+function Home(){const{progress,ready,t}=useProgress();const today=currentDay(progress);const navigate=useNavigate();
+ // A first visit starts with the welcome steps, not an empty dashboard.
+ useEffect(()=>{if(ready&&!progress.language&&!progress.placement&&!progress.completed.length)void navigate({to:'/welcome',replace:true});},[ready,progress.language,progress.placement,progress.completed.length,navigate]);
  // Keep today's and tomorrow's day pages available offline.
  useEffect(()=>{if(progress.language)void warmPages([`/day/${today}`,`/day/${Math.min(planDays,today+1)}`]);},[today,progress.language]);
 const[showAll,setShowAll]=useState(false);const windowStart=Math.max(1,today-2),windowEnd=Math.min(planDays,windowStart+6);const cert=challengeComplete(progress);const destination=progress.language?(progress.placement?'/day/$n':'/placement'):'/welcome';const done=daysDone(progress);return <>

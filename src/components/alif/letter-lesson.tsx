@@ -84,6 +84,7 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
   <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}><ArrowLeft/></Link></Button>
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}><span className="lesson-progress" style={{width:`${Math.round(at/queue.length*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
+  {day===1&&at===0&&<FirstLessonTip/>}
   <div key={at} ref={stepRef} className="il-step">
    {task.type==='meet'?<Meet letter={task.letter} child={child} onNext={advance}/>
    :task.type==='find'?<Find day={day} letter={task.letter} lesson={indices} replay={Boolean(task.replay)} child={child} auto={auto} onSolved={record} onNext={advance}/>
@@ -93,6 +94,18 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  </div>;
 }
 
+// Shown once, at the start of the very first lesson.
+const tipKey='alif-tip-lesson';
+const tipCopy={title:text('How lessons work','पाठ कैसे चलते हैं','كيف تسير الدروس','পাঠ কীভাবে চলে','Cómo funcionan las lecciones','سبق کیسے چلتے ہیں'),
+ a:text('Tap a letter to hear it','सुनने के लिए अक्षर पर टैप करें','اضغط على الحرف لتسمعه','শুনতে অক্ষরে ট্যাপ করুন','Toca una letra para oírla','سننے کے لیے حرف پر ٹیپ کریں'),
+ b:text('Then find it among other letters','फिर उसे दूसरे अक्षरों में ढूँढें','ثم ابحث عنه بين الحروف الأخرى','তারপর অন্য অক্ষরের মধ্যে খুঁজুন','Luego encuéntrala entre otras letras','پھر اسے دوسرے حروف میں ڈھونڈیں'),
+ c:text('Mistakes are fine: you see why and try again','गलती ठीक है: वजह दिखेगी और दोबारा कोशिश करेंगे','الأخطاء لا بأس بها: ترى السبب وتحاول مجددًا','ভুল হলে সমস্যা নেই: কারণ দেখবেন, আবার চেষ্টা করবেন','Equivocarse está bien: ves por qué y lo intentas de nuevo','غلطی ٹھیک ہے: وجہ دکھے گی اور دوبارہ کوشش کریں گے'),
+ ok:text('OK','ठीक है','حسنًا','ঠিক আছে','Vale','ٹھیک ہے')};
+function FirstLessonTip(){const{t}=useProgress();const[show,setShow]=useState(false);
+ useEffect(()=>{try{setShow(!localStorage.getItem(tipKey));}catch{/* storage optional */}},[]);
+ if(!show)return null;
+ const close=()=>{setShow(false);try{localStorage.setItem(tipKey,'1');}catch{/* storage optional */}};
+ return <div className="lesson-tip" role="note"><strong>{t(tipCopy.title)}</strong><ol><li>{t(tipCopy.a)}</li><li>{t(tipCopy.b)}</li><li>{t(tipCopy.c)}</li></ol><Button variant="outline" size="sm" onClick={close}>{t(tipCopy.ok)}</Button></div>;}
 export function Guide({child,children}:{child:boolean;children:React.ReactNode}){return <div className="lesson-guide">{child&&<Mascot/>}<p className="speech-bubble il-prompt" tabIndex={-1}>{children}</p></div>;}
 
 // Moves on only after a clean answer, once audio has finished, after a pause long enough to read the praise.
