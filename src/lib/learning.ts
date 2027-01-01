@@ -2,8 +2,8 @@ import {normalizeSkills,type Skill} from './mastery';
 import {instructionUrdu} from './urdu-ui';
 import {validAvatar,type AvatarId} from './avatars';
 export type Language = 'en' | 'hi' | 'ar' | 'bn' | 'es' | 'ur';
-export const languages: {id: Language; native: string; name: string; flag: string}[] = [
-  {id:'en',native:'English',name:'English',flag:'🇬🇧'}, {id:'ur',native:'اردو',name:'Urdu',flag:'🇵🇰'}, {id:'hi',native:'हिन्दी',name:'Hindi',flag:'🇮🇳'}, {id:'ar',native:'العربية',name:'Arabic',flag:'🇸🇦'}, {id:'bn',native:'বাংলা',name:'Bengali',flag:'🇧🇩'}, {id:'es',native:'Español',name:'Spanish',flag:'🇪🇸'},
+export const languages: {id: Language; native: string; name: string; }[] = [
+  {id:'en',native:'English',name:'English'}, {id:'ur',native:'اردو',name:'Urdu'}, {id:'hi',native:'हिन्दी',name:'Hindi'}, {id:'ar',native:'العربية',name:'Arabic'}, {id:'bn',native:'বাংলা',name:'Bengali'}, {id:'es',native:'Español',name:'Spanish'},
 ];
 export type Text = Record<Exclude<Language,'ur'>,string> & {ur?:string};
 export const text = (en:string,hi:string,ar:string,bn:string,es:string,ur?:string):Text => ({en,hi,ar,bn,es,ur:ur??instructionUrdu(en)??en});
