@@ -17,6 +17,15 @@ The public website (`src/lib/site-copy.ts`) is written in English and drafted in
 | Spanish | Neutral Latin-American/European wording; "tú" form throughout. |
 | Urdu | Nastaliq line breaks in the hero heading on small phones; "ہم آہنگی" for sync (the app elsewhere may say "سنک"). |
 
+## Added with the redesign (2027-01-01)
+New sentences, also drafts:
+- the second half of the headline ("in your own language");
+- the three audience chips;
+- the "From lesson 1" word card. Its Urdu gloss for انار is "ایک پھل". Please confirm or replace it.
+- "What you'll be able to do" and its three cards;
+- "Follow a daily plan";
+- "The honest details".
+
 ## Not covered here
 The app screens themselves were already translated earlier: `src/lib/*-copy.ts` and `text()` calls across the app. Their native-speaker review status is tracked separately in `docs/FEATURE_STATUS.md`.
 

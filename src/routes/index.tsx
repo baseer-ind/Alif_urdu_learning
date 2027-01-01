@@ -1,6 +1,6 @@
 import {createFileRoute,Link,useNavigate} from '@tanstack/react-router';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,BookOpenText,Check,Ear,Globe,Mic,PenLine,Play,RefreshCw,ShieldCheck,Smartphone,Sparkles,WifiOff,X} from 'lucide-react';
+import {ArrowRight,Check,Globe,PenLine,Play,RefreshCw,ShieldCheck,Smartphone,Sparkles,WifiOff,X} from 'lucide-react';
 import {useProgress} from '@/lib/progress';
 import {needsOnboarding} from '@/lib/onboarding';
 import {languages,totalLessons} from '@/lib/learning';
@@ -35,8 +35,10 @@ export const Route=createFileRoute('/')({
  component:Landing});
 
 const stageCount=stages.length;
-const shots=[shotFind,shotStory,shotRead,shotPractice];
-const methodIcons=[Ear,BookOpenText,Mic,RefreshCw];
+// The showcase tabs: the four ways of learning, then the daily plan. Every picture is a real app screen.
+const shows=[...site.methods.map((m,i)=>({...m,shot:[shotFind,shotStory,shotRead,shotPractice][i]!})),{title:site.planTitle,body:site.planBody,alt:site.planAlt,shot:shotLearn}];
+// What you'll be able to do: stage groups with an Urdu sample from the curriculum (letters, گھر home, کہانی story).
+const outcomeStages=[[0,0],[1,2],[3,5]] as const;const outcomeSamples=['ب ت ث','گھر','کہانی'];
 
 function useReturning(){
  const{progress,ready}=useProgress();const navigate=useNavigate();
@@ -88,14 +90,19 @@ function Landing(){
      <p className="ld-eyebrow"><Sparkles size={15} aria-hidden="true"/>{t(site.eyebrow)}</p>
      <h1>{t(site.h1a)} <span className="ld-ink">{t(site.h1b)}</span></h1>
      <p className="ld-lead">{leadA}<span lang="ur" className="urdu">ا</span>{leadB}</p>
+     <ul className="ld-chips" aria-label={t(site.chipsLabel)}>{site.chips.map((c,i)=><li key={i}>{t(c)}</li>)}</ul>
      <div className="ld-ctas">{primary}<Link to="/try" className="ld-btn ld-ghost"><Play size={17} aria-hidden="true"/>{t(site.trySample)}</Link></div>
      <p className="ld-fine">{returning?t(site.welcomeBack):<>{t(site.otherDevice)} <Link to="/account">{t(site.signIn)}</Link></>}</p>
     </div>
-    <div className="ld-hero-art" aria-hidden="true">
-     <span lang="ur" className="ld-glyph g1 urdu">ب</span><span lang="ur" className="ld-glyph g2 urdu">ج</span><span lang="ur" className="ld-glyph g3 urdu">س</span>
-     <figure className="ld-phone ld-phone-main"><img src={shotLesson} alt="" width={540} height={1169} fetchPriority="high"/></figure>
-     <figure className="ld-phone ld-phone-back"><img src={shotLearn} alt="" width={540} height={1169}/></figure>
+    <div className="ld-hero-art">
+     <div className="ld-word-card">
+      <p className="ld-word-kicker">{t(site.cardKicker)}</p>
+      <div className="ld-word-stage"><span className="ld-letters urdu" lang="ur" aria-hidden="true"><span>ا</span><span>ن</span><span>ا</span><span>ر</span></span><p className="ld-word urdu" lang="ur">انار</p></div>
+      <p className="ld-word-gloss"><span lang="ur-Latn">anār</span> · {t(site.cardGloss)}</p>
+      <p className="ld-word-body">{t(site.cardBody)}</p>
+     </div>
      <img className="ld-mascot" src={mascot} alt="" width={400} height={400}/>
+     <figure className="ld-phone ld-float" aria-hidden="true"><img src={shotLesson} alt="" width={540} height={1169} fetchPriority="high"/></figure>
     </div>
    </div></section>
 
@@ -103,12 +110,14 @@ function Landing(){
     <div><strong>{totalLessons}</strong><span>{t(site.factLessons)}</span></div><div><strong>{stageCount}</strong><span>{t(site.factStages)}</span></div><div><strong>{languages.length}</strong><span>{t(site.factLanguages)}</span></div><div><strong>₹0</strong><span>{t(site.factFree)}</span></div>
    </div></section>
 
-   <section id="how" className="ld-section"><div className="ld-wrap">
-    <div className="ld-head" data-reveal><p className="ld-kicker">{t(site.howKicker)}</p><h2>{t(site.howTitle)}</h2><p>{t(site.howSub)}</p></div>
-    <div className="ld-methods">{site.methods.map((m,i)=>{const Icon=methodIcons[i]!;return <article key={i} className={`ld-method ${i%2?'flip':''}`} data-reveal>
-     <figure className="ld-phone"><img src={shots[i]} alt={t(m.alt)} width={540} height={1169} loading="lazy" decoding="async"/></figure>
-     <div><span className="ld-icon"><Icon size={22} aria-hidden="true"/></span><h3>{t(m.title)}</h3><p>{t(m.body)}</p></div></article>;})}
-    </div>
+   <section id="course" className="ld-outcomes"><div className="ld-wrap">
+    <div className="ld-head" data-reveal><p className="ld-kicker">{t(site.outKicker)}</p><h2>{t(site.outTitle)}</h2></div>
+    <ol className="ld-outcome-list">{site.outcomes.map((o,i)=>{const[a,b]=outcomeStages[i]!;return <li key={i} data-reveal><p lang="ur" className="urdu ld-sample">{outcomeSamples[i]}</p><h3>{t(o.title)}</h3><p>{t(o.body)}</p><small>{fill(t(site.lessonsRange),{a:'\u2066'+stages[a]!.first,b:stages[b]!.last+'\u2069'})}</small></li>;})}</ol>
+    <p className="ld-outcome-note" data-reveal>{fill(t(site.courseSub),{n:planDays})} {t(site.instructionsIn)}: {languages.map((x,k)=><span key={x.id}>{k?', ':''}<span lang={x.id}>{x.native}</span></span>)}.</p>
+   </div></section>
+
+   <section id="how" className="ld-section"><div className="ld-wrap ld-show">
+    <div data-reveal><p className="ld-kicker">{t(site.howKicker)}</p><h2>{t(site.howTitle)}</h2><p>{t(site.howSub)}</p><Showcase t={t}/></div>
    </div></section>
 
    <section className="ld-section ld-tinted" aria-labelledby="ld-demo-title"><div className="ld-wrap ld-demo-grid">
@@ -117,26 +126,18 @@ function Landing(){
     <LetterDemo t={t}/>
    </div></section>
 
-   <section id="course" className="ld-section"><div className="ld-wrap">
-    <div className="ld-head" data-reveal><p className="ld-kicker">{t(site.courseKicker)}</p><h2>{t(site.courseTitle)}</h2><p>{fill(t(site.courseSub),{n:planDays})}</p></div>
-    <ol className="ld-path">{stages.map((s,i)=><li key={s.id} data-reveal><span className="ld-node">{i+1}</span><div><h3>{t(s.title)}</h3><p>{t(s.summary)}</p><small>{fill(t(site.lessonsRange),{a:s.first,b:s.last})}</small></div></li>)}</ol>
-    <div className="ld-langs" data-reveal><Globe size={20} aria-hidden="true"/><span>{t(site.instructionsIn)}</span><ul>{languages.map(x=><li key={x.id} lang={x.id} dir={rtl(x.id)?'rtl':undefined}>{x.native}</li>)}</ul></div>
-   </div></section>
-
    <section id="families" className="ld-section ld-tinted"><div className="ld-wrap">
     <div className="ld-head" data-reveal><p className="ld-kicker">{t(site.famKicker)}</p><h2>{t(site.famTitle)}</h2><p>{t(site.famSub)}</p></div>
-    <div className="ld-audiences">{site.audiences.map((a,i)=><article key={i} className="ld-card" data-reveal><p className="ld-who">{t(a.who)}</p><h3>{t(a.title)}</h3><ul>{a.points.map((p,j)=><li key={j}><Check size={17} aria-hidden="true"/>{t(p)}</li>)}</ul></article>)}</div>
+    <div className="ld-audiences">{site.audiences.map((a,i)=><article key={i} className={`ld-card ${i===2?'ld-kids':''}`} data-reveal><p className="ld-who">{t(a.who)}</p><h3>{t(a.title)}</h3><ul>{a.points.map((p,j)=><li key={j}><Check size={17} aria-hidden="true"/>{t(p)}</li>)}</ul>{i===2&&<img src={mascot} alt="" width={400} height={400} loading="lazy" className="ld-kids-mascot"/>}</article>)}</div>
    </div></section>
 
-   <section className="ld-section ld-tight"><div className="ld-wrap ld-two">
-    <article className="ld-card ld-feature" data-reveal><span className="ld-icon"><Smartphone size={22} aria-hidden="true"/></span><h2>{t(site.freeTitle)}</h2>
-     <ul>{site.free.map((x,i)=><li key={i}><Check size={17} aria-hidden="true"/>{t(x)}</li>)}</ul></article>
-    <article className="ld-card ld-feature" data-reveal><span className="ld-icon"><WifiOff size={22} aria-hidden="true"/></span><h2>{t(site.offlineTitle)}</h2>
-     <ul>{site.offlineYes.map((x,i)=><li key={i}><Check size={17} aria-hidden="true"/>{t(x)}</li>)}{site.offlineNo.map((x,i)=><li key={'n'+i} className="ld-limit"><X size={17} aria-hidden="true"/>{t(x)}</li>)}</ul></article>
-   </div></section>
-
-   <section className="ld-section ld-safe"><div className="ld-wrap ld-safe-row" data-reveal>
-    <ShieldCheck size={34} aria-hidden="true"/><div><h2>{t(site.safeTitle)}</h2><p>{t(site.safeBody)} <Link to="/privacy">{t(site.readPrivacy)}</Link></p></div>
+   <section className="ld-section ld-honest"><div className="ld-wrap">
+    <h2 data-reveal>{t(site.honestTitle)}</h2>
+    <div className="ld-honest-grid">
+     <div data-reveal><span className="ld-icon"><Smartphone size={22} aria-hidden="true"/></span><h3>{t(site.freeTitle)}</h3><ul>{site.free.map((x,i)=><li key={i}><Check size={17} aria-hidden="true"/>{t(x)}</li>)}</ul></div>
+     <div data-reveal><span className="ld-icon"><WifiOff size={22} aria-hidden="true"/></span><h3>{t(site.offlineTitle)}</h3><ul>{site.offlineYes.map((x,i)=><li key={i}><Check size={17} aria-hidden="true"/>{t(x)}</li>)}{site.offlineNo.map((x,i)=><li key={'n'+i} className="ld-limit"><X size={17} aria-hidden="true"/>{t(x)}</li>)}</ul></div>
+     <div data-reveal><span className="ld-icon"><ShieldCheck size={22} aria-hidden="true"/></span><h3>{t(site.safeTitle)}</h3><p>{t(site.safeBody)} <Link to="/privacy">{t(site.readPrivacy)}</Link></p></div>
+    </div>
    </div></section>
 
    <section id="faq" className="ld-section"><div className="ld-wrap ld-faq-wrap">
@@ -146,7 +147,7 @@ function Landing(){
    </div></section>
 
    <section className="ld-final"><div className="ld-wrap ld-final-row" data-reveal>
-    <img src={mascot} alt="" width={400} height={400} loading="lazy"/><div><h2>{t(site.finalTitle)}</h2><p>{t(site.finalBody)}</p>
+    <img src={mascot} alt="" width={400} height={400} loading="lazy" className="ld-bob"/><div><h2>{t(site.finalTitle)}</h2><p>{t(site.finalBody)}</p>
      <div className="ld-ctas">{primary}<Link to="/try" className="ld-btn ld-ghost on-dark"><PenLine size={17} aria-hidden="true"/>{t(site.trySample)}</Link></div></div>
    </div></section>
   </main>
@@ -158,6 +159,18 @@ function Landing(){
  </div>;
 }
 
+// Tabs down the side, the chosen real screen in one phone. Arrow keys move between tabs (WAI-ARIA tabs pattern).
+function Showcase({t}:{t:(x:Text)=>string}){
+ const[on,setOn]=useState(0);const tabs=useRef<(HTMLButtonElement|null)[]>([]);
+ const go=(n:number)=>{const k=(n+shows.length)%shows.length;setOn(k);tabs.current[k]?.focus();};
+ const key=(e:React.KeyboardEvent)=>{const m:Record<string,number>={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1};const at=tabs.current.findIndex(b=>b===document.activeElement);if(e.key in m){e.preventDefault();go((at<0?on:at)+m[e.key]!);}else if(e.key==='Home'){e.preventDefault();go(0);}else if(e.key==='End'){e.preventDefault();go(shows.length-1);}};
+ const x=shows[on]!;
+ return <div className="ld-show-grid">
+  <div role="tablist" aria-orientation="vertical" aria-label={t(site.howKicker)} className="ld-tabs" onKeyDown={key}>{shows.map((m,i)=><button key={i} ref={el=>{tabs.current[i]=el;}} type="button" role="tab" id={`ld-tab-${i}`} aria-controls="ld-tabpanel" aria-selected={i===on} tabIndex={i===on?0:-1} className="ld-tab" onClick={()=>setOn(i)}><strong>{t(m.title)}</strong><span>{t(m.body)}</span></button>)}</div>
+  <div role="tabpanel" id="ld-tabpanel" aria-labelledby={`ld-tab-${on}`} className="ld-show-phone"><figure className="ld-phone" key={on}><img src={x.shot} alt={t(x.alt)} width={540} height={1169} loading="lazy" decoding="async"/></figure></div>
+ </div>;
+}
+
 // A three-question look-alike drill built from the alphabet alone: the same idea as the lessons, no licensed content.
 const rounds:{g:string;opts:string[]}[]=[{g:'ت',opts:['ث','ب','ت','پ']},{g:'خ',opts:['ج','خ','ح','چ']},{g:'ش',opts:['س','ص','ض','ش']}];
 function LetterDemo({t}:{t:(x:Text)=>string}){
@@ -166,7 +179,7 @@ function LetterDemo({t}:{t:(x:Text)=>string}){
   <button type="button" className="ld-btn ld-ghost" onClick={()=>{setI(0);setScore(0);setPicked(null);}}><RefreshCw size={16} aria-hidden="true"/>{t(site.demoAgain)}</button></div>;
  const{g,opts}=rounds[i]!;
  return <div className="ld-demo" data-reveal>
-  <p className="ld-demo-count">{i+1} / {rounds.length}</p><p className="ld-demo-q">{fill(t(site.demoQ),{x:nameOf(g)})}</p>
+  <p className="ld-demo-count" dir="ltr">{i+1} / {rounds.length}</p><p className="ld-demo-q">{fill(t(site.demoQ),{x:nameOf(g)})}</p>
   <div className="ld-demo-opts">{opts.map((o,n)=>{const state=picked?(o===g?'right':o===picked?'wrong':''):'';return <button key={o} type="button" lang="ur" aria-label={fill(t(site.demoOption),{n:n+1})} className={`urdu ${state}`} disabled={!!picked} onClick={()=>{setPicked(o);if(o===g)setScore(s=>s+1);}}>{o}</button>;})}</div>
   <p className="ld-demo-feedback" role="status">{picked?(picked===g?fill(t(site.demoRight),{x:nameOf(g)}):fill(t(site.demoWrong),{a:nameOf(picked),b:nameOf(g)})):'\u00a0'}</p>
   <button type="button" className="ld-btn ld-small ld-primary" disabled={!picked} onClick={()=>{setI(i+1);setPicked(null);}}>{t(site.demoNext)}</button>
