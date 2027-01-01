@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import foundationsCss from "../foundations.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ProgressProvider } from "../lib/progress";
+import { AccountProvider } from "../lib/account";
 import { Shell } from "../components/alif/shell";
 import { registerOfflineShell } from "../lib/pwa";
 import { Toaster } from "../components/ui/sonner";
@@ -139,7 +140,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ProgressProvider><Shell><Outlet /></Shell><Toaster position="bottom-center" /><ReportPronunciation /></ProgressProvider>
+      <ProgressProvider><AccountProvider><Shell><Outlet /></Shell></AccountProvider><Toaster position="bottom-center" /><ReportPronunciation /></ProgressProvider>
     </QueryClientProvider>
   );
 }

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as CertificateRouteImport } from './routes/certificate'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as JoiningRouteImport } from './routes/joining'
@@ -23,6 +24,7 @@ import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as StoriesRouteImport } from './routes/stories'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WritingRouteImport } from './routes/writing'
+import { Route as ApiAccountRouteImport } from './routes/api/account'
 import { Route as DayNRouteImport } from './routes/day.$n'
 import { Route as LessonDayRouteImport } from './routes/lesson.$day'
 import { Route as LessonJoinRouteImport } from './routes/lesson.join'
@@ -35,10 +37,17 @@ import { Route as ApiPublicFeedbackRouteImport } from './routes/api/public/feedb
 import { Route as ApiPublicPreviewCheckRouteImport } from './routes/api/public/preview-check'
 import { Route as ApiPublicUrduSttRouteImport } from './routes/api/public/urdu-stt'
 import { Route as ApiPublicUrduTtsRouteImport } from './routes/api/public/urdu-tts'
+import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/google/callback'
+import { Route as ApiAuthGoogleStartRouteImport } from './routes/api/auth/google/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CertificateRoute = CertificateRouteImport.update({
@@ -106,6 +115,11 @@ const WritingRoute = WritingRouteImport.update({
   path: '/writing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAccountRoute = ApiAccountRouteImport.update({
+  id: '/api/account',
+  path: '/api/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DayNRoute = DayNRouteImport.update({
   id: '/day/$n',
   path: '/day/$n',
@@ -166,9 +180,20 @@ const ApiPublicUrduTtsRoute = ApiPublicUrduTtsRouteImport.update({
   path: '/api/public/urdu-tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
+  id: '/api/auth/google/callback',
+  path: '/api/auth/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthGoogleStartRoute = ApiAuthGoogleStartRouteImport.update({
+  id: '/api/auth/google/start',
+  path: '/api/auth/google/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
@@ -182,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
+  '/api/account': typeof ApiAccountRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -194,9 +220,12 @@ export interface FileRoutesByFullPath {
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
@@ -210,6 +239,7 @@ export interface FileRoutesByTo {
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
+  '/api/account': typeof ApiAccountRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -222,10 +252,13 @@ export interface FileRoutesByTo {
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
@@ -239,6 +272,7 @@ export interface FileRoutesById {
   '/stories': typeof StoriesRoute
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
+  '/api/account': typeof ApiAccountRoute
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -251,11 +285,14 @@ export interface FileRoutesById {
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
   '/api/public/urdu-tts': typeof ApiPublicUrduTtsRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/google/start': typeof ApiAuthGoogleStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/certificate'
     | '/feedback'
     | '/joining'
@@ -269,6 +306,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/welcome'
     | '/writing'
+    | '/api/account'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -281,9 +319,12 @@ export interface FileRouteTypes {
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/certificate'
     | '/feedback'
     | '/joining'
@@ -297,6 +338,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/welcome'
     | '/writing'
+    | '/api/account'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -309,9 +351,12 @@ export interface FileRouteTypes {
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/certificate'
     | '/feedback'
     | '/joining'
@@ -325,6 +370,7 @@ export interface FileRouteTypes {
     | '/stories'
     | '/welcome'
     | '/writing'
+    | '/api/account'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -337,10 +383,13 @@ export interface FileRouteTypes {
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
     | '/api/public/urdu-tts'
+    | '/api/auth/google/callback'
+    | '/api/auth/google/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   CertificateRoute: typeof CertificateRoute
   FeedbackRoute: typeof FeedbackRoute
   JoiningRoute: typeof JoiningRoute
@@ -354,6 +403,7 @@ export interface RootRouteChildren {
   StoriesRoute: typeof StoriesRoute
   WelcomeRoute: typeof WelcomeRoute
   WritingRoute: typeof WritingRoute
+  ApiAccountRoute: typeof ApiAccountRoute
   DayNRoute: typeof DayNRoute
   LessonDayRoute: typeof LessonDayRoute
   LessonJoinRoute: typeof LessonJoinRoute
@@ -366,6 +416,8 @@ export interface RootRouteChildren {
   ApiPublicPreviewCheckRoute: typeof ApiPublicPreviewCheckRoute
   ApiPublicUrduSttRoute: typeof ApiPublicUrduSttRoute
   ApiPublicUrduTtsRoute: typeof ApiPublicUrduTtsRoute
+  ApiAuthGoogleCallbackRoute: typeof ApiAuthGoogleCallbackRoute
+  ApiAuthGoogleStartRoute: typeof ApiAuthGoogleStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -375,6 +427,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/certificate': {
@@ -468,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WritingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/account': {
+      id: '/api/account'
+      path: '/api/account'
+      fullPath: '/api/account'
+      preLoaderRoute: typeof ApiAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/day/$n': {
       id: '/day/$n'
       path: '/day/$n'
@@ -552,11 +618,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicUrduTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/google/callback': {
+      id: '/api/auth/google/callback'
+      path: '/api/auth/google/callback'
+      fullPath: '/api/auth/google/callback'
+      preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/google/start': {
+      id: '/api/auth/google/start'
+      path: '/api/auth/google/start'
+      fullPath: '/api/auth/google/start'
+      preLoaderRoute: typeof ApiAuthGoogleStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   CertificateRoute: CertificateRoute,
   FeedbackRoute: FeedbackRoute,
   JoiningRoute: JoiningRoute,
@@ -570,6 +651,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoriesRoute: StoriesRoute,
   WelcomeRoute: WelcomeRoute,
   WritingRoute: WritingRoute,
+  ApiAccountRoute: ApiAccountRoute,
   DayNRoute: DayNRoute,
   LessonDayRoute: LessonDayRoute,
   LessonJoinRoute: LessonJoinRoute,
@@ -582,6 +664,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPreviewCheckRoute: ApiPublicPreviewCheckRoute,
   ApiPublicUrduSttRoute: ApiPublicUrduSttRoute,
   ApiPublicUrduTtsRoute: ApiPublicUrduTtsRoute,
+  ApiAuthGoogleCallbackRoute: ApiAuthGoogleCallbackRoute,
+  ApiAuthGoogleStartRoute: ApiAuthGoogleStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
