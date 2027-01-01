@@ -1,4 +1,5 @@
-import {Link,useRouterState} from '@tanstack/react-router';
+import {Link,useNavigate,useRouterState} from '@tanstack/react-router';
+import {needsOnboarding,firstOpenStep} from '@/lib/onboarding';
 import {BookOpen,BookOpenText,UserRound,Flame,Zap,ChevronRight,Heart,WifiOff,Star,Globe,TriangleAlert,Settings2,Check,Dumbbell} from 'lucide-react';
 import {practiceCopy} from '@/routes/practice';
 import {useEffect,useState,type ReactNode} from 'react';
@@ -27,12 +28,17 @@ export const learnerCopy:Record<Learner,{name:ReturnType<typeof text>;sub:Return
  adult:{name:text('An adult','एक वयस्क','شخص بالغ','একজন প্রাপ্তবয়স্ক','Una persona adulta','ایک بالغ'),sub:text('Calmer screens with fewer decorations','कम सजावट वाली शांत स्क्रीन','شاشات أهدأ بزخارف أقل','কম সাজসজ্জার শান্ত স্ক্রিন','Pantallas más tranquilas, con menos adornos','کم سجاوٹ والی پرسکون اسکرین')},
 };
 // Choice of learner type, used in onboarding and in Settings.
-export function LearnerChoice({value,onChange}:{value:Learner;onChange:(v:Learner)=>void}){const{t}=useProgress();
+export function LearnerChoice({value,onChange}:{value:Learner|undefined;onChange:(v:Learner)=>void}){const{t}=useProgress();
  return <div className="choice-list" role="radiogroup" aria-label={t(shellCopy.who)}>{(['child','teen','adult'] as const).map(id=><button key={id} type="button" role="radio" aria-checked={value===id} className={`choice-card ${value===id?'selected':''}`} onClick={()=>onChange(id)}><span className={`choice-art ${id}`} aria-hidden="true">{id==='child'?<img className="mascot" src={mascot} alt="" width={768} height={768}/>:<BookOpen size={24}/>}</span><span className="choice-text"><strong>{t(learnerCopy[id].name)}</strong><small>{t(learnerCopy[id].sub)}</small></span><span className="choice-tick" aria-hidden="true">{value===id&&<Check size={16}/>}</span></button>)}</div>;}
 export function Mascot({className=''}:{className?:string}){return <img className={`mascot ${className}`} src={mascot} alt="Alif" width={400} height={400}/>;}
 export function Logo(){return <Link to="/" className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>;}
 export function Shell({children}:{children:ReactNode}){
- const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
+ const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});
+ // Until onboarding is finished, every page but the welcome steps (and privacy, feedback, review tools) leads back to them;
+ // the level check opens only once the earlier steps are answered.
+ const navigate=useNavigate();
+ useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
+const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
  useEffect(()=>{const update=()=>setOffline(!navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  // The approved four destinations, the same on every screen size. Read aloud, writing and revision live in
  // Practise; progress, rewards, certificate and settings live in Me. Nothing is more than two taps away.
@@ -42,7 +48,7 @@ export function Shell({children}:{children:ReactNode}){
  const isActive=(to:string)=>section(path)===to;
  const target=(to:(typeof nav)[number]['to'])=>!progress.language&&to!=='/'?'/welcome' as const:to;
  // Focus mode: inside a lesson the tab bar steps aside; the lesson has its own exit.
- const focus=path.startsWith('/lesson/');
+ const focus=path.startsWith('/lesson/')||path==='/welcome'||path==='/placement';
  const learner:Learner=progress.learner??'child';const current=languages.find(l=>l.id===language);
  return <div className="app-shell" lang={language} dir={language==='ar'||language==='ur'?'rtl':'ltr'} data-learner={learner} data-focus={focus?'':undefined}>
   <a href="#main" className="skip-link">{t(shellCopy.skip)}</a>

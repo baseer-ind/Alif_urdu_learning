@@ -36,3 +36,11 @@ describe('older saved progress', () => {
   expect(normalizeProgress(JSON.parse(JSON.stringify(p)))).toEqual(p); // saving again changes nothing
  });
 });
+
+describe('onboarding choices',()=>{
+ it('keeps a valid goal and daily minutes and drops anything else',()=>{
+  expect(normalizeProgress({language:'en',goal:'family',minutes:10})).toMatchObject({goal:'family',minutes:10});
+  const bad=normalizeProgress({language:'en',goal:'x',minutes:7});
+  expect(bad.goal).toBeUndefined();expect(bad.minutes).toBeUndefined();
+ });
+});
