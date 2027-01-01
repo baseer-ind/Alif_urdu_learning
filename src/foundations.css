@@ -1037,3 +1037,15 @@ a.hub-card:active{transform:translateY(0) scale(.99)}
 .landing h2{font-weight:900}.ld-tight{padding-top:0}.ld-methods{gap:40px}.ld-method{gap:40px;grid-template-columns:230px 1fr}.ld-method.flip{grid-template-columns:1fr 230px}
 @media(max-width:640px){.ld-method,.ld-method.flip{grid-template-columns:1fr}.ld-method figure{max-width:190px}.ld-tight{padding-top:0}}
 .ld-hero h1,.ld-head h2,.ld-final h2{text-wrap:balance}
+/* Website language picker and right-to-left pages (Arabic, Urdu) */
+.ld-lang{display:inline-flex;align-items:center;gap:6px;color:var(--foreground)}
+.ld-lang select{font:inherit;font-weight:800;font-size:14px;border:1.5px solid var(--border);border-radius:999px;padding:6px 10px;background:#fff;color:var(--foreground);min-height:40px;max-width:130px}
+.landing[dir=rtl] .ld-arrow{transform:scaleX(-1)}
+.landing[dir=rtl] h1,.landing[dir=rtl] h2,.landing[dir=rtl] h3{letter-spacing:0}
+.landing[lang=ur] h1,.landing[lang=ur] h2,.landing[lang=ur] h3,.landing[lang=ur] p,.landing[lang=ur] li,.landing[lang=ur] summary,.landing[lang=ur] .ld-btn,.landing[lang=ur] .ld-nav a,.landing[lang=ur] .ld-link,.landing[lang=ur] small{font-family:var(--font-urdu);line-height:2.1}
+.landing[lang=ur] h1{line-height:1.9}
+.landing[lang=ar] h1,.landing[lang=ar] h2,.landing[lang=ar] h3{line-height:1.35}
+@media(max-width:640px){.ld-lang select{max-width:104px;font-size:13px}}
+.ld-header-actions .ld-btn{white-space:nowrap}
+.landing[lang=ur] .ld-hero h1{font-size:clamp(32px,4.6vw,52px)}
+@media(max-width:430px){.ld-header-actions .ld-btn.ld-small{display:none}}
