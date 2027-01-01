@@ -89,6 +89,7 @@ function Landing(){
     <div className="ld-hero-copy">
      <p className="ld-eyebrow"><Sparkles size={15} aria-hidden="true"/>{t(site.eyebrow)}</p>
      <h1>{t(site.h1a)} <span className="ld-ink">{t(site.h1b)}</span></h1>
+     <p className="ld-support">{t(site.support)}</p>
      <p className="ld-lead">{leadA}<span lang="ur" className="urdu">ا</span>{leadB}</p>
      <ul className="ld-chips" aria-label={t(site.chipsLabel)}>{site.chips.map((c,i)=><li key={i}>{t(c)}</li>)}</ul>
      <div className="ld-ctas">{primary}<Link to="/try" className="ld-btn ld-ghost"><Play size={17} aria-hidden="true"/>{t(site.trySample)}</Link></div>

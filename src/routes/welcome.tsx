@@ -8,7 +8,7 @@ import {useProgress} from '@/lib/progress';
 import {copy,languages,goals,minuteGoals} from '@/lib/learning';
 import {welcomeCopy,goalCopy,welcomeWho,firstOpenStep,needsOnboarding} from '@/lib/onboarding';
 import {placementCopy} from '@/lib/placement';
-export const Route=createFileRoute('/welcome')({head:()=>({meta:[{title:'Learn to read and write Urdu — Alif'},{name:'description',content:'A free 90-day Urdu course, a few minutes a day, with explanations in English, Hindi, Arabic, Bengali or Spanish.'},{property:'og:title',content:'Learn to read and write Urdu — Alif'},{property:'og:description',content:'Start learning Urdu in your own language.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Welcome});
+export const Route=createFileRoute('/welcome')({head:()=>({meta:[{title:'Learn to read and write Urdu — Alif'},{name:'description',content:'A free 90-day Urdu course, a few minutes a day, with explanations in English, Hindi, Arabic, Bengali or Spanish.'},{property:'og:title',content:'Learn to read and write Urdu — Alif'},{property:'og:description',content:'Learn to read and write Urdu, one day at a time.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Welcome});
 
 // Four short steps: language (with what Alif is), who is learning, why and how long, current level.
 // Every choice is saved as it is made, so a refresh or a later visit resumes from the first unanswered step.

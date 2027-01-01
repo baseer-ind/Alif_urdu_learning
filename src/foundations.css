@@ -1090,3 +1090,4 @@ html:not([data-ready]) button,html:not([data-ready]) [role=radio]{cursor:progres
 @media(max-width:640px){.ld-hero-art{padding-bottom:120px}}
 @media(max-width:640px){.ld-float{display:none}.ld-hero-art{padding-bottom:24px}}
 .ld-sample{text-align:right}
+.ld-hero h1{margin-bottom:14px}.ld-support{font-family:Nunito,sans-serif;font-weight:800;font-size:clamp(18px,1.8vw,21px);line-height:1.5;color:var(--foreground);max-width:32em;margin:0 0 14px}
