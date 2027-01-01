@@ -37,7 +37,7 @@ export function Shell({children}:{children:ReactNode}){
  // Until onboarding is finished, every page but the welcome steps (and privacy, feedback, review tools) leads back to them;
  // the level check opens only once the earlier steps are answered.
  const navigate=useNavigate();
- useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/terms'||path==='/account'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
+ useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/terms'||path==='/admin'||path==='/account'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
 const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
  useEffect(()=>{const update=()=>setOffline(!navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  // The approved four destinations, the same on every screen size. Read aloud, writing and revision live in

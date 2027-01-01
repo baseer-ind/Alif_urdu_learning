@@ -4,8 +4,8 @@
 import {normalizeProgress,type Progress} from '@/lib/learning';
 import {mergeProgress,forAccount} from '@/lib/progress-merge';
 
-type Stmt = {bind(...v: unknown[]): Stmt; first<T>(): Promise<T | null>; run(): Promise<unknown>};
-type DB = {prepare(sql: string): Stmt; batch(s: Stmt[]): Promise<unknown>};
+type Stmt = {bind(...v: unknown[]): Stmt; first<T>(): Promise<T | null>; all<T>(): Promise<{results: T[]}>; run(): Promise<unknown>};
+export type DB = {prepare(sql: string): Stmt; batch(s: Stmt[]): Promise<unknown>};
 export const accountsDb = () => (globalThis as {__env__?: {ACCOUNTS?: DB}}).__env__?.ACCOUNTS;
 const env = (k: string) => process.env[k]?.trim() || undefined;
 // Local testing only: the code is returned in the response instead of emailed. It needs BOTH the flag (never set by any

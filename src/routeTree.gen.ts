@@ -11,11 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CertificateRouteImport } from './routes/certificate'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as JoiningRouteImport } from './routes/joining'
 import { Route as PlacementRouteImport } from './routes/placement'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as PremiumRouteImport } from './routes/premium'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReadRouteImport } from './routes/read'
@@ -26,6 +28,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WritingRouteImport } from './routes/writing'
 import { Route as ApiAccountRouteImport } from './routes/api/account'
+import { Route as ApiAdminRouteImport } from './routes/api/admin'
+import { Route as ApiBillingRouteImport } from './routes/api/billing'
 import { Route as DayNRouteImport } from './routes/day.$n'
 import { Route as LessonDayRouteImport } from './routes/lesson.$day'
 import { Route as LessonJoinRouteImport } from './routes/lesson.join'
@@ -34,6 +38,7 @@ import { Route as LessonReadRouteImport } from './routes/lesson.read'
 import { Route as LessonWriteRouteImport } from './routes/lesson.write'
 import { Route as ReviewAudioRouteImport } from './routes/review.audio'
 import { Route as StoryIdRouteImport } from './routes/story.$id'
+import { Route as ApiBillingWebhookRouteImport } from './routes/api/billing/webhook'
 import { Route as ApiPublicFeedbackRouteImport } from './routes/api/public/feedback'
 import { Route as ApiPublicPreviewCheckRouteImport } from './routes/api/public/preview-check'
 import { Route as ApiPublicUrduSttRouteImport } from './routes/api/public/urdu-stt'
@@ -49,6 +54,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CertificateRoute = CertificateRouteImport.update({
@@ -74,6 +84,11 @@ const PlacementRoute = PlacementRouteImport.update({
 const PracticeRoute = PracticeRouteImport.update({
   id: '/practice',
   path: '/practice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PremiumRoute = PremiumRouteImport.update({
+  id: '/premium',
+  path: '/premium',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -126,6 +141,16 @@ const ApiAccountRoute = ApiAccountRouteImport.update({
   path: '/api/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminRoute = ApiAdminRouteImport.update({
+  id: '/api/admin',
+  path: '/api/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingRoute = ApiBillingRouteImport.update({
+  id: '/api/billing',
+  path: '/api/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DayNRoute = DayNRouteImport.update({
   id: '/day/$n',
   path: '/day/$n',
@@ -166,6 +191,11 @@ const StoryIdRoute = StoryIdRouteImport.update({
   path: '/story/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingWebhookRoute = ApiBillingWebhookRouteImport.update({
+  id: '/webhook',
+  path: '/webhook',
+  getParentRoute: () => ApiBillingRoute,
+} as any)
 const ApiPublicFeedbackRoute = ApiPublicFeedbackRouteImport.update({
   id: '/api/public/feedback',
   path: '/api/public/feedback',
@@ -200,11 +230,13 @@ const ApiAuthGoogleStartRoute = ApiAuthGoogleStartRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
+  '/premium': typeof PremiumRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
@@ -215,6 +247,8 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
+  '/api/admin': typeof ApiAdminRoute
+  '/api/billing': typeof ApiBillingRouteWithChildren
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -223,6 +257,7 @@ export interface FileRoutesByFullPath {
   '/lesson/write': typeof LessonWriteRoute
   '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/billing/webhook': typeof ApiBillingWebhookRoute
   '/api/public/feedback': typeof ApiPublicFeedbackRoute
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
@@ -233,11 +268,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
+  '/premium': typeof PremiumRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
@@ -248,6 +285,8 @@ export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
+  '/api/admin': typeof ApiAdminRoute
+  '/api/billing': typeof ApiBillingRouteWithChildren
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -256,6 +295,7 @@ export interface FileRoutesByTo {
   '/lesson/write': typeof LessonWriteRoute
   '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/billing/webhook': typeof ApiBillingWebhookRoute
   '/api/public/feedback': typeof ApiPublicFeedbackRoute
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
@@ -267,11 +307,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/certificate': typeof CertificateRoute
   '/feedback': typeof FeedbackRoute
   '/joining': typeof JoiningRoute
   '/placement': typeof PlacementRoute
   '/practice': typeof PracticeRoute
+  '/premium': typeof PremiumRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/read': typeof ReadRoute
@@ -282,6 +324,8 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/writing': typeof WritingRoute
   '/api/account': typeof ApiAccountRoute
+  '/api/admin': typeof ApiAdminRoute
+  '/api/billing': typeof ApiBillingRouteWithChildren
   '/day/$n': typeof DayNRoute
   '/lesson/$day': typeof LessonDayRoute
   '/lesson/join': typeof LessonJoinRoute
@@ -290,6 +334,7 @@ export interface FileRoutesById {
   '/lesson/write': typeof LessonWriteRoute
   '/review/audio': typeof ReviewAudioRoute
   '/story/$id': typeof StoryIdRoute
+  '/api/billing/webhook': typeof ApiBillingWebhookRoute
   '/api/public/feedback': typeof ApiPublicFeedbackRoute
   '/api/public/preview-check': typeof ApiPublicPreviewCheckRoute
   '/api/public/urdu-stt': typeof ApiPublicUrduSttRoute
@@ -302,11 +347,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/admin'
     | '/certificate'
     | '/feedback'
     | '/joining'
     | '/placement'
     | '/practice'
+    | '/premium'
     | '/privacy'
     | '/profile'
     | '/read'
@@ -317,6 +364,8 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/writing'
     | '/api/account'
+    | '/api/admin'
+    | '/api/billing'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -325,6 +374,7 @@ export interface FileRouteTypes {
     | '/lesson/write'
     | '/review/audio'
     | '/story/$id'
+    | '/api/billing/webhook'
     | '/api/public/feedback'
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
@@ -335,11 +385,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/admin'
     | '/certificate'
     | '/feedback'
     | '/joining'
     | '/placement'
     | '/practice'
+    | '/premium'
     | '/privacy'
     | '/profile'
     | '/read'
@@ -350,6 +402,8 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/writing'
     | '/api/account'
+    | '/api/admin'
+    | '/api/billing'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -358,6 +412,7 @@ export interface FileRouteTypes {
     | '/lesson/write'
     | '/review/audio'
     | '/story/$id'
+    | '/api/billing/webhook'
     | '/api/public/feedback'
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
@@ -368,11 +423,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/admin'
     | '/certificate'
     | '/feedback'
     | '/joining'
     | '/placement'
     | '/practice'
+    | '/premium'
     | '/privacy'
     | '/profile'
     | '/read'
@@ -383,6 +440,8 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/writing'
     | '/api/account'
+    | '/api/admin'
+    | '/api/billing'
     | '/day/$n'
     | '/lesson/$day'
     | '/lesson/join'
@@ -391,6 +450,7 @@ export interface FileRouteTypes {
     | '/lesson/write'
     | '/review/audio'
     | '/story/$id'
+    | '/api/billing/webhook'
     | '/api/public/feedback'
     | '/api/public/preview-check'
     | '/api/public/urdu-stt'
@@ -402,11 +462,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRoute
   CertificateRoute: typeof CertificateRoute
   FeedbackRoute: typeof FeedbackRoute
   JoiningRoute: typeof JoiningRoute
   PlacementRoute: typeof PlacementRoute
   PracticeRoute: typeof PracticeRoute
+  PremiumRoute: typeof PremiumRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ReadRoute: typeof ReadRoute
@@ -417,6 +479,8 @@ export interface RootRouteChildren {
   WelcomeRoute: typeof WelcomeRoute
   WritingRoute: typeof WritingRoute
   ApiAccountRoute: typeof ApiAccountRoute
+  ApiAdminRoute: typeof ApiAdminRoute
+  ApiBillingRoute: typeof ApiBillingRouteWithChildren
   DayNRoute: typeof DayNRoute
   LessonDayRoute: typeof LessonDayRoute
   LessonJoinRoute: typeof LessonJoinRoute
@@ -447,6 +511,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/certificate': {
@@ -482,6 +553,13 @@ declare module '@tanstack/react-router' {
       path: '/practice'
       fullPath: '/practice'
       preLoaderRoute: typeof PracticeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/premium': {
+      id: '/premium'
+      path: '/premium'
+      fullPath: '/premium'
+      preLoaderRoute: typeof PremiumRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -554,6 +632,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin': {
+      id: '/api/admin'
+      path: '/api/admin'
+      fullPath: '/api/admin'
+      preLoaderRoute: typeof ApiAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing': {
+      id: '/api/billing'
+      path: '/api/billing'
+      fullPath: '/api/billing'
+      preLoaderRoute: typeof ApiBillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/day/$n': {
       id: '/day/$n'
       path: '/day/$n'
@@ -610,6 +702,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/webhook': {
+      id: '/api/billing/webhook'
+      path: '/webhook'
+      fullPath: '/api/billing/webhook'
+      preLoaderRoute: typeof ApiBillingWebhookRouteImport
+      parentRoute: typeof ApiBillingRoute
+    }
     '/api/public/feedback': {
       id: '/api/public/feedback'
       path: '/api/public/feedback'
@@ -655,14 +754,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApiBillingRouteChildren {
+  ApiBillingWebhookRoute: typeof ApiBillingWebhookRoute
+}
+
+const ApiBillingRouteChildren: ApiBillingRouteChildren = {
+  ApiBillingWebhookRoute: ApiBillingWebhookRoute,
+}
+
+const ApiBillingRouteWithChildren = ApiBillingRoute._addFileChildren(
+  ApiBillingRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  AdminRoute: AdminRoute,
   CertificateRoute: CertificateRoute,
   FeedbackRoute: FeedbackRoute,
   JoiningRoute: JoiningRoute,
   PlacementRoute: PlacementRoute,
   PracticeRoute: PracticeRoute,
+  PremiumRoute: PremiumRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ReadRoute: ReadRoute,
@@ -673,6 +786,8 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeRoute: WelcomeRoute,
   WritingRoute: WritingRoute,
   ApiAccountRoute: ApiAccountRoute,
+  ApiAdminRoute: ApiAdminRoute,
+  ApiBillingRoute: ApiBillingRouteWithChildren,
   DayNRoute: DayNRoute,
   LessonDayRoute: LessonDayRoute,
   LessonJoinRoute: LessonJoinRoute,
