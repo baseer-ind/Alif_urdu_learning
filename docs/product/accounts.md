@@ -56,3 +56,14 @@ If the learner type on the device is child or teen, the account page first shows
 - A guest making no account requests.
 
 Still to test in production, once the owner adds the keys: a real Resend email, and a real Google sign-in.
+
+## Security tests under concurrent requests (`sec.mjs` pattern, run 3 times against a local Worker)
+Each one failed before the hardening commit and passes after it:
+- **One code, 20 simultaneous verifies:** exactly 1 session is created. The code is used up with a single conditional `DELETE … RETURNING`.
+- **50 simultaneous wrong guesses:** at most 5 are checked against the code. Each try is counted with one `UPDATE … attempts < 5 RETURNING` before the comparison, and after that the right code is refused. (Before the fix, 13 guesses were checked.)
+- **20 devices syncing at the same moment:** all 20 lessons are kept. The write is a compare-and-swap on `updated_at` that re-merges and retries. (Before the fix, 2 of 20 were kept.)
+- **Two simultaneous first sign-ins:** they create one account (`INSERT … ON CONFLICT DO NOTHING`, then a read).
+- **Isolation:** account B cannot read A, a forged token is refused, and a cross-site write is refused.
+- **Sign out on all devices:** revokes every session.
+- **Deletion:** kills the session, and an account made again with the same email starts empty.
+- **Test-mode codes** need both the flag and a loopback address (127.0.0.1, localhost or ::1). A unit test checks that every public host name is refused and that no workflow sets the flag.

@@ -8,9 +8,11 @@ type Stmt = {bind(...v: unknown[]): Stmt; first<T>(): Promise<T | null>; run(): 
 type DB = {prepare(sql: string): Stmt; batch(s: Stmt[]): Promise<unknown>};
 export const accountsDb = () => (globalThis as {__env__?: {ACCOUNTS?: DB}}).__env__?.ACCOUNTS;
 const env = (k: string) => process.env[k]?.trim() || undefined;
-// Local testing only: the code is returned in the response instead of emailed. Never set in a deployed Worker,
-// and refused on the production address even if it were.
-const devEmail = (req: Request) => env('ALIF_DEV_EMAIL') === '1' && new URL(req.url).hostname !== 'alif.arusa.app';
+// Local testing only: the code is returned in the response instead of emailed. It needs BOTH the flag (never set by any
+// deploy; a test checks the workflows) AND a loopback address, so no public host name (alif.arusa.app, workers.dev,
+// previews) can ever use it, even if the flag were set by mistake.
+export const devEmailAllowed = (url: string, flag: string | undefined) => flag === '1' && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname);
+const devEmail = (req: Request) => devEmailAllowed(req.url, env('ALIF_DEV_EMAIL'));
 
 export const accountStatus = (req: Request) => ({
   ready: Boolean(accountsDb()),
@@ -84,19 +86,21 @@ export async function sendCode(req: Request, email: string): Promise<Response> {
   return json({sent: true});
 }
 
-// Checks a code: 10 minutes, 5 tries, one use. Returns the account, creating it only for a confirmed adult.
+// Checks a code: 10 minutes, 5 tries, one use. Each step is a single SQL statement, so simultaneous requests cannot
+// get more than 5 tries (a try is reserved before the comparison) or use one code twice (only one DELETE wins).
 export async function checkCode(email: string, code: string, adult: boolean): Promise<{userId: string} | {error: string; status: number}> {
   const db = accountsDb()!;
-  const row = await db.prepare('SELECT code_hash, expires_at, attempts FROM codes WHERE email = ?').bind(email).first<{code_hash: string; expires_at: number; attempts: number}>();
-  if (!row || row.expires_at < Date.now() || row.attempts >= 5) return {error: 'This code has expired. Ask for a new one.', status: 400};
-  if (!/^\d{6}$/.test(code) || !same(row.code_hash, await sha256(`${email}:${code}`))) {
-    await db.prepare('UPDATE codes SET attempts = attempts + 1 WHERE email = ?').bind(email).run();
-    return {error: 'That code is not right. Check the latest email and try again.', status: 400};
+  const expired = {error: 'This code has expired. Ask for a new one.', status: 400};
+  const row = await db.prepare('UPDATE codes SET attempts = attempts + 1 WHERE email = ? AND expires_at > ? AND attempts < 5 RETURNING code_hash').bind(email, Date.now()).first<{code_hash: string}>();
+  if (!row) return expired;
+  if (!/^\d{6}$/.test(code) || !same(row.code_hash, await sha256(`${email}:${code}`))) return {error: 'That code is not right. Check the latest email and try again.', status: 400};
+  // A new account needs the 18+ confirmation; the try is given back so the adult can tick the box and use the same code.
+  if (!adult && !(await db.prepare('SELECT 1 AS x FROM users WHERE email = ?').bind(email).first())) {
+    await db.prepare('UPDATE codes SET attempts = attempts - 1 WHERE email = ? AND code_hash = ?').bind(email, row.code_hash).run();
+    return {error: 'Accounts are for adults. Confirm you are 18 or older to create one.', status: 403};
   }
-  const user = await findOrCreate(db, {email}, adult);
-  if ('error' in user) return user;
-  await db.prepare('DELETE FROM codes WHERE email = ?').bind(email).run();
-  return user;
+  if (!(await db.prepare('DELETE FROM codes WHERE email = ? AND code_hash = ? RETURNING email').bind(email, row.code_hash).first())) return expired;
+  return findOrCreate(db, {email}, adult);
 }
 
 // Google accounts are matched by Google id, then by verified email (so a code sign-in and Google reach one account).
@@ -109,9 +113,11 @@ export async function findOrCreate(db: DB, who: {email: string; googleSub?: stri
     return {userId: byEmail.id};
   }
   if (!adult) return {error: 'Accounts are for adults. Confirm you are 18 or older to create one.', status: 403};
-  const id = randomToken(16); const now = Date.now();
-  await db.prepare('INSERT INTO users (id, email, google_sub, created_at, adult_at) VALUES (?, ?, ?, ?, ?)').bind(id, who.email, who.googleSub ?? null, now, now).run();
-  return {userId: id};
+  const now = Date.now();
+  // Two simultaneous sign-ins for a new email create one account: the loser of the insert reads the winner's row.
+  await db.prepare('INSERT INTO users (id, email, google_sub, created_at, adult_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING').bind(randomToken(16), who.email, who.googleSub ?? null, now, now).run();
+  const made = await db.prepare('SELECT id FROM users WHERE email = ?').bind(who.email).first<{id: string}>();
+  return made ? {userId: made.id} : {error: 'The account could not be created. Try again.', status: 503};
 }
 
 const maxProgress = 200_000;
@@ -119,17 +125,24 @@ export async function loadProgress(userId: string) {
   const row = await accountsDb()!.prepare('SELECT data, updated_at FROM progress WHERE user_id = ?').bind(userId).first<{data: string; updated_at: number}>();
   return row ? {progress: normalizeProgress(JSON.parse(row.data)), updatedAt: row.updated_at} : null;
 }
-// Merges what the device sent into the stored copy, so two devices never overwrite each other.
+// Merges what the device sent into the stored copy, so two devices never overwrite each other. The write only lands if
+// nobody else wrote since it was read (compare-and-swap on updated_at); otherwise it reads again and re-merges.
 export async function saveProgress(userId: string, body: string): Promise<Response> {
   if (body.length > maxProgress) return json({error: 'Progress is too large.'}, 413);
   let sent: Progress;
   try {sent = forAccount(normalizeProgress(JSON.parse(body)));} catch {return json({error: 'Progress could not be read.'}, 400);}
-  const stored = await loadProgress(userId);
-  const merged = forAccount(stored ? mergeProgress(stored.progress, sent) : sent);
-  const now = Date.now();
-  await accountsDb()!.prepare('INSERT INTO progress (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at')
-    .bind(userId, JSON.stringify(merged), now).run();
-  return json({progress: merged, updatedAt: now});
+  const db = accountsDb()!;
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const stored = await loadProgress(userId);
+    const merged = forAccount(stored ? mergeProgress(stored.progress, sent) : sent);
+    const at = Math.max(Date.now(), (stored?.updatedAt ?? 0) + 1);
+    const wrote = stored
+      ? await db.prepare('UPDATE progress SET data = ?, updated_at = ? WHERE user_id = ? AND updated_at = ? RETURNING updated_at').bind(JSON.stringify(merged), at, userId, stored.updatedAt).first()
+      : await db.prepare('INSERT INTO progress (user_id, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO NOTHING RETURNING updated_at').bind(userId, JSON.stringify(merged), at).first();
+    if (wrote) return json({progress: merged, updatedAt: at});
+    await new Promise(r => setTimeout(r, Math.random() * 15 * (attempt + 1)));
+  }
+  return json({error: 'Busy. Progress is safe on this device and will be saved shortly.'}, 503);
 }
 export async function deleteAccount(userId: string) {
   const db = accountsDb()!;
