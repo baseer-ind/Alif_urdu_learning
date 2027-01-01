@@ -6,6 +6,7 @@ import {Mascot} from '@/components/alif/shell';
 import {useProgress} from '@/lib/progress';
 import {currentDay} from '@/lib/plan';
 import {reviewBuild} from '@/lib/review';
+import {FeedbackEmail} from '@/components/alif/feedback-email';
 import type {Text} from '@/lib/learning';
 import {feedbackRoles,visibleSteps,childFaces,type Role,type Answers,type Step,type WordNote} from '@/lib/feedback-flow';
 import {FC,roleCopy,Q,H,O,faces3,faces5,pick} from '@/lib/feedback-copy';
@@ -54,7 +55,7 @@ function Feedback(){
  const visible=useMemo(()=>visibleSteps(role,draft.answers),[role,draft.answers]);
  const at=Math.min(draft.at,visible.length-1);const step=visible[at]!;
  useEffect(()=>{heading.current?.focus();},[at,phase]);
- if(!reviewBuild)return <div className="fb fb-end"><Mascot className="fb-mascot"/><h1 className="fb-q">{t(FC.unavailable)}</h1><Button asChild size="lg"><Link to="/">{t(FC.toLearning)}</Link></Button></div>;
+ if(!reviewBuild)return <div className="fb fb-end"><Mascot className="fb-mascot"/><div className="hub-grid"><FeedbackEmail/></div><Button asChild size="lg"><Link to="/">{t(FC.toLearning)}</Link></Button></div>;
 
  const start=(r:Role)=>{setDraft({role:r,answers:{days:currentDay(progress)},at:0,id:crypto.randomUUID(),...(invite?{code:invite}:{})});setResume(null);setBubble(null);setDir(1);setPhase('q');};
  const go=(to:number,b:Text|null=null)=>{setDir(to<at?-1:1);setBubble(b);if(to>=visible.length){setPhase('review');return;}if(to<0){setPhase('who');return;}setDraft(d=>({...d,at:to}));};

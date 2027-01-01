@@ -9,6 +9,7 @@ import {explainMistake,families,findOptions,markOf,markText} from '@/lib/letter-
 import {levelOf,normalizeSkills,recordAttempt,logLimit} from '@/lib/mastery';
 import {ProgressProvider,progressKey} from '@/lib/progress';
 import {LetterLesson} from '@/components/alif/letter-lesson';
+import {resumeKey} from '@/lib/lesson-resume';
 
 // Sound playback is driven by hand: a test says when audio really started or failed.
 const audio=vi.hoisted(()=>({starts:0,failures:0,listeners:new Set<()=>void>()}));
@@ -121,7 +122,7 @@ describe('mastery record',()=>{
 });
 
 describe('interactive letter lesson',()=>{
- const seed=(p:Partial<Progress>={})=>localStorage.setItem(progressKey,JSON.stringify({...initialProgress,language:'en',placement:'beginner',planStart:1,completed:[1],tasks:['lesson-1'],learner:'child',...p}));
+ const seed=(p:Partial<Progress>={})=>{localStorage.removeItem(resumeKey);localStorage.setItem(progressKey,JSON.stringify({...initialProgress,language:'en',placement:'beginner',planStart:1,completed:[1],tasks:['lesson-1'],learner:'child',...p}));};
  const lesson2=[idx('ت'),idx('ٹ'),idx('ث')];
  beforeEach(()=>{localStorage.setItem('alif-auto-continue','1');});
  const start=async()=>{render(<ProgressProvider><LetterLesson day={2} indices={lesson2}/></ProgressProvider>);await act(async()=>{});fireEvent.click(screen.getByRole('button',{name:/Find Te/}));};
@@ -149,6 +150,18 @@ describe('interactive letter lesson',()=>{
   fireEvent.click(tile('ت'));
   await act(async()=>{vi.advanceTimersByTime(5000);});
   expect(screen.getByText(/Can you find Te/)).toBeTruthy();
+ });
+
+ it('a refresh or a closed tab reopens the lesson at the same step',async()=>{
+  seed();await start();
+  fireEvent.click(tile('ث'));fireEvent.click(tile('ت'));
+  fireEvent.click(screen.getByRole('button',{name:/Continue/}));
+  await act(async()=>{});
+  expect(screen.getByText(/Which letter makes this sound/)).toBeTruthy();
+  cleanup();
+  render(<ProgressProvider><LetterLesson day={2} indices={lesson2}/></ProgressProvider>);await act(async()=>{});
+  expect(screen.getByText(/Which letter makes this sound/)).toBeTruthy();
+  expect(screen.queryByRole('button',{name:/Find Te/})).toBeNull();
  });
 
  it('records the attempt in saved progress',async()=>{

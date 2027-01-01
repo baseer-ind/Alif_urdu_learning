@@ -47,7 +47,7 @@ function speakEnglish(text:string) {
 // Stories without illustrated pages are read in the same reader: their sentences in pages of three, text first.
 const pagesOf=(story:Story,t:(x:Story['sentences'][number]['meaning'])=>string):BookPage[]=>story.book??Array.from({length:Math.ceil(story.sentences.length/3)},(_,i)=>({art:'',lines:story.sentences.slice(i*3,i*3+3).map(s=>({ur:s.urdu,roman:s.roman,en:t(s.meaning)}))}));
 export function BookReader({story}:{story:Story}) {
-  const {progress,setProgress,t}=useProgress();
+  const {progress,setProgress,t,ready}=useProgress();
   const book=useMemo(()=>pagesOf(story,t),[story,t]);
   const {speak}=useSpeech();
   const [lang,setLang]=useState<ReadLang>('ur');
@@ -56,6 +56,9 @@ export function BookReader({story}:{story:Story}) {
   const [finished,setFinished]=useState(false);
   const [playing,setPlaying]=useState(false); // Listen karaoke in progress
   const playingRef=useRef(false);
+  // Reopening a half-read story starts at the first unread page (read after mount: saved progress is not known on the server).
+  const reopened=useRef(false);
+  useEffect(()=>{if(reopened.current||!ready)return;reopened.current=true;const i=book.findIndex((_,k)=>!progress.tasks.includes(bookPageTask(story.id,k)));if(i>0)setPage(i);},[ready]);// eslint-disable-line react-hooks/exhaustive-deps
   const earned=useRef(0); // the completion shows what this reading earned, not the book's full value
   const audioRef=useRef<HTMLAudioElement|null>(null);
   const [reading,setReading]=useState(false); // read-along walk in progress

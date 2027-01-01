@@ -5,6 +5,7 @@
 // Letters missed once come back at the end of the same lesson.
 import {Link} from '@tanstack/react-router';
 import {toast} from 'sonner';
+import {useLessonResume} from '@/lib/lesson-resume';
 import {useContext,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {ArrowLeft,ArrowRight,Lightbulb,Pause,Play,Volume2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
@@ -66,6 +67,11 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  const[queue,setQueue]=useState<Task[]>(()=>[...indices.flatMap(l=>[{type:'meet',letter:l},{type:'find',letter:l},...(withheld(getLetter(l).glyph)?[]:[{type:'listen',letter:l}])] as Task[]),...(indices.length>1?[{type:'match'} as Task]:[])]);
  const[at,setAt]=useState(0);const[done,setDone]=useState<number|null>(null);const[auto,setAuto]=useState(readAuto);
  const missed=useRef(new Set<number>());const finished=useRef(false);const stepRef=useRef<HTMLDivElement>(null);
+ const validSaved=(d:unknown):d is {queue:Task[];at:number;missed:number[]}=>{const v=d as {queue?:unknown;at?:unknown;missed?:unknown};
+  return !!v&&Array.isArray(v.queue)&&Array.isArray(v.missed)&&typeof v.at==='number'&&Number.isInteger(v.at)&&v.at>=0&&v.at<v.queue.length
+   &&v.queue.every(k=>{const x=k as Task;return x&&(x.type==='match'||(['meet','find','listen'].includes(x.type)&&indices.includes(x.letter)));});};
+ useLessonResume({lesson:day,kind:'letters',state:{queue,at,missed:[...missed.current]},started:at>0,off:Boolean(journey),valid:validSaved,say:t,
+  restore:d=>{missed.current=new Set(d.missed);setQueue(d.queue);setAt(d.at);}});
  // After any move to a new step (automatic or not) put focus on its prompt, so keyboard and screen-reader users start there.
  useEffect(()=>{if(at>0)stepRef.current?.querySelector<HTMLElement>('.il-prompt')?.focus();},[at]);
  const record=(o:Outcome)=>{const g=getLetter(o.letter).glyph;journey?.log({kind:'letter',glyph:g,clean:o.wrong+o.hints===0});setProgress(p=>({...p,skills:recordAttempt(p.skills,`letter:${g}`,{kind:o.kind,wrong:o.wrong,hints:o.hints},localDate())}));

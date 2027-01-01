@@ -25,7 +25,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         runtimeCaching: [
-          { urlPattern: ({request,url}) => request.mode === 'navigate' && !url.pathname.startsWith('/~oauth'), handler: 'NetworkFirst', options: {cacheName: 'alif-pages', networkTimeoutSeconds: 4, cacheableResponse: {statuses:[200]}} },
+          { urlPattern: ({request,url}) => request.mode === 'navigate' && !url.pathname.startsWith('/~oauth'), handler: 'NetworkFirst', options: {cacheName: 'alif-pages', networkTimeoutSeconds: 4, cacheableResponse: {statuses:[200]}, plugins: [{handlerDidError: async () => caches.match('/offline.html', {ignoreSearch: true})}]} }, // a page never opened shows Alif's offline page, not the browser's error
           { urlPattern: ({url}) => url.origin === self.location.origin && /\/assets\/.*[-.][a-zA-Z0-9_-]{8,}\./.test(url.pathname), handler: 'CacheFirst', options: {cacheName:'alif-assets', expiration:{maxEntries:100,maxAgeSeconds:2592000}} },
           // Narration library: kept once played or prewarmed, so opened lessons work offline.
           { urlPattern: ({url}) => url.origin === self.location.origin && url.pathname.startsWith('/audio/'), handler: 'CacheFirst', options: {cacheName:'alif-audio', rangeRequests:true, cacheableResponse:{statuses:[200]}, expiration:{maxEntries:1500}} },
@@ -34,6 +34,8 @@ export default defineConfig({
       },
     })],
   },
+  // Pinned: nitro otherwise stamps the build day, which Workers runtimes one day behind refuse.
+  nitro: { compatibilityDate: '2026-12-01' } as { preset?: string }, // forwarded to nitro as is; the wrapper's type lists only some keys
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
