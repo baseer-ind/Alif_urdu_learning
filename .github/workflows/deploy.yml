@@ -54,12 +54,41 @@ jobs:
           bunx wrangler d1 execute "$db" --remote --config .output/server/wrangler.json \
             --command "CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, kind))" > /dev/null
           echo "Usage database bound"
+      # Optional accounts (free D1 database). Without it the app works as before and the account page says accounts are unavailable.
+      - name: Prepare accounts database
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          db=alif-accounts
+          find_id() { bunx wrangler d1 list --json | jq -r --arg n "$db" '.[] | select(.name == $n) | .uuid'; }
+          id=$(find_id)
+          if [ -z "$id" ]; then bunx wrangler d1 create "$db" > /dev/null; id=$(find_id); fi
+          [ -n "$id" ]
+          jq --arg id "$id" --arg n "$db" '.d1_databases = ((.d1_databases // []) + [{binding: "ACCOUNTS", database_name: $n, database_id: $id}])' \
+            .output/server/wrangler.json > wrangler.tmp && mv wrangler.tmp .output/server/wrangler.json
+          bunx wrangler d1 execute "$db" --remote --config .output/server/wrangler.json --file db/accounts.sql > /dev/null
+          echo "Accounts database bound"
       - name: Deploy Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bunx wrangler deploy --config .output/server/wrangler.json
       # Public address. Attached only when the arusa.app zone is on this Cloudflare account and the token
       # may manage it; otherwise the Worker stays live on workers.dev and this step says what is missing.
+      # Sign-in keys, copied from repository secrets only when present (never printed). Missing keys just hide that sign-in option.
+      - name: Account sign-in keys
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+        run: |
+          set -uo pipefail
+          for name in RESEND_API_KEY GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET; do
+            if [ -n "${!name:-}" ]; then printf '%s' "${!name}" | tr -d '[:space:]' | bunx wrangler secret put "$name" --config .output/server/wrangler.json > /dev/null && echo "$name installed"; else echo "$name not provided"; fi
+          done
       - name: Attach alif.arusa.app
         continue-on-error: true
         env:
@@ -85,6 +114,9 @@ jobs:
             for i in 1 2 3 4 5 6; do code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/") && [ "$code" = 200 ] && break; sleep 10; done
             tts=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"text":"سلام"}' "https://$host/api/public/urdu-tts")
             echo "$host: home $code, cloud speech $tts (503 expected)"
+          done
+          echo "Accounts: $(curl -s https://alif.arusa.app/api/account | jq -c .status)"
+          for host in alif.arusa.app; do :
           done
       # Production makes no paid Google calls: no speech keys are copied to it, and its speech routes
       # refuse every request (no PREVIEW_ACCESS_CODE). Narration comes from the static audio library.
