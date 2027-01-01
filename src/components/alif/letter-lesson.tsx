@@ -81,7 +81,7 @@ export function LetterLesson({day,indices}:{day:number;indices:number[]}){
  if(done!==null)return <LessonSummary day={day} indices={indices} earned={done} missed={missed.current}/>;
  const task=queue[at]!;
  return <div className={`lesson-container il ${child?'il-child':'il-adult'}`}>
-  <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}><ArrowLeft/></Link></Button>
+  <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}>{journey?.home?<Link to="/"><ArrowLeft/></Link>:<Link to="/day/$n" params={{n:String(planDayOfLesson(day))}}><ArrowLeft/></Link>}</Button>
    <div className="progress-track" role="progressbar" aria-label={t(lessonCopy.progress)} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}><span className="lesson-progress" style={{width:`${Math.round(at/queue.length*100)}%`}}/></div>
    <button type="button" className="auto-toggle" aria-pressed={auto} onClick={toggleAuto} aria-label={t(lessonCopy.auto)} title={t(lessonCopy.auto)}>{auto?<Pause size={16} aria-hidden="true"/>:<Play size={16} aria-hidden="true"/>}<span>{t(lessonCopy.auto)}</span></button></div>
   {day===1&&at===0&&<FirstLessonTip/>}

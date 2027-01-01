@@ -4,7 +4,8 @@ import type {BuildWord} from './joining';
 // Set only inside the letters journey: the one set of letters and words every stage uses,
 // where a finished stage goes, and a log of what the learner actually tried (for the summary).
 export type JourneyAttempt={kind:'letter'|'guided'|'recall'|'trace'|'write'|'look';glyph:string;clean:boolean};
-export type Journey={letters:string[];words:BuildWord[];next:{label:string;go:()=>void};log:(a:JourneyAttempt)=>void};
+// home: the lesson's back arrow leads to the public site (the sample lesson), not to the day plan.
+export type Journey={letters:string[];words:BuildWord[];next:{label:string;go:()=>void};log:(a:JourneyAttempt)=>void;home?:boolean};
 export const JourneyContext=createContext<Journey|null>(null);
 
 // Where the learner is, which stages they actually completed, and what they tried.

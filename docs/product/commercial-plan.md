@@ -128,3 +128,29 @@ Provisionally approved: **₹149/month and ₹999/year**, subject to product val
 3. A real test of sign-in, sync and deletion on the owner's own devices.
 4. Original stories commissioned and reviewed, or feature 5 removed from the offer.
 5. Switch `BILLING_MODE` to `live` only after items 1–4 are done.
+
+## 9. Server-side premium enforcement and sandbox runbook (January 2027)
+
+**Enforcement:**
+- **One server check for paid content.** `premiumUser(request)` in `billing.server.ts` decides from the signed-in account's Razorpay-confirmed payment records, never from the browser.
+- **Where paid content lives:** in the `plus_content` database table, not in the code. The repository is public, so anything committed would be readable by everyone.
+- **What `/api/plus` serves:** only items that are published *and* have a native-speaker reviewer recorded.
+- **Who gets it:**
+  - signed out: 401;
+  - registered but not paying: 403;
+  - paying member: 200, never cached;
+  - after a full refund, or with a subscription from the other mode (test vs live): 403 at once.
+- **Tested:** 9 checks pass against a local copy of the site (`plusapi.mjs` in the session scratchpad).
+- **Still browser-gated, by design:** the current Plus tools only rearrange the learner's own data on their device, so there is nothing on the server to protect.
+- **To publish an original story:** insert it with `published = 1` and `reviewed_by` set, using `wrangler d1 execute alif-accounts --remote`.
+
+**Sandbox lifecycle runbook:** the owner runs this once the test keys are set. Real payments stay off.
+1. Set these GitHub secrets: `BILLING_MODE=test`, `RAZORPAY_KEY_ID` (a `rzp_test_` key), `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `ADMIN_EMAILS` (your email). Then re-run the deploy.
+2. In the Razorpay test dashboard, add the webhook `https://alif.arusa.app/api/billing/webhook` with these events: subscription.activated, subscription.charged, subscription.pending, subscription.halted, subscription.cancelled, subscription.completed, payment.captured, payment.failed, refund.processed.
+3. Signed in as the admin, open `/premium`, choose monthly and pay with a Razorpay test card or UPI `success@razorpay`. Expected: "Welcome to Alif Plus", the `/plus` tools unlock, and a payment with a receipt appears on `/account`.
+4. Tap checkout twice in two tabs. Expected: only one subscription in the Razorpay dashboard.
+5. Cancel on `/account`. Expected: "Ends on …", with Plus kept until then.
+6. Refund the payment in the Razorpay dashboard. Expected: Plus removed, and the admin page shows the refund.
+7. Resend a webhook from the dashboard. Expected: nothing changes, because duplicate events are ignored.
+8. On `/admin`, press "Check all subscriptions with Razorpay". Expected: no failures.
+9. Record the results in this file before anyone asks for live keys.

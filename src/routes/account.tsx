@@ -24,7 +24,7 @@ function AccountPage(){
   {!acc.status?<p className="account-note">…</p>:acc.user?<SignedIn onRemoved={()=>setRemoved(true)}/>:!acc.status.ready||(!acc.status.email&&!acc.status.google)?<p className="account-note"><CloudOff size={18} aria-hidden="true"/> {t(c.unavailable)}</p>
    :needGate?<div className="guardian-note"><ShieldCheck size={22} aria-hidden="true"/><div><p>{t(c.guardian)}</p><p className="account-small">{t(c.adultOnly)}</p><ParentGate label={c.grownUp} onPass={()=>setPassed(true)}/></div></div>
    :<SignIn {...(search.error?{error:search.error}:{})}/>}
-  {!acc.user&&<Link to="/" className="account-guest">{t(c.guest)}<ArrowRight size={15} aria-hidden="true"/></Link>}
+  {!acc.user&&<Link to="/learn" className="account-guest">{t(c.guest)}<ArrowRight size={15} aria-hidden="true"/></Link>}
  </div>;
 }
 
@@ -50,7 +50,7 @@ function SignedIn({onRemoved}:{onRemoved:()=>void}){
  const{t,progress}=useProgress();const acc=useAccount();const[confirm,setConfirm]=useState(false);const[busy,setBusy]=useState(false);
  return <><section className="account-card account-summary" aria-labelledby="acc-learning"><h2 id="acc-learning">{t(c.yourLearning)}</h2>
   <dl className="account-stats"><div><dt>{t(c.lessonsDone)}</dt><dd>{progress.completed.length}<small> / {curriculum.length}</small></dd></div><div><dt>{t(copy.streak)}</dt><dd>{streak(progress.dates)}</dd></div><div><dt>XP</dt><dd>{progress.xp}</dd></div><div><dt>{t(c.daysLearned)}</dt><dd>{progress.dates.length}</dd></div></dl>
-  <Link to="/" className="account-guest">{t(c.continueLearning)}<ArrowRight size={15} aria-hidden="true"/></Link></section>
+  <Link to="/learn" className="account-guest">{t(c.continueLearning)}<ArrowRight size={15} aria-hidden="true"/></Link></section>
   <PlanCard/>
   <div className="account-card">
   <p className="account-who">{t(c.signedInAs)} <strong><bdi dir="ltr">{acc.user!.email}</bdi></strong></p>

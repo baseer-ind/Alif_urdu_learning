@@ -23,7 +23,7 @@ function Session(){const{progress,setProgress,t}=useProgress();const nav=useNavi
  // Nothing due: offer a challenge on nearly-mastered items instead of an empty page.
  const[{items,challenge}]=useState(()=>{const fit=(q:ReturnType<typeof revisionQueue>)=>q.filter(x=>isLetter(x.item)||x.item.main.length<=60).slice(0,personaOf(progress.learner).session).map(x=>x.item);
   const due=fit(revisionQueue(progress.skills,localDate()));return due.length?{items:due,challenge:false}:{items:fit(challengeQueue(progress.skills,localDate())),challenge:true};});
- const home=()=>void nav({to:'/'});
+ const home=()=>void nav({to:'/learn'});
  if(!items.length)return <div className="onboarding"><Mascot/><PageTitle title={t(T.none)} subtitle={t(T.noneSub)}/><Button asChild variant="learn" size="lg"><Link to="/day/$n" params={{n:String(today)}}>{t(T.today)}</Link></Button></div>;
  return <ReviewSession items={items} title={challenge?T.challenge:T.title} subtitle={challenge?T.challengeSub:T.sub} onExit={home} finished={(n,first)=><Finished title={`${t(challenge?T.challenge:T.title)} · ${t(planCopy.done)}`} detail={`${first} / ${n} ${t(planCopy.firstTry)}`} action={t(copy.continue)} earn={()=>setProgress(p=>awardDayTask(p,`revise:${localDate()}`,20))} onDone={()=>{void nav({to:'/day/$n',params:{n:String(today)}});}}/>}/>;
 }

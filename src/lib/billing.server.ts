@@ -220,3 +220,23 @@ export async function adminStats(now = Date.now()) {
     attention: await one("SELECT COALESCE(SUM(status = 'duplicate' AND refunded < amount), 0) AS duplicatesUnrefunded FROM payments"),
   };
 }
+
+// The server-side premium check. Every paid feature that the server serves goes through this; the browser's own
+// check only decides what to show. Tier comes from status(), i.e. from Razorpay-confirmed payment records.
+export async function premiumUser(request: Request): Promise<{user: {id: string; email: string}} | {error: Response}> {
+  const a = await import('@/lib/account.server');
+  const user = accountsDb() ? await a.currentUser(request) : null;
+  if (!user) return {error: json({error: 'Sign in first.'}, 401, {'cache-control': 'no-store'})};
+  if ((await status(user.id, user.email)).tier !== 'premium') return {error: json({error: 'This is part of Alif Plus.'}, 403, {'cache-control': 'no-store'})};
+  return {user};
+}
+export async function plusContent(id: string | null) {
+  const db = accountsDb()!;
+  const live = 'published = 1 AND reviewed_by IS NOT NULL';
+  if (id) {
+    const item = await db.prepare(`SELECT id, kind, title, body FROM plus_content WHERE id = ? AND ${live}`).bind(id.slice(0, 80)).first<{id: string; kind: string; title: string; body: string}>();
+    return item ? json({...item, body: JSON.parse(item.body) as unknown}, 200, {'cache-control': 'private, no-store'}) : json({error: 'Not found.'}, 404, {'cache-control': 'no-store'});
+  }
+  const list = await db.prepare(`SELECT id, kind, title FROM plus_content WHERE ${live} ORDER BY created_at DESC LIMIT 200`).all();
+  return json({items: list.results}, 200, {'cache-control': 'private, no-store'});
+}

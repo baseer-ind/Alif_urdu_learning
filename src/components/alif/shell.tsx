@@ -31,24 +31,26 @@ export const learnerCopy:Record<Learner,{name:ReturnType<typeof text>;sub:Return
 export function LearnerChoice({value,onChange}:{value:Learner|undefined;onChange:(v:Learner)=>void}){const{t}=useProgress();
  return <div className="choice-list" role="radiogroup" aria-label={t(shellCopy.who)}>{(['child','teen','adult'] as const).map(id=><button key={id} type="button" role="radio" aria-checked={value===id} className={`choice-card ${value===id?'selected':''}`} onClick={()=>onChange(id)}><span className={`choice-art ${id}`} aria-hidden="true">{id==='child'?<img className="mascot" src={mascot} alt="" width={768} height={768}/>:<BookOpen size={24}/>}</span><span className="choice-text"><strong>{t(learnerCopy[id].name)}</strong><small>{t(learnerCopy[id].sub)}</small></span><span className="choice-tick" aria-hidden="true">{value===id&&<Check size={16}/>}</span></button>)}</div>;}
 export function Mascot({className=''}:{className?:string}){return <img className={`mascot ${className}`} src={mascot} alt="Alif" width={400} height={400}/>;}
-export function Logo(){return <Link to="/" className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>;}
+export function Logo(){return <Link to="/learn" className="brand" dir="ltr"><span lang="ur" className="brand-mark urdu">ا</span><span>alif<span className="brand-dot">.</span></span></Link>;}
 export function Shell({children}:{children:ReactNode}){
  const {progress,t,language,setProgress,ready,storageOk}=useProgress();const path=useRouterState({select:s=>s.location.pathname});
  // Until onboarding is finished, every page but the welcome steps (and privacy, feedback, review tools) leads back to them;
  // the level check opens only once the earlier steps are answered.
  const navigate=useNavigate();
- useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/welcome'||path==='/privacy'||path==='/terms'||path==='/admin'||path==='/account'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
+ useEffect(()=>{if(!ready||!needsOnboarding(progress))return;const open=path==='/'||path==='/try'||path==='/welcome'||path==='/privacy'||path==='/terms'||path==='/admin'||path==='/account'||path==='/feedback'||path.startsWith('/review')||(path==='/placement'&&firstOpenStep(progress)===3);if(!open)void navigate({to:'/welcome',replace:true});},[ready,progress,path,navigate]);
 const [offline,setOffline]=useState(false);const [settings,setSettings]=useState(false);
  useEffect(()=>{const update=()=>setOffline(!navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
+ // The public website at / has its own header and footer; the app's navigation starts at /learn.
+ if(path==='/')return <>{children}</>;
  // The approved four destinations, the same on every screen size. Read aloud, writing and revision live in
  // Practise; progress, rewards, certificate and settings live in Me. Nothing is more than two taps away.
- const nav=[{to:'/' as const,label:copy.learn,icon:BookOpen},{to:'/practice' as const,label:practiceCopy.tab,icon:Dumbbell},{to:'/stories' as const,label:storyCopy.stories,icon:BookOpenText},{to:'/profile' as const,label:copy.profile,icon:UserRound}];
+ const nav=[{to:'/learn' as const,label:copy.learn,icon:BookOpen},{to:'/practice' as const,label:practiceCopy.tab,icon:Dumbbell},{to:'/stories' as const,label:storyCopy.stories,icon:BookOpenText},{to:'/profile' as const,label:copy.profile,icon:UserRound}];
  const tabs=nav;
- const section=(p:string)=>p==='/practice'||p==='/read'||p==='/writing'?'/practice':p==='/stories'||p.startsWith('/story/')?'/stories':p==='/profile'||p==='/rewards'||p==='/certificate'?'/profile':p==='/privacy'?'':'/';
+ const section=(p:string)=>p==='/practice'||p==='/read'||p==='/writing'?'/practice':p==='/stories'||p.startsWith('/story/')?'/stories':p==='/profile'||p==='/rewards'||p==='/certificate'?'/profile':p==='/privacy'?'':'/learn';
  const isActive=(to:string)=>section(path)===to;
- const target=(to:(typeof nav)[number]['to'])=>!progress.language&&to!=='/'?'/welcome' as const:to;
+ const target=(to:(typeof nav)[number]['to'])=>!progress.language&&to!=='/learn'?'/welcome' as const:to;
  // Focus mode: inside a lesson the tab bar steps aside; the lesson has its own exit.
- const focus=path.startsWith('/lesson/')||path==='/welcome'||path==='/placement';
+ const focus=path.startsWith('/lesson/')||path==='/try'||path==='/welcome'||path==='/placement';
  const learner:Learner=progress.learner??'child';const current=languages.find(l=>l.id===language);
  return <div className="app-shell" lang={language} dir={language==='ar'||language==='ur'?'rtl':'ltr'} data-learner={learner} data-focus={focus?'':undefined}>
   <a href="#main" className="skip-link">{t(shellCopy.skip)}</a>

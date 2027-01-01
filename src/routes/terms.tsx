@@ -16,6 +16,6 @@ function Terms(){
   <section className="legal-section"><h2>No warranty</h2><p>Alif is provided “as is” and “as available”. We work to keep it running and your progress safe, but we cannot promise it will always be available, error-free or that progress can never be lost; keeping an account or using the backup in My profile reduces that risk. To the extent the law allows, we are not liable for indirect or consequential loss arising from your use of Alif. Nothing in these terms limits any rights you have under the law that cannot be limited.</p></section>
   <section className="legal-section"><h2>Changes &amp; contact</h2><p>If these terms change, the date above will be updated, and for important changes we will show a notice in the app. Continuing to use Alif after a change means you accept the new terms. Questions can be sent to <a href="mailto:privacy@arusa.app"><strong>privacy@arusa.app</strong></a>.</p></section>
   <p className="legal-lead">See also the <Link to="/privacy"><strong>Privacy Policy</strong></Link>.</p>
-  <Button asChild variant="learn"><Link to="/"><ArrowLeft/>Back to learning</Link></Button>
+  <Button asChild variant="learn"><Link to="/learn"><ArrowLeft/>Back to learning</Link></Button>
  </div>;
 }

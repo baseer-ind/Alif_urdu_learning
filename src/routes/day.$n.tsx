@@ -36,7 +36,7 @@ function DaySwitch({day}:{day:number}){
  // Fetch narration for today's practice only once the day is open.
  useEffect(()=>{if(open&&d)void Promise.resolve().then(()=>prewarmUrduAudio(d.activities.flatMap(a=>'items' in a?a.items.map(it=>it.main):a.kind==='story'?storyCheckSentences(a.id).map(s=>s.urdu):[]))).catch(()=>{});},[open,d]);
  useEffect(()=>{const pop=()=>setView({kind:'overview'});window.addEventListener('popstate',pop);return ()=>window.removeEventListener('popstate',pop);},[]);
- if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/>{progress.language&&d?<Button asChild variant="learn"><Link to="/day/$n" params={{n:String(currentDay(progress))}}>{t(planCopy.dayOf(currentDay(progress)))}<ArrowRight/></Link></Button>:<Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/'}>{t(copy.back)}<ArrowLeft/></Link></Button>}</div>;
+ if(!progress.language||!d||!open)return <div className="onboarding"><Mascot/><PageTitle title={t(!progress.language?copy.languageTitle:planCopy.locked)}/>{progress.language&&d?<Button asChild variant="learn"><Link to="/day/$n" params={{n:String(currentDay(progress))}}>{t(planCopy.dayOf(currentDay(progress)))}<ArrowRight/></Link></Button>:<Button asChild variant="learn"><Link to={!progress.language?'/welcome':'/learn'}>{t(copy.back)}<ArrowLeft/></Link></Button>}</div>;
  // Each activity sits on its own history entry: the browser or phone back button returns to the day, not past it.
  const openView=(v:View)=>{window.history.pushState({...window.history.state,alifActivity:true},'');setView(v);};
  const back=()=>{if(window.history.state?.alifActivity)window.history.back();else setView({kind:'overview'});};
@@ -67,7 +67,7 @@ function Overview({d,onOpen}:{d:PlanDay;onOpen:(v:View)=>void}){
  const[celebrated,setCelebrated]=useState(complete);
  useEffect(()=>{if(complete&&!celebrated){setCelebrated(true);void celebrate();}},[complete,celebrated]);
  return <div className="lesson-container plan-day">
-  <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/"><ArrowLeft/></Link></Button><div className="progress-track"><span style={{width:`${Math.round(d.day/planDays*100)}%`}}/></div><strong>{d.day} / {planDays}</strong></div>
+  <div className="lesson-top"><Button asChild variant="ghost" size="icon" aria-label={t(copy.back)}><Link to="/learn"><ArrowLeft/></Link></Button><div className="progress-track"><span style={{width:`${Math.round(d.day/planDays*100)}%`}}/></div><strong>{d.day} / {planDays}</strong></div>
   <div className="plan-part-tag">{t(partInfo[d.part].title)}</div>
   <PageTitle title={t(planCopy.dayOf(d.day))} subtitle={t(dayTitle(d))}/>
   {!complete&&!personaOf(progress.learner).child&&testOutItems(d.day).length>=4&&<button type="button" className="test-out" onClick={()=>onOpen({kind:'testout'})}><FastForward size={16} aria-hidden="true"/><span><strong>{t(planCopy.testOutCta)}</strong><small>{t(planCopy.testOutSub)}</small></span></button>}
