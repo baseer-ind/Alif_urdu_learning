@@ -6,13 +6,13 @@ Follows ARUSA Product Standards §7:
 
 **What the testing below is, and is not:**
 - "Functionally verified" means tested in real Chromium browsers (Playwright), using emulated phone, tablet, desktop and landscape screens, against a local Worker and, where noted, production.
-- Checked on a **physical** phone by the owner so far: story Read along, and the look of the redesigned website. Nothing else below is claimed as device-verified, even where code is deployed.
+- Checked on a **physical** phone by the owner so far: story Read along, and the redesigned website (owner's words: "Looks good"). Nothing else below is claimed as device-verified, even where code is deployed.
 
 Last updated: 2027-01-01 (after PR 39).
 
 | Feature | Highest stage honestly reached | Evidence | Still needed |
 |---|---|---|---|
-| Public website at `/` (redesign, PR 39) | Deployed · **viewed on the owner's phone** | Journey checks (including the showcase tabs and arrow keys) and 30 language checks pass live; axe clean; the owner checked its look on a phone and approved it | Other phones and tablets; a full tap-through on a device |
+| Public website at `/` (redesign, PR 39) | Deployed · **viewed on the owner's phone** | Journey checks (including the showcase tabs and arrow keys) and 30 language checks pass live; axe clean; the owner viewed it on a phone and said "Looks good" (feedback on the look, not formal approval of every feature) | Other phones and tablets; a full tap-through on a device |
 | Sample lesson `/try` (no sign-up, nothing saved) | Deployed · device verification pending | Journey checks: no onboarding, no progress or XP written, back arrow returns to the website | Physical devices |
 | Free guest course, `/learn` dashboard, 62 lessons, stories, revision, writing | Deployed · device verification pending | 20 onboarding scenarios pass live; 386 unit tests | Physical devices; educational effectiveness not claimed |
 | Onboarding and level check | Deployed · device verification pending | Scenario suite, live | Physical devices |

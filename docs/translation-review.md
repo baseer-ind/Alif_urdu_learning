@@ -19,7 +19,7 @@ The public website (`src/lib/site-copy.ts`) is written in English and drafted in
 
 ## Added with the redesign (2027-01-01)
 New sentences, also drafts:
-- the second half of the headline ("in your own language");
+- the official headline "Learn to read and write Urdu, one day at a time." and the supporting line "Learn at your own pace, with guidance in your preferred language." (owner-chosen wording; only the translations need review);
 - the three audience chips;
 - the "From lesson 1" word card. Its Urdu gloss for انار is "ایک پھل". Please confirm or replace it.
 - "What you'll be able to do" and its three cards;
