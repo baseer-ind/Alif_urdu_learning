@@ -24,7 +24,7 @@ type Choice = 'original' | 'candidate' | 'neither';
 type Mark = ReviewMark;
 type Candidate = {key: string; say: string; voice: string; file: string};
 type Row = {text: string; normal?: Item; slow?: Item; sources: string[]; kind: string; priority: number; candidate?: Candidate; line?: string};
-const notes = candidateNotes as Record<string, {note?: string; check?: string; lines?: string[]}>;
+const notes = candidateNotes as Record<string, {note?: string; check?: string; lines?: string[]; recording?: string}>;
 // Committed review (survives new devices and cleared storage) under this device's newer marks.
 const marks = (): Record<string, Mark> => ({...(committedReview as Record<string, Mark>), ...readReview()});
 const marked = /[\u064B-\u065F\u0670]/;
@@ -94,7 +94,11 @@ export function AudioReview() {
   }, [items, candidates]);
 
   const save = (text: string, change: Partial<Mark>) => setState(s => {
-    const next = {...s, [text]: {status: 'pending' as Status, ...s[text], ...change}};
+    const merged: Mark = {status: 'pending' as Status, ...s[text], ...change};
+    // A mark other than Correct cancels an earlier Original/Candidate pick, so a recording can never be
+    // both rejected and approved (a later Incorrect used to keep the candidate and export it).
+    if (change.status && change.status !== 'correct' && !change.choice) delete merged.choice;
+    const next = {...s, [text]: merged};
     writeReview(next);
     return next;
   });
@@ -109,7 +113,7 @@ export function AudioReview() {
   };
   // Chosen candidates become overrides (same files, nothing regenerated); typed corrections become new ones.
   const corrections = () => Object.fromEntries([
-    ...rows.filter(r => r.candidate && state[r.text]?.choice === 'candidate').flatMap(r => (notes[r.candidate!.key]?.lines?.map(l => `${r.text.split(' → ')[0]}@${l}`) ?? [r.candidate!.key]).map(k => [k, {say: r.candidate!.say, ...(r.candidate!.voice !== defaultUrduVoice ? {voice: r.candidate!.voice} : {})}])),
+    ...rows.filter(r => r.candidate && state[r.text]?.choice === 'candidate' && state[r.text]?.status === 'correct').flatMap(r => (notes[r.candidate!.key]?.lines?.map(l => `${r.text.split(' → ')[0]}@${l}`) ?? [r.candidate!.key]).map(k => [k, notes[r.candidate!.key]?.recording ? {recording: notes[r.candidate!.key]!.recording} : {say: r.candidate!.say, ...(r.candidate!.voice !== defaultUrduVoice ? {voice: r.candidate!.voice} : {})}])),
     ...Object.entries(state).filter(([, m]) => m.status === 'incorrect' && m.say?.trim()).map(([text, m]) => [text, {say: m.say!.trim(), ...(m.note ? {note: m.note} : {})}]),
   ]);
   const exportCorrections = () => download('pronunciation-overrides.json', corrections());

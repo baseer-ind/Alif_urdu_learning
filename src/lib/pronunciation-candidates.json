@@ -665,5 +665,13 @@
   ],
   "voice": "ur-IN-Chirp3-HD-Charon",
   "round": 2
+ },
+ "اٹھ": {
+  "recording": "f06a539ab4aa2f48ffc4efa866d27b0dac30213e6c46e20ffe9892668ff4c3d3.mp3",
+  "note": "Reuses the existing اُٹھ recording (marked correct in the owner review); no new audio."
+ },
+ "منڈیر": {
+  "recording": "329d78abca8d41b731d2e2ad8458248d10b5bc60ff3eee9910948faa94955e65.mp3",
+  "note": "Reuses the existing مُنڈیر recording (not yet reviewed itself); no new audio."
  }
 }

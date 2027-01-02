@@ -18,32 +18,36 @@
   "choice": "candidate"
  },
  "ٹ": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "ج": {
   "status": "correct",
   "choice": "candidate"
  },
  "چ": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "ح": {
   "status": "correct",
   "choice": "original"
  },
  "خ": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "د": {
   "status": "correct",
   "choice": "candidate"
  },
  "ذ": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "ڈ": {
   "status": "correct",
@@ -62,8 +66,9 @@
   "choice": "candidate"
  },
  "ژ": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "س": {
   "status": "correct",
@@ -78,8 +83,9 @@
   "choice": "candidate"
  },
  "ض": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "ط": {
   "status": "correct",
@@ -479,7 +485,8 @@
   "status": "incorrect"
  },
  "ڈبہ": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "رات": {
   "status": "correct"
@@ -581,13 +588,15 @@
   "status": "correct"
  },
  "شہر": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "شور": {
   "status": "correct"
  },
  "شیر": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "صاف": {
   "status": "correct"
@@ -839,7 +848,8 @@
   "status": "correct"
  },
  "ہاں": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "ہر": {
   "status": "correct"
@@ -890,7 +900,8 @@
   "status": "correct"
  },
  "یاد": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "یہ": {
   "status": "incorrect"

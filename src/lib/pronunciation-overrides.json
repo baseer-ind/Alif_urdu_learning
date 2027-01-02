@@ -103,5 +103,47 @@
  },
  "منزل": {
   "say": "مَنزِل"
+ },
+ "ٹ": {
+  "say": "ٹے",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "چ": {
+  "say": "چے",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "خ": {
+  "say": "خے",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "ذ": {
+  "say": "ذال",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "ژ": {
+  "say": "ژے",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "ض": {
+  "say": "ضُواد",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "ڈبہ": {
+  "say": "ڈِبّہ"
+ },
+ "شہر": {
+  "say": "شَہر"
+ },
+ "شیر": {
+  "say": "شیر",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "ہاں": {
+  "say": "ہاں",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "یاد": {
+  "say": "یاد",
+  "voice": "ur-IN-Chirp3-HD-Charon"
  }
 }
