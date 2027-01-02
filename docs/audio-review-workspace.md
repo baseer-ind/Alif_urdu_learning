@@ -9,4 +9,5 @@ Approvals ship in separate pull requests cut from `main`; `main` is then merged 
 | Date | Step | Result |
 |---|---|---|
 | 2027-01-02 | Beginner review (14) | 11 approved and live; ہ, سیب, با held |
-| open | Remaining held (64) | 61 with round-2 candidates, اٹھ and منڈیر with reused recordings, ادھر and ابا need a native speaker |
+| 2027-01-02 | Beginner review, second export | ہ, با, سیب approved and live: all 14 done |
+| open | Remaining held (64) | 60 with round-2 candidates, اٹھ and منڈیر with reused recordings, ادھر and ابا need a native speaker |
