@@ -144,7 +144,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ProgressProvider><AccountProvider><Shell><Outlet /></Shell></AccountProvider><Toaster position="bottom-center" /><ReportPronunciation /></ProgressProvider>
+      <ProgressProvider><AccountProvider><Shell><Outlet /></Shell></AccountProvider><Toaster position="top-center" offset={76} mobileOffset={{top:72}} /><ReportPronunciation /></ProgressProvider>
     </QueryClientProvider>
   );
 }
