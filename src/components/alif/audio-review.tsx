@@ -4,7 +4,7 @@
 // Prepared candidates (pronunciation-candidates.json) play beside the original; only the
 // reviewer's choice puts one into the exported overrides. Nothing is approved automatically.
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Download, Play, Upload} from 'lucide-react';
+import {Copy, Download, Play, Upload} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {accessHeaders} from '@/lib/review';
@@ -15,6 +15,7 @@ import {stories} from '@/lib/stories';
 import {defaultUrduVoice, spokenWords} from '@/lib/urdu-tts-content';
 import candidateNotes from '@/lib/pronunciation-candidates.json';
 import committedReview from '@/lib/pronunciation-review.json';
+import backlog from '@/lib/pronunciation-backlog.json';
 import {readReview, writeReview, type ReviewMark} from '@/lib/pronunciation-report';
 
 type Item = {text: string; rate: number; file: string; say?: string; voice?: string};
@@ -43,6 +44,10 @@ function sourcesOf() {
   return map;
 }
 
+// Held recordings (marked wrong, not played) that learners meet in the letter lessons 1-22: reviewed first.
+const beginnerTexts = new Set(curriculum.slice(0, 22).flatMap(d => d.kind === 'letters' ? d.letters.flatMap(n => [letters[n]!.glyph, letters[n]!.word]) : d.items.flatMap(it => [it.main, ...(it.parts ?? []), ...normalizeWords(it.main)])));
+const held = new Set(backlog.map(b => b.key));
+const beginnerHeld = new Set(backlog.map(b => b.key).filter(k => beginnerTexts.has(k)));
 export function AudioReview() {
   const [access, setAccess] = useState<'checking' | 'ok' | 'denied'>('checking');
   const [items, setItems] = useState<Item[]>([]);
@@ -50,7 +55,7 @@ export function AudioReview() {
   const [error, setError] = useState('');
   const [state, setState] = useState<Record<string, Mark>>({});
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<Status | 'all' | 'candidates'>('candidates');
+  const [filter, setFilter] = useState<Status | 'all' | 'candidates' | 'beginner' | 'held'>('beginner');
   const [shown, setShown] = useState(40);
   const audio = useRef<HTMLAudioElement | null>(null);
 
@@ -95,7 +100,7 @@ export function AudioReview() {
   });
   const statusOf = (text: string): Status => state[text]?.status ?? 'pending';
   const q = query.trim().toLowerCase();
-  const visible = rows.filter(r => (filter === 'all' || (filter === 'candidates' ? !!r.candidate : statusOf(r.text) === filter)) && (!q || r.text.includes(query.trim()) || r.sources.some(s => s.toLowerCase().includes(q)) || r.kind.toLowerCase().includes(q)));
+  const visible = rows.filter(r => (filter === 'all' || (filter === 'beginner' ? beginnerHeld.has(r.text) : filter === 'held' ? held.has(r.text) : filter === 'candidates' ? !!r.candidate : statusOf(r.text) === filter)) && (!q || r.text.includes(query.trim()) || r.sources.some(s => s.toLowerCase().includes(q)) || r.kind.toLowerCase().includes(q)));
   const count = (s: Status) => rows.filter(r => statusOf(r.text) === s).length;
   const play = (file: string) => {const a = audio.current ?? (audio.current = new Audio()); a.src = `${audioLibrary}/${file}`; void a.play().catch(() => setError('This recording could not play.'));};
   const download = (name: string, data: unknown) => {
@@ -103,10 +108,13 @@ export function AudioReview() {
     const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
   };
   // Chosen candidates become overrides (same files, nothing regenerated); typed corrections become new ones.
-  const exportCorrections = () => download('pronunciation-overrides.json', Object.fromEntries([
+  const corrections = () => Object.fromEntries([
     ...rows.filter(r => r.candidate && state[r.text]?.choice === 'candidate').flatMap(r => (notes[r.candidate!.key]?.lines?.map(l => `${r.text.split(' → ')[0]}@${l}`) ?? [r.candidate!.key]).map(k => [k, {say: r.candidate!.say, ...(r.candidate!.voice !== defaultUrduVoice ? {voice: r.candidate!.voice} : {})}])),
     ...Object.entries(state).filter(([, m]) => m.status === 'incorrect' && m.say?.trim()).map(([text, m]) => [text, {say: m.say!.trim(), ...(m.note ? {note: m.note} : {})}]),
-  ]));
+  ]);
+  const exportCorrections = () => download('pronunciation-overrides.json', corrections());
+  // For sending approvals to the developer in chat: the same entries as the export, as text.
+  const copyCorrections = () => navigator.clipboard.writeText(JSON.stringify({overrides: corrections(), held: Object.fromEntries(Object.entries(state).filter(([k]) => held.has(k)))}, null, 1)).then(() => setError(`Copied ${Object.keys(corrections()).length} corrections. Paste them to the developer.`), () => setError('Copying failed; use Export corrections instead.'));
   const choose = (r: Row, choice: Choice) => save(r.text, {choice, status: choice === 'neither' ? 'incorrect' : 'correct'});
   const importReview = (file?: File) => file?.text().then(t => {
     const incoming = JSON.parse(t) as Record<string, Mark>;
@@ -121,10 +129,11 @@ export function AudioReview() {
     {error && <p role="alert" className="audio-review-note">{error}</p>}
     <div className="audio-review-tools">
       <Input type="search" placeholder="Search Urdu, lesson, story or kind" value={query} onChange={e => {setQuery(e.target.value); setShown(40);}} aria-label="Search recordings"/>
-      <select className="native-select" value={filter} onChange={e => {setFilter(e.target.value as Status | 'all' | 'candidates'); setShown(40);}} aria-label="Show">
-        <option value="candidates">With a candidate</option><option value="pending">Pending</option><option value="incorrect">Incorrect</option><option value="correct">Correct</option><option value="all">All</option>
+      <select className="native-select" value={filter} onChange={e => {setFilter(e.target.value as Status | 'all' | 'candidates' | 'beginner' | 'held'); setShown(40);}} aria-label="Show">
+        <option value="beginner">Held: beginner lessons 1–22 ({beginnerHeld.size})</option><option value="held">Held: all ({held.size})</option><option value="candidates">With a candidate</option><option value="pending">Pending</option><option value="incorrect">Incorrect</option><option value="correct">Correct</option><option value="all">All</option>
       </select>
       <Button variant="outline" onClick={exportCorrections}><Download/>Export corrections</Button>
+      <Button variant="outline" onClick={copyCorrections}><Copy/>Copy corrections</Button>
       <Button variant="outline" onClick={() => download('alif-audio-review.json', state)}><Download/>Export review</Button>
       <label className="audio-review-import"><Upload size={16}/>Import review<input type="file" accept="application/json" onChange={e => importReview(e.target.files?.[0])}/></label>
     </div>
