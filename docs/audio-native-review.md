@@ -1,33 +1,37 @@
 # Recordings that need a native Urdu speaker
 
-All 78 recordings below were marked **wrong** by the pronunciation reviewer. Learners never hear them; the app shows the letters and
-its romanisation instead, and no lesson step depends on hearing them (listening tasks, dictation and word building skip them).
+**Status 2027-01-02 (owner review, round 2):** 11 of the 14 beginner recordings were approved and are now played (see below).
+**67** recordings stay held: learners never hear them. The app shows the letters and romanisation instead, and no lesson step
+depends on hearing them (listening tasks, dictation and word building skip them).
 
-**Why none could be fixed from existing audio (checked 2027-01-02):** no recording marked correct or approved says the same thing.
-The only near-matches are the marked forms of اٹھ (اُٹھ) and ادھر (اُدھر / اِدھر), which learners already hear instead, and ادھر is ambiguous.
-Round-2 candidates (another synthetic voice) exist for most items but nobody has reviewed them, so they are **not** used.
+- **63** held items have a round-2 candidate (another synthetic voice, already generated) that has not been judged yet.
+  Reviewing those costs nothing: nothing new is generated.
+- **2** now have a candidate reused from an existing recording, again with no new audio: اٹھ reuses اُٹھ (already marked
+  correct), and منڈیر reuses مُنڈیر (not yet reviewed itself).
+- **2** have no candidate and need a native speaker: ادھر (its only use, «اِدھر اُدھر», has both readings in one line, so one
+  recording cannot fit) and ابا (no existing recording says it).
 
-**What a reviewer does:** open `/review/audio` with a tester code, play the round-2 candidate, pick it or mark "Neither" and type the
-correct reading; or supply a native recording. Each approval lifts the hold for that item with no code change.
+**What a reviewer does:** open `/review/audio` on the review preview with the tester code, play the candidate, then choose
+"Candidate is better", "Original is better" or "Neither is right". Use **Copy corrections** or **Export review** and send it to the
+developer, who commits the approvals; they reach learners after tests and a browser check. Pressing Incorrect after a pick now
+cancels the pick (before 2027-01-02 the pick stayed and could be exported as an approval).
 
-## 1. Beginner: letter lessons 1–22 (fix first) (14)
+## 1. Beginner: letter lessons 1–22
 
-| Text | Say | First lesson | Used in |
-|---|---|---|---|
-| ٹ | ٹے (Ṭe) | 2 | L2 letter, L18, L19 |
-| چ | چے (Che) | 3 | L3 letter, L19 |
-| خ | خے (Khe) | 4 | L4 letter |
-| ڈبہ | as in the lesson | 4 | L4 example |
-| ذ | ذال (Zāl) | 5 | L5 letter |
-| سیب | as in the lesson | 6 | L6 example |
-| ژ | ژے (Zhe) | 6 | L6 letter |
-| شیر | as in the lesson | 7 | L7 example, L29, L47, L57, story:price-of-a-lie, story:price-of-a-lie-full |
-| ض | ضاد (Ẓād) | 7 | L7 letter |
-| ہ | ہے, choṭī he (not the verb "hai") | 12 | L12 letter, L17 |
-| یاد | as in the lesson | 12 | L12 example |
-| شہر | as in the lesson | 17 | L17 |
-| ہاں | as in the lesson | 20 | L20 |
-| با | as in the lesson | 22 | L22 |
+**Approved 2027-01-02 (11), now played:** ٹ ٹے · چ چے · خ خے · ذ ذال · ژ ژے · ض ضُواد (round-2 voice Charon); ڈبہ ڈِبّہ ·
+شہر شَہر (voice Algieba, marks added); شیر · ہاں · یاد (voice Charon). Verified in Chromium: Day 1 lesson 2 plays ٹ from the approved
+file and completes with no "being checked" message.
+
+**Still held (3):**
+
+| Text | Say | First lesson | Used in | Review result |
+|---|---|---|---|---|
+| ہ | ہے, choṭī he (not the verb "hai") | 12 | L12 letter, L17 | Incorrect; the Charon candidate is not approved |
+| سیب | as in the lesson | 6 | L6 example | Incorrect was the last mark, after a candidate pick (the pick was dropped, see above) |
+| با | as in the lesson | 22 | L22 | Incorrect was the last mark, after an "original" pick (the pick was dropped) |
+
+For these three, either the candidate gets a second listen, or a native speaker types the correct reading in the page.
+A native recording also works.
 
 ## 2. Words: lessons 23–33 (13)
 

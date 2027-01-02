@@ -34,7 +34,7 @@ State on 2027-01-01, after PR 37. Alif is public at https://alif.arusa.app as a 
 ## 3. Known limitations (true today, not hidden)
 - **Read-aloud exercise:** if the device lacks Urdu voice typing, the error message mentions Android settings, even on desktop. This needs a device check before the wording changes.
 - **Offline:** Latin text falls back to the system font.
-- **Held recordings:** 78 recordings a reviewer marked wrong are not played (14 of them in letter lessons 1–22, such as the letter ٹ). The lesson shows the letters and romanisation, and no step depends on hearing them. Native review list: `docs/audio-native-review.md`.
+- **Held recordings:** 67 recordings a reviewer marked wrong are not played (3 of them in letter lessons 1–22: ہ, سیب, با; the owner approved the other 11 on 2027-01-02, including ٹ). The lesson shows the letters and romanisation, and no step depends on hearing them. Native review list: `docs/audio-native-review.md`.
 - **Speech recognition:** depends on the browser. Firefox and some iPhones have no Urdu recognition, so Read along falls back to the loudness mode, and the read-aloud exercise may not work there.
 - **No claims made:**
   - educational effectiveness;

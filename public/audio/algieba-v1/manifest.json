@@ -2621,8 +2621,10 @@
   {
    "text": "ٹ",
    "rate": 1,
-   "file": "301be9cc47909bbb822dab4055e3d076d989c7ac7352c64afdc2f43f744986c6.mp3",
-   "bytes": 3456
+   "file": "c7ed3a2184de21dc7f5909dd6768b501fa9c4fdc11fa7b948617e5b93b4ee995.mp3",
+   "bytes": 3552,
+   "say": "ٹے",
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "ٹڈا",
@@ -2862,8 +2864,10 @@
   {
    "text": "چ",
    "rate": 1,
-   "file": "5714080bae1b56c3c5bbd5ed1f495bc5b3c4be9bab153e7d63beca01477d0fa9.mp3",
-   "bytes": 3072
+   "file": "1ddbac6cb2c80484a609c0eb8aea2f6d2d7e4d565022fd90d0e87e7804c1f215.mp3",
+   "bytes": 3936,
+   "say": "چے",
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "چائے",
@@ -3168,8 +3172,10 @@
   {
    "text": "خ",
    "rate": 1,
-   "file": "cca71c0580aee354c4ece5ffeb154f9b840d0f6db372021766a37afa6e08c3a9.mp3",
-   "bytes": 2304
+   "file": "5aa8a9e67baa5d0849079bc64d9ef4a611d5efce883802ff469ff1b4281962f3.mp3",
+   "bytes": 4512,
+   "say": "خے",
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "خانہ",
@@ -3559,8 +3565,10 @@
   {
    "text": "ذ",
    "rate": 1,
-   "file": "fda0f5e827b6972e1d8f02294bd736614be69abef8db33220fb70ac10ace34f2.mp3",
-   "bytes": 2592
+   "file": "5f82c4888ddc8d4536ece000b5b235fb930a8fbe0ad243b301b54ac5d8f221b1.mp3",
+   "bytes": 4416,
+   "say": "ذال",
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "ذرہ",
@@ -3620,8 +3628,9 @@
   {
    "text": "ڈبہ",
    "rate": 1,
-   "file": "55860027b2a00b759c46c46a2d18dfc9c9be1d6383234e898d5b08d7079f3b40.mp3",
-   "bytes": 4704
+   "file": "fc52b89ba015b998c6d3ff6c1ed93d4279ab67f2d1e04ad33ddb7fa228267d1a.mp3",
+   "bytes": 6144,
+   "say": "ڈِبّہ"
   },
   {
    "text": "ڈفلی",
@@ -3845,8 +3854,10 @@
   {
    "text": "ژ",
    "rate": 1,
-   "file": "01ed110f6d2c78b9f9acdf6e17795936bff20a709131c4e750df51cf2abe9817.mp3",
-   "bytes": 2976
+   "file": "033922c17c7eb08487c7fd9d90f2a34c941f0ec49ae8f4e1d445b7faae5af471.mp3",
+   "bytes": 4416,
+   "say": "ژے",
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "ژالہ",
@@ -4195,8 +4206,9 @@
   {
    "text": "شہر",
    "rate": 1,
-   "file": "f7d429b5af0dc3724d52ac0c3fd8c2730767eed6c4775269714a26a417af3078.mp3",
-   "bytes": 5184
+   "file": "7782d8e0c7de295de5edf448bb08816b3d759c44836348df33d7819a01665d82.mp3",
+   "bytes": 3264,
+   "say": "شَہر"
   },
   {
    "text": "شور",
@@ -4207,8 +4219,9 @@
   {
    "text": "شیر",
    "rate": 1,
-   "file": "2a0d7e222316426c17866de45534fe0a6053f448e8b217711986ed6132141929.mp3",
-   "bytes": 3072
+   "file": "0efd73722d598f58047b7f3ba5f6f69b9613da15fdb84339b70448cd8add6e26.mp3",
+   "bytes": 4896,
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "شیر آزاد ہو گیا۔",
@@ -4274,8 +4287,10 @@
   {
    "text": "ض",
    "rate": 1,
-   "file": "a04bbc7eb1531dad7a0bda7c9dc8b77119dfc4f0b0ddbe667febf1f36ee454c2.mp3",
-   "bytes": 3072
+   "file": "61f62b799849053b0e22d91f22f931195cb158eae59ce8b6c3e9defe18c82f5c.mp3",
+   "bytes": 5184,
+   "say": "ضُواد",
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "ضرب",
@@ -6227,8 +6242,9 @@
   {
    "text": "ہاں",
    "rate": 1,
-   "file": "96058228d440b5dc1da2c00e298bac8d6a41718ee958735e8bb4b11de5ba7f2c.mp3",
-   "bytes": 1344
+   "file": "e71d1e9dc1d3dd724fd182fc0fbacfe09a45641dadcd478e545b4a466b763213.mp3",
+   "bytes": 1344,
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "ہر",
@@ -6643,8 +6659,9 @@
   {
    "text": "یاد",
    "rate": 1,
-   "file": "f2aab470e055e1e3d82699ef5dcb72b6847d8ab132cc05b7e6bffa6e1b690a06.mp3",
-   "bytes": 3456
+   "file": "0be8d8c2acb27454fc70e37a604c7f8d819fcc11cdd0b262937a2753494e9a7c.mp3",
+   "bytes": 4512,
+   "voice": "ur-IN-Chirp3-HD-Charon"
   },
   {
    "text": "یقین",
@@ -7600,6 +7617,20 @@
    "voice": "ur-IN-Chirp3-HD-Charon",
    "file": "2bec42bdd59a4737ffa1a93383735f90d065c80c83511ed9510f2a5c381e924e.mp3",
    "bytes": 3744
+  },
+  {
+   "key": "اٹھ",
+   "say": "اٹھ",
+   "voice": "ur-IN-Chirp3-HD-Algieba",
+   "file": "f06a539ab4aa2f48ffc4efa866d27b0dac30213e6c46e20ffe9892668ff4c3d3.mp3",
+   "bytes": 3744
+  },
+  {
+   "key": "منڈیر",
+   "say": "منڈیر",
+   "voice": "ur-IN-Chirp3-HD-Algieba",
+   "file": "329d78abca8d41b731d2e2ad8458248d10b5bc60ff3eee9910948faa94955e65.mp3",
+   "bytes": 4032
   }
  ]
 }
