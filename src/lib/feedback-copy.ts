@@ -22,7 +22,7 @@ export const FC = {
  f2: text('Answers are used only to improve Alif.','जवाबों का उपयोग केवल अलिफ़ को बेहतर बनाने के लिए होता है।','تُستخدم الإجابات لتحسين ألف فقط.','উত্তর শুধু আলিফকে ভালো করতে ব্যবহার হয়।','Las respuestas solo se usan para mejorar Alif.','جوابات صرف الف کو بہتر بنانے کے لیے استعمال ہوتے ہیں۔'),
  f3: text('You can stop at any time.','आप कभी भी रुक सकते हैं।','يمكنك التوقف في أي وقت.','যেকোনো সময় থামতে পারো।','Puedes parar cuando quieras.','آپ کسی بھی وقت رک سکتے ہیں۔'),
  yesMinor: text('I’m the parent or guardian, and I’ve signed the consent form','मैं माता-पिता या अभिभावक हूँ और मैंने सहमति फ़ॉर्म पर हस्ताक्षर किए हैं','أنا وليّ الأمر ووقّعت نموذج الموافقة','আমি বাবা-মা বা অভিভাবক, এবং সম্মতিপত্রে সই করেছি','Soy la madre, el padre o el tutor y he firmado el consentimiento','میں والدین یا سرپرست ہوں اور میں نے رضامندی فارم پر دستخط کیے ہیں'),
- yesAdult: text('I’m an invited Alif beta tester','मैं अलिफ़ बीटा का आमंत्रित टेस्टर हूँ','أنا مختبِر مدعوّ لنسخة ألف التجريبية','আমি আলিফ বেটার আমন্ত্রিত টেস্টার','Soy tester invitado de la beta de Alif','میں الف بیٹا کا مدعو ٹیسٹر ہوں'),
+ yesAdult: text('I’m an invited Alif tester','मैं अलिफ़ का आमंत्रित टेस्टर हूँ','أنا مختبِر مدعوّ لتطبيق ألف','আমি আলিফের আমন্ত্রিত টেস্টার','Soy tester invitado de Alif','میں الف کا مدعو ٹیسٹر ہوں'),
  notYet: text('Not yet','अभी नहीं','ليس بعد','এখনও না','Todavía no','ابھی نہیں'),
  declinedT: text('No problem','कोई बात नहीं','لا بأس','কোনো সমস্যা নেই','No pasa nada','کوئی بات نہیں'),
  declinedB: text('Feedback needs consent first, so nothing was saved. You can keep learning as usual.','फ़ीडबैक के लिए पहले सहमति चाहिए, इसलिए कुछ भी सहेजा नहीं गया। आप हमेशा की तरह सीखते रहें।','الملاحظات تحتاج إلى موافقة أولًا، لذا لم يُحفظ شيء. يمكنك متابعة التعلّم كالمعتاد.','মতামতের জন্য আগে সম্মতি লাগে, তাই কিছুই সংরক্ষণ হয়নি। আগের মতোই শিখতে থাকো।','Para opinar hace falta consentimiento, así que no se guardó nada. Puedes seguir aprendiendo como siempre.','رائے کے لیے پہلے رضامندی ضروری ہے، اس لیے کچھ محفوظ نہیں ہوا۔ آپ معمول کے مطابق سیکھتے رہیں۔'),
@@ -72,9 +72,9 @@ export const FC = {
  done: text('Thank you, we’ve got it','शुक्रिया, हमें मिल गया','شكرًا، وصلتنا','ধন্যবাদ, আমরা পেয়েছি','Gracias, la hemos recibido','شکریہ، ہمیں مل گیا'),
  doneB: text('Your feedback reached the Alif team. Every answer helps us teach Urdu better.','आपका फ़ीडबैक अलिफ़ टीम तक पहुँच गया। हर जवाब हमें उर्दू बेहतर सिखाने में मदद करता है।','وصلت ملاحظاتك إلى فريق ألف. كل إجابة تساعدنا على تعليم الأردية بشكل أفضل.','তোমার মতামত আলিফ দলের কাছে পৌঁছেছে। প্রতিটি উত্তর আমাদের উর্দু আরও ভালো শেখাতে সাহায্য করে।','Tu opinión llegó al equipo de Alif. Cada respuesta nos ayuda a enseñar mejor el urdu.','آپ کی رائے الف ٹیم تک پہنچ گئی۔ ہر جواب ہمیں اردو بہتر سکھانے میں مدد دیتا ہے۔'),
  another: text('Give more feedback','और फ़ीडबैक दें','قدّم ملاحظات أخرى','আরও মতামত দাও','Dar más opiniones','مزید رائے دیں'),
- unavailable: text('Beta feedback isn’t available in this version.','इस संस्करण में बीटा फ़ीडबैक उपलब्ध नहीं है।','ملاحظات النسخة التجريبية غير متاحة في هذا الإصدار.','এই সংস্করণে বেটা মতামত নেই।','La opinión de la beta no está disponible en esta versión.','اس ورژن میں بیٹا رائے دستیاب نہیں۔'),
+ unavailable: text('Tester feedback isn’t available in this version.','इस संस्करण में टेस्टर फ़ीडबैक उपलब्ध नहीं है।','ملاحظات المختبِرين غير متاحة في هذا الإصدار.','এই সংস্করণে টেস্টার মতামত নেই।','La opinión de testers no está disponible en esta versión.','اس ورژن میں ٹیسٹر رائے دستیاب نہیں۔'),
  entryTitle: text('Help shape Alif','अलिफ़ को बेहतर बनाने में मदद करें','ساعد في تطوير ألف','আলিফকে গড়ে তুলতে সাহায্য করো','Ayuda a mejorar Alif','الف کو بہتر بنانے میں مدد کریں'),
- entrySub: text('Beta testers: share what works and what doesn’t. About 3 minutes.','बीटा टेस्टर: बताएँ क्या अच्छा चला और क्या नहीं। लगभग 3 मिनट।','لمختبري النسخة التجريبية: شاركنا ما ينجح وما لا ينجح. نحو 3 دقائق.','বেটা টেস্টাররা: কী ভালো চলছে আর কী নয়, জানাও। প্রায় ৩ মিনিট।','Testers de la beta: cuéntanos qué funciona y qué no. Unos 3 minutos.','بیٹا ٹیسٹرز: بتائیں کیا اچھا چلا اور کیا نہیں۔ تقریباً 3 منٹ۔'),
+ entrySub: text('Invited testers: share what works and what doesn’t. About 3 minutes.','आमंत्रित टेस्टर: बताएँ क्या अच्छा चला और क्या नहीं। लगभग 3 मिनट।','للمختبِرين المدعوّين: شاركنا ما ينجح وما لا ينجح. نحو 3 دقائق.','আমন্ত্রিত টেস্টাররা: কী ভালো চলছে আর কী নয়, জানাও। প্রায় ৩ মিনিট।','Testers invitados: cuéntanos qué funciona y qué no. Unos 3 minutos.','مدعو ٹیسٹرز: بتائیں کیا اچھا چلا اور کیا نہیں۔ تقریباً 3 منٹ۔'),
  entryCta: text('Give feedback','फ़ीडबैक दें','قدّم ملاحظاتك','মতামত দাও','Dar mi opinión','رائے دیں'),
 };
 
@@ -93,7 +93,7 @@ const silentKid = text('Did a missing sound stop your child at any point?','क�
 
 export const Q: Record<string, Variants> = {
  consent: {child: consentChild, d: beforeStart},
- invite: {d: text('Your beta invitation code','आपका बीटा आमंत्रण कोड','رمز الدعوة للنسخة التجريبية','তোমার বেটা আমন্ত্রণ কোড','Tu código de invitación a la beta','آپ کا بیٹا دعوتی کوڈ')},
+ invite: {d: text('Your invitation code','आपका आमंत्रण कोड','رمز الدعوة','তোমার আমন্ত্রণ কোড','Tu código de invitación','آپ کا دعوتی کوڈ')},
  round: {d: text('Is this your first check-in, or the last one?','क्या यह आपकी पहली जाँच है या आख़िरी?','هل هذه مشاركتك الأولى أم الأخيرة؟','এটি কি তোমার প্রথম মতামত, নাকি শেষটি?','¿Es tu primera opinión o la última?','کیا یہ آپ کی پہلی رائے ہے یا آخری؟')},
  days: {parent: text('How far has your child got?','आपका बच्चा कहाँ तक पहुँचा है?','إلى أين وصل طفلك؟','আপনার সন্তান কত দূর এগিয়েছে?','¿Hasta dónde ha llegado tu hijo?','آپ کا بچہ کہاں تک پہنچا ہے؟'), d: text('How far have you got?','आप कहाँ तक पहुँचे हैं?','إلى أين وصلت؟','তুমি কত দূর এগিয়েছ?','¿Hasta dónde has llegado?','آپ کہاں تک پہنچے ہیں؟')},
  before: {parent: text('How much Urdu did your child know before?','आपका बच्चा पहले कितनी उर्दू जानता था?','كم كان طفلك يعرف من الأردية من قبل؟','আপনার সন্তান আগে কতটা উর্দু জানত?','¿Cuánto urdu sabía tu hijo antes?','آپ کا بچہ پہلے کتنی اردو جانتا تھا؟'), d: text('How much Urdu did you know before Alif?','अलिफ़ से पहले आप कितनी उर्दू जानते थे?','كم كنت تعرف من الأردية قبل ألف؟','আলিফের আগে তুমি কতটা উর্দু জানতে?','¿Cuánto urdu sabías antes de Alif?','الف سے پہلے آپ کتنی اردو جانتے تھے؟')},
@@ -146,7 +146,7 @@ const activity: Record<string, Text> = {
  readaloud: text('Reading aloud','बोलकर पढ़ना','القراءة بصوت عالٍ','জোরে পড়া','Leer en voz alta','بلند آواز سے پڑھنا'), listening: text('Listening','सुनना','الاستماع','শোনা','Escuchar','سننا'),
 };
 export const O: Record<string, Record<string, Text>> = {
- round: {week1: text('After the first week','पहले हफ़्ते के बाद','بعد الأسبوع الأول','প্রথম সপ্তাহের পরে','Tras la primera semana','پہلے ہفتے کے بعد'), end: text('End of the beta','बीटा के अंत में','نهاية النسخة التجريبية','বেটার শেষে','Al final de la beta','بیٹا کے آخر میں')},
+ round: {week1: text('After the first week','पहले हफ़्ते के बाद','بعد الأسبوع الأول','প্রথম সপ্তাহের পরে','Tras la primera semana','پہلے ہفتے کے بعد'), end: text('End of the testing round','परीक्षण दौर के अंत में','نهاية جولة الاختبار','পরীক্ষার পর্বের শেষে','Al final de la ronda de pruebas','جانچ کے دور کے آخر میں')},
  before: {none: text('None','बिल्कुल नहीं','لا شيء','একদম না','Nada','بالکل نہیں'), little: text('A little','थोड़ी-सी','قليلًا','একটু','Un poco','تھوڑی سی'), some: text('Could read some','कुछ पढ़ सकते थे','كنت أقرأ بعضها','কিছুটা পড়তে পারতাম','Leía algo','کچھ پڑھ سکتے تھے')},
  best: activity, least: activity,
  content: {forms: text('Letter forms','अक्षरों के रूप','أشكال الحروف','অক্ষরের রূপ','Formas de las letras','حروف کی شکلیں'), joining: text('Joining rules','जोड़ने के नियम','قواعد الوصل','জোড়ার নিয়ম','Reglas de unión','جوڑنے کے اصول'),
