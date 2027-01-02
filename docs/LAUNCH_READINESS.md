@@ -25,7 +25,7 @@ State on 2027-01-01, after PR 37. Alif is public at https://alif.arusa.app as a 
 ## 2. Pending: needs the owner (decisions, credentials, devices)
 | Item | Who | Why it can't be done here |
 |---|---|---|
-| Real Google sign-in, real email delivery, two-device sync, account deletion | Owner | Needs your own accounts and devices |
+| Two-device sync, sign-out on all devices, data export, account deletion (real Google and email sign-in: **verified by the owner, 2027-01-02**) | Owner | Needs your own accounts and devices |
 | Physical-device pass on Android and iPhone: install to home screen, reopen, offline, read-aloud exercise, landscape | Owner | No physical devices here |
 | Native-speaker review of the Hindi, Arabic, Bengali, Spanish and Urdu text | Owner arranges reviewers | `docs/translation-review.md` lists what to check |
 | Urdu lesson screens write letter names in Latin script, e.g. "نیا حرف: Alif" | Native reviewer decides | The curriculum and its wording are frozen |

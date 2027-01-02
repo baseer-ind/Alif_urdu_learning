@@ -6,7 +6,7 @@ Follows ARUSA Product Standards §7:
 
 **What the testing below is, and is not:**
 - "Functionally verified" means tested in real Chromium browsers (Playwright), using emulated phone, tablet, desktop and landscape screens, against a local Worker and, where noted, production.
-- Checked on a **physical** phone by the owner so far: story Read along, and the redesigned website (owner's words: "Looks good"). Nothing else below is claimed as device-verified, even where code is deployed.
+- Checked on a **physical** phone by the owner so far: story Read along, the redesigned website (owner's words: "Looks good"), and email code and Google sign-in. Nothing else below is claimed as device-verified, even where code is deployed.
 
 Last updated: 2027-01-01 (after PR 39).
 
@@ -18,7 +18,7 @@ Last updated: 2027-01-01 (after PR 39).
 | Onboarding and level check | Deployed · device verification pending | Scenario suite, live | Physical devices |
 | Installed app starts in learning | Deployed · device verification pending | Emulated standalone display checks; manifest `start_url` is `/learn` | A real home-screen install on Android and iOS |
 | Offline (opened pages, section downloads) | Deployed · device verification pending | Earlier offline test suite | Physical devices on a real offline network |
-| Adult accounts (email code, Google) | Deployed · owner verification pending | Email delivered to Resend's test inbox; Google redirect works in production; 25 account checks pass locally | The owner's own sign-in, sync and delete test; Google app verification |
+| Adult accounts (email code, Google) | Deployed · **sign-in verified by the owner** | The owner personally tested email code sign-in and Google sign-in in production (2027-01-02): both work; 25 account checks pass locally | Sync, sign-out and delete test by the owner; Google app verification |
 | Progress sync across devices | Deployed · owner verification pending | Concurrency and merge tests pass locally | The owner's two-device test |
 | Admin dashboard | Deployed | Admin-only; 403 for others, checked live | — |
 | Razorpay subscriptions (checkout, webhooks, reconcile, refunds) | Integrated, **switched off in production** | 16 race and duplicate checks plus 16 lifecycle checks (activation, renewal, failed renewal keeps paid time, halted, late events, cancel, period end, refund) against a stand-in for the Razorpay API | Owner sets up the sandbox (`docs/RAZORPAY_SANDBOX_SETUP.md`) and runs its step 5; legal, content-rights and payment-compliance sign-off |
