@@ -16,7 +16,7 @@ import {defaultUrduVoice, spokenWords} from '@/lib/urdu-tts-content';
 import candidateNotes from '@/lib/pronunciation-candidates.json';
 import committedReview from '@/lib/pronunciation-review.json';
 import backlog from '@/lib/pronunciation-backlog.json';
-import {readReview, writeReview, type ReviewMark} from '@/lib/pronunciation-report';
+import {mergeReview, readReview, writeReview, type ReviewMark} from '@/lib/pronunciation-report';
 
 type Item = {text: string; rate: number; file: string; say?: string; voice?: string};
 type Status = 'pending' | 'correct' | 'incorrect';
@@ -25,8 +25,8 @@ type Mark = ReviewMark;
 type Candidate = {key: string; say: string; voice: string; file: string};
 type Row = {text: string; normal?: Item; slow?: Item; sources: string[]; kind: string; priority: number; candidate?: Candidate; line?: string};
 const notes = candidateNotes as Record<string, {note?: string; check?: string; lines?: string[]; recording?: string}>;
-// Committed review (survives new devices and cleared storage) under this device's newer marks.
-const marks = (): Record<string, Mark> => ({...(committedReview as Record<string, Mark>), ...readReview()});
+// Committed review (survives new devices and cleared storage), overridden only by this device's newer marks.
+const marks = (): Record<string, Mark> => mergeReview(committedReview as Record<string, Mark>, readReview());
 const marked = /[\u064B-\u065F\u0670]/;
 
 // Where each text appears, so reviewers can search by lesson or story.
@@ -94,7 +94,7 @@ export function AudioReview() {
   }, [items, candidates]);
 
   const save = (text: string, change: Partial<Mark>) => setState(s => {
-    const merged: Mark = {status: 'pending' as Status, ...s[text], ...change};
+    const merged: Mark = {status: 'pending' as Status, ...s[text], ...change, at: Date.now()};
     // A mark other than Correct cancels an earlier Original/Candidate pick, so a recording can never be
     // both rejected and approved (a later Incorrect used to keep the candidate and export it).
     if (change.status && change.status !== 'correct' && !change.choice) delete merged.choice;
@@ -122,7 +122,7 @@ export function AudioReview() {
   const choose = (r: Row, choice: Choice) => save(r.text, {choice, status: choice === 'neither' ? 'incorrect' : 'correct'});
   const importReview = (file?: File) => file?.text().then(t => {
     const incoming = JSON.parse(t) as Record<string, Mark>;
-    setState(s => {const next = {...s, ...incoming}; writeReview(next); return next;});
+    setState(s => {const next = mergeReview(s, incoming); writeReview(next); return next;}); // an older export cannot undo newer marks
   }).catch(() => setError('That file is not a review export.'));
 
   if (access === 'checking') return <p className="audio-review-note">Checking tester access…</p>;
