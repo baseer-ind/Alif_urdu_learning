@@ -145,5 +145,17 @@
  "یاد": {
   "say": "یاد",
   "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "ہ": {
+  "say": "ہے",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "با": {
+  "say": "با",
+  "voice": "ur-IN-Chirp3-HD-Charon"
+ },
+ "سیب": {
+  "say": "سیب",
+  "voice": "ur-IN-Chirp3-HD-Charon"
  }
 }

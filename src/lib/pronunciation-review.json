@@ -140,8 +140,9 @@
   "choice": "candidate"
  },
  "ہ": {
-  "status": "incorrect",
-  "note": "Neither in round 1 (Algieba); round 2 candidate prepared"
+  "status": "correct",
+  "note": "Neither in round 1 (Algieba); round 2 candidate prepared",
+  "choice": "candidate"
  },
  "و": {
   "status": "correct",
@@ -227,7 +228,8 @@
   "status": "incorrect"
  },
  "با": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "باب": {
   "status": "incorrect"
@@ -570,7 +572,8 @@
   "status": "correct"
  },
  "سیب": {
-  "status": "incorrect"
+  "status": "correct",
+  "choice": "candidate"
  },
  "سیر": {
   "status": "incorrect"

@@ -51,7 +51,7 @@ romanisation first, Rekhta for disagreements, uncertain readings flagged.
 ## Frozen (December 2026)
 
 Audio experimentation is frozen. Approved recordings, corrections and review history stay as they are, and so does the in-app Report flag.
-`src/lib/pronunciation-backlog.json` is the backlog of unresolved items: the recordings marked incorrect (67 after the owner's 2027-01-02 review) with no approved fix.
+`src/lib/pronunciation-backlog.json` is the backlog of unresolved items: the recordings marked incorrect (64 after the owner's 2027-01-02 review) with no approved fix.
 Learners never hear those recordings. Tapping one shows "being checked by a native Urdu speaker".
 A native-speaker recording (an override with `recording`) or an approved correction lifts the hold automatically.
 The 74 round-2 Charon candidates stay in the panel, unreviewed and unused.

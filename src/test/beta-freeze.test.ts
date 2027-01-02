@@ -1,10 +1,10 @@
 import {describe,expect,it} from 'vitest';
 
 describe('beta freeze', () => {
-  it('keeps the 67-item pronunciation backlog, every item withheld from learners', async () => {
+  it('keeps the 64-item pronunciation backlog, every item withheld from learners', async () => {
     const {default: backlog} = await import('@/lib/pronunciation-backlog.json');
     const {withheld} = await import('@/lib/pronunciation');
-    expect(backlog.length).toBe(67);
+    expect(backlog.length).toBe(64);
     for (const b of backlog) expect(withheld(b.key), b.key).toBe(true);
   });
   it('never approves a recording the reviewer marked incorrect', async () => {

@@ -1,10 +1,10 @@
 # Recordings that need a native Urdu speaker
 
-**Status 2027-01-02 (owner review, round 2):** 11 of the 14 beginner recordings were approved and are now played (see below).
-**67** recordings stay held: learners never hear them. The app shows the letters and romanisation instead, and no lesson step
+**Status 2027-01-02 (owner review, round 2):** all 14 beginner recordings were approved and are now played (see below).
+**64** recordings stay held: learners never hear them. The app shows the letters and romanisation instead, and no lesson step
 depends on hearing them (listening tasks, dictation and word building skip them).
 
-- **63** held items have a round-2 candidate (another synthetic voice, already generated) that has not been judged yet.
+- **60** held items have a round-2 candidate (another synthetic voice, already generated) that has not been judged yet.
   Reviewing those costs nothing: nothing new is generated.
 - **2** now have a candidate reused from an existing recording, again with no new audio: اٹھ reuses اُٹھ (already marked
   correct), and منڈیر reuses مُنڈیر (not yet reviewed itself).
@@ -22,16 +22,12 @@ cancels the pick (before 2027-01-02 the pick stayed and could be exported as an 
 شہر شَہر (voice Algieba, marks added); شیر · ہاں · یاد (voice Charon). Verified in Chromium: Day 1 lesson 2 plays ٹ from the approved
 file and completes with no "being checked" message.
 
-**Still held (3):**
+**Approved 2027-01-02, second export (3), now played:** ہ ہے · با · سیب (voice Charon). All 14 beginner recordings are approved.
 
-| Text | Say | First lesson | Used in | Review result |
-|---|---|---|---|---|
-| ہ | ہے, choṭī he (not the verb "hai") | 12 | L12 letter, L17 | Incorrect; the Charon candidate is not approved |
-| سیب | as in the lesson | 6 | L6 example | Incorrect was the last mark, after a candidate pick (the pick was dropped, see above) |
-| با | as in the lesson | 22 | L22 | Incorrect was the last mark, after an "original" pick (the pick was dropped) |
-
-For these three, either the candidate gets a second listen, or a native speaker types the correct reading in the page.
-A native recording also works.
+**Why an earlier export showed approvals as incorrect:** the review page saved its whole list on each device, and that copy
+always won over the committed review, however old it was; importing a file also overwrote everything. An old device copy or an old
+export therefore brought back round-1 marks. Since 2027-01-02 each mark is dated and the newest wins; undated copies never override
+the committed review.
 
 ## 2. Words: lessons 23–33 (13)
 
